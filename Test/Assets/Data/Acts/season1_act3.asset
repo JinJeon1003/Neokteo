@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93d99e4875fd9e74f8d87f6b1a7d61d1, type: 3}
+  m_Name: season1_act3
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.ActDataSO
+  actName: "3\uB9C9 \uB10B\uD130 \uAE4A\uC740 \uACF3"
+  normalEnemies:
+  - {fileID: 11400000, guid: e3c5bfb7f8ffaff41a7fe99f444918a3, type: 2}
+  - {fileID: 11400000, guid: cf9398e9e1dc2f04c8da0640c8bcf1e4, type: 2}
+  - {fileID: 11400000, guid: 393ce40e5aa947344b50a4d967788ebf, type: 2}
+  - {fileID: 11400000, guid: 6557b264a46dd314da3680c1ba8f22eb, type: 2}
+  elites:
+  - {fileID: 11400000, guid: 3e1131ad6c961354fac388540e17c6ad, type: 2}
+  - {fileID: 11400000, guid: afda51f29557cd54b8240d0dfa0a65ce, type: 2}
+  bosses:
+  - {fileID: 11400000, guid: 52596e2bee541a344abd64c3ebe7f771, type: 2}
+  storyBossIndex: 0
+  events:
+  - {fileID: 11400000, guid: 1b2c890bd37708d4da64c7fbcc49e90f, type: 2}
+  - {fileID: 11400000, guid: 05456af859b94e04882afbd2261b86c0, type: 2}
+  - {fileID: 11400000, guid: 23f06fcb07e911f47aa5d0edf431d181, type: 2}
+  - {fileID: 11400000, guid: 6568281f5ced4274694c1c6e26356c60, type: 2}
+  - {fileID: 11400000, guid: 0538ce4f782bdb648a3d565d0b295423, type: 2}
+  - {fileID: 11400000, guid: 84e21a88b3b89054da4b7ed8bcd67ed0, type: 2}
+  - {fileID: 11400000, guid: c45eca3cee28c324e8826e0b7e7d87a6, type: 2}
+  - {fileID: 11400000, guid: 476f6c88581f4874da7609c6531802d2, type: 2}
+  - {fileID: 11400000, guid: 73cdefd7d17d8a441a65062c45345cf8, type: 2}

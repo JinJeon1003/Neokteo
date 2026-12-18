@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842375e617eeca542bd4bd0c2ce4e88e, type: 3}
+  m_Name: dokkaebi_chief
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EnemyDataSO
+  id: dokkaebi_chief
+  displayName: "\uB3C4\uAE68\uBE44 \uB300\uC7A5"
+  art: {fileID: 0}
+  artAttack: {fileID: 0}
+  artCast: {fileID: 0}
+  artHit: {fileID: 0}
+  look: 0
+  maxHan: 68
+  startEmotion: 1
+  pattern:
+  - type: 0
+    value: 8
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 0
+    value: 9
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 2
+    value: 0
+    hasNewEmotion: 1
+    newEmotion: 0
+    blockCost: 0
+  - type: 0
+    value: 10
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 0
+    value: 11
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  early: 0
+  hasStack: 0
+  stack:
+    name: 
+    gainPerTurn: 0
+    gainOnDamage: 0
+    damagePerStack: 0
+    threshold: 0
+    burstDamage: 0
+  hasSummon: 1
+  summon:
+    minionName: "\uB3C4\uAE68\uBE44\uBD88"
+    minionHan: 5
+    minionDamage: 3
+    initialMinions: 2
+    summonEvery: 3
+    summonCount: 2
+    maxMinions: 4
+    exposedTurns: 2
+    exposedPercent: 200
+  wardPerTurn: 0
+  allyWardPerTurn: 0
+  allyWardBonusFlag: 
+  allyWardBonus: 0
+  introLines:
+  - "\uB3C4\uAE68\uBE44 \uB300\uC7A5: \uC5BC\uC528\uAD6C, \uC190\uB2D8\uC774 \uC654\uB124!
+    \uBD88 \uB2E4 \uAEBC \uBCF4\uC2DC\uB4E0\uAC00!"
+  halfLines:
+  - "\uB3C4\uAE68\uBE44 \uB300\uC7A5: \u2026\uC5B4\uC9F8 \uBD88\uC774 \uD558\uB098\uB458
+    \uAEBC\uC9C0\uB124."
+  outroLines:
+  - "\uB3C4\uAE68\uBE44 \uB300\uC7A5: \uD63C\uC790 \uB178\uB294 \uAC83\uB3C4 \uC774\uC81C
+    \uC9C0\uACA8\uC6E0\uC5B4. \uACE0\uB9D9\uB2E4."
+  altFlags: []
+  altIntroLines: []
+  altHalfLines: []
+  setFlagOnVictory: 
+  nextPhase: {fileID: 0}

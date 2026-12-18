@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796756029cd8f054a9f31689cf97a373, type: 3}
+  m_Name: a3_cradle
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EventDataSO
+  id: a3_cradle
+  title: "\uC544\uAE30 \uC694\uB78C\uC758 \uD754\uC801"
+  description: "\uB0A1\uC740 \uC694\uB78C\uC774 \uAD6C\uC11D\uC5D0 \uB193\uC5EC \uC788\uB2E4.
+    \uBA3C\uC9C0 \uC0AC\uC774\uB85C \uC791\uC740 \uC190\uC790\uAD6D\uC774 \uBCF4\uC778\uB2E4."
+  requireFlag: 
+  options:
+  - text: "\uC694\uB78C\uC744 \uB9CC\uC9C4\uB2E4 (\uC720\uBB3C, \uB2EC\uB798\uC758
+      \uC5B4\uB9B0 \uAE30\uC5B5)"
+    resultText: "\uB2EC\uB798: \u2026\uC5B4\uB9B4 \uB54C, \uC774 \uC18C\uB9AC\uB97C
+      \uB4E4\uC740 \uAC83 \uAC19\uC544."
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 0
+    effects:
+    - type: 6
+      amount: 0
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 11400000, guid: d7a635cea7c5c6247b453e9edf75e5ff, type: 2}
+      flag: 
+    - type: 4
+      amount: 0
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: truth_cradle
+  - text: "\uC9C0\uB098\uCE5C\uB2E4"
+    resultText: 
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 1
+    effects: []

@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842375e617eeca542bd4bd0c2ce4e88e, type: 3}
+  m_Name: gaekgwi
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EnemyDataSO
+  id: gaekgwi
+  displayName: "\uAC1D\uADC0"
+  art: {fileID: 0}
+  artAttack: {fileID: 0}
+  artCast: {fileID: 0}
+  artHit: {fileID: 0}
+  look: 0
+  maxHan: 95
+  startEmotion: 0
+  pattern:
+  - type: 0
+    value: 9
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 1
+    value: 1
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 2
+    value: 0
+    hasNewEmotion: 1
+    newEmotion: 1
+    blockCost: 0
+  - type: 0
+    value: 10
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 0
+    value: 10
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 1
+    value: 1
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 0
+    value: 11
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  early: 0
+  hasStack: 1
+  stack:
+    name: "\uAE38 \uC783\uC74C"
+    gainPerTurn: 1
+    gainOnDamage: 0
+    damagePerStack: 1
+    threshold: 0
+    burstDamage: 0
+  hasSummon: 0
+  summon:
+    minionName: 
+    minionHan: 0
+    minionDamage: 0
+    initialMinions: 0
+    summonEvery: 0
+    summonCount: 0
+    maxMinions: 0
+    exposedTurns: 0
+    exposedPercent: 0
+  wardPerTurn: 0
+  allyWardPerTurn: 0
+  allyWardBonusFlag: 
+  allyWardBonus: 0
+  introLines:
+  - "\uAC1D\uADC0: \uC9D1\uC5D0\u2026 \uAC00\uC57C \uD558\uB294\uB370\u2026 \uAE38\uC774
+    \uC5C6\uC5B4\u2026"
+  halfLines:
+  - "\uAC1D\uADC0: \uC544\uB0B4\uAC00\u2026 \uAE30\uB2E4\uB9AC\uB294\uB370\u2026"
+  outroLines:
+  - "\uAC1D\uADC0: \uAE38\uC774 \uBCF4\uC774\uB294\uAD6C\uB098. \uACE0\uB9D9\uC18C,
+    \uBB34\uB2F9 \uC544\uC774."
+  - "\uB2EC\uB798: \uD3B8\uD788 \uAC00\uC138\uC694. \uC9D1\uAE4C\uC9C0 \uC81C\uAC00
+    \uBAA8\uC154\uB2E4 \uB4DC\uB9B4\uAC8C\uC694."
+  altFlags:
+  - met_traveler
+  - took_keepsake
+  - met_waiting_woman
+  altIntroLines:
+  - "\uAC1D\uADC0: \uC5B4\uB514\uC11C \uBCF8 \uB4EF\uD55C \uC5BC\uAD74\uC778\uB370\u2026
+    \uC9D1\uC5D0 \uAC00\uB294 \uAE38\uC774 \uC5B4\uC9F8 \uC774\uB9AC \uBA40\uAE4C\u2026"
+  altHalfLines:
+  - "\uAC1D\uADC0: \uC544\uB0B4\uAC00\u2026 \uADF8 \uC0AC\uB78C\uC774 \uC544\uC9C1\uB3C4
+    \uBB38 \uC55E\uC5D0 \uC11C \uC788\uC744 \uD150\uB370\u2026"
+  setFlagOnVictory: 
+  nextPhase: {fileID: 0}

@@ -1,0 +1,1326 @@
+fileFormatVersion: 2
+guid: d90f7a9489b948a46ab737786ec3dad5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1141377221822151524
+    second: Frame_Card_Red
+  - first:
+      213: -516425546647398436
+    second: Frame_Card_Blue
+  - first:
+      213: 3769135037265799581
+    second: Frame_Card_Gold
+  - first:
+      213: 696414376086980632
+    second: Frame_Card_Purple
+  - first:
+      213: -3194004649883723576
+    second: Banner_Dark
+  - first:
+      213: 2394602072621552762
+    second: Banner_Paper
+  - first:
+      213: -1832891291620387429
+    second: Banner_Red
+  - first:
+      213: 4576943440343591858
+    second: Banner_Blue
+  - first:
+      213: -4019767684505405913
+    second: Banner_Purple
+  - first:
+      213: -4232333426873279024
+    second: Plate_Dark
+  - first:
+      213: -1466867475262095325
+    second: Plate_Navy
+  - first:
+      213: -1240996461853132600
+    second: Plate_Brown
+  - first:
+      213: 1293757227863368398
+    second: Plate_Purple
+  - first:
+      213: -3718273131140349993
+    second: Frame_Round_Gray
+  - first:
+      213: -3663856200388160137
+    second: Frame_Round_Dark
+  - first:
+      213: -2142313866828751079
+    second: Frame_Round_Paper
+  - first:
+      213: 2809697250941577504
+    second: Frame_Round_Heart
+  - first:
+      213: 1091877118809779165
+    second: Deco_Lotus
+  - first:
+      213: 2480207853647225663
+    second: Fx_Flame_Purple
+  - first:
+      213: 497550373831048127
+    second: Fx_Flame_Red
+  - first:
+      213: -2151869403811963790
+    second: Fx_Flame_Teal
+  - first:
+      213: -3135323994685946952
+    second: Icon_Bell
+  - first:
+      213: -2245879725103924464
+    second: Icon_Coin
+  - first:
+      213: 2701535232502076965
+    second: Icon_Orb
+  - first:
+      213: 2534630737272214253
+    second: Deco_Talisman
+  - first:
+      213: 1877227639856317402
+    second: Deco_Pendant_Moon
+  - first:
+      213: -706408357374884152
+    second: Deco_Knot_Gold
+  - first:
+      213: -2502732576641863890
+    second: Deco_Knot_Red
+  - first:
+      213: -1224217412511070300
+    second: Frame_Vertical
+  - first:
+      213: -950495792713032013
+    second: Ring_Red
+  - first:
+      213: 633715766245862463
+    second: Ring_Blue
+  - first:
+      213: 3560622708202996353
+    second: Ring_Gold
+  - first:
+      213: -4180868317995388559
+    second: Ring_Teal
+  - first:
+      213: -1931684878551237252
+    second: Ring_Purple
+  - first:
+      213: -1848241056828653419
+    second: Icon_Shield
+  - first:
+      213: -780511060227328246
+    second: Icon_Sword
+  - first:
+      213: -3899791702478747577
+    second: Icon_Heart
+  - first:
+      213: -3279180156610924578
+    second: Icon_Lotus
+  - first:
+      213: -4534642320291002166
+    second: Icon_Crystal
+  - first:
+      213: 1914578662154591275
+    second: Icon_Spiral
+  - first:
+      213: 4504122202205755303
+    second: Icon_Shield_Blue
+  - first:
+      213: -2549474805254938272
+    second: Icon_Hourglass
+  - first:
+      213: 3114220412640764893
+    second: Icon_Bowl
+  - first:
+      213: -344736717439559457
+    second: Icon_Scroll
+  - first:
+      213: 2529698968206320457
+    second: Deco_Cloud
+  - first:
+      213: -3811617760072698088
+    second: Deco_Corner
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Frame_Card_Red
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 567
+        width: 256
+        height: 424
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6907de7d4ec189f702de0fed4acfc30
+      internalID: -1141377221822151524
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Frame_Card_Blue
+      rect:
+        serializedVersion: 2
+        x: 277
+        y: 567
+        width: 243
+        height: 424
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61a65a12f19ba83a066a192ce96a510e
+      internalID: -516425546647398436
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Frame_Card_Gold
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 567
+        width: 243
+        height: 424
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fcde48694f03820c00b5aa41ac7fb73
+      internalID: 3769135037265799581
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Frame_Card_Purple
+      rect:
+        serializedVersion: 2
+        x: 781
+        y: 567
+        width: 251
+        height: 423
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61faeefabbdcc5b30fc2bdd02cbe4626
+      internalID: 696414376086980632
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Banner_Dark
+      rect:
+        serializedVersion: 2
+        x: 1067
+        y: 870
+        width: 451
+        height: 113
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ffa97f8930f188e96f063defd768cdb
+      internalID: -3194004649883723576
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Banner_Paper
+      rect:
+        serializedVersion: 2
+        x: 1061
+        y: 769
+        width: 457
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 599f2a31d72694886b7f885895a96195
+      internalID: 2394602072621552762
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Banner_Red
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 673
+        width: 453
+        height: 96
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9aea90a944d2d1d89c703c9d6ea1a1ae
+      internalID: -1832891291620387429
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Banner_Blue
+      rect:
+        serializedVersion: 2
+        x: 1061
+        y: 581
+        width: 456
+        height: 94
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3bdbd3a233cc94bd2813929491bfb9d
+      internalID: 4576943440343591858
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Banner_Purple
+      rect:
+        serializedVersion: 2
+        x: 1063
+        y: 498
+        width: 450
+        height: 89
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 008aa767557fce7c20f554cad195aca2
+      internalID: -4019767684505405913
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Plate_Dark
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 459
+        width: 253
+        height: 78
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a75b50c2c4f198095a9cfdde6d701d9
+      internalID: -4232333426873279024
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Plate_Navy
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 462
+        width: 232
+        height: 70
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc2b14646d7e4e491f0a861e47ac11f8
+      internalID: -1466867475262095325
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Plate_Brown
+      rect:
+        serializedVersion: 2
+        x: 541
+        y: 462
+        width: 238
+        height: 69
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e0cbdde45f93e1d0ba9c7fe8835c445
+      internalID: -1240996461853132600
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Plate_Purple
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 462
+        width: 225
+        height: 69
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea837e56312d20792d696311e16b20ad
+      internalID: 1293757227863368398
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Frame_Round_Gray
+      rect:
+        serializedVersion: 2
+        x: 1017
+        y: 380
+        width: 116
+        height: 117
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a70a257bd44f4327d4c5a001a138a8eb
+      internalID: -3718273131140349993
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Frame_Round_Dark
+      rect:
+        serializedVersion: 2
+        x: 1134
+        y: 381
+        width: 117
+        height: 116
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2442f145a6ed4090bf40249d3b6e8224
+      internalID: -3663856200388160137
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Frame_Round_Paper
+      rect:
+        serializedVersion: 2
+        x: 1261
+        y: 379
+        width: 118
+        height: 115
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a30ca880e0dd2bdbd377e6df07d6b5b1
+      internalID: -2142313866828751079
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Frame_Round_Heart
+      rect:
+        serializedVersion: 2
+        x: 1392
+        y: 380
+        width: 115
+        height: 114
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84f321c40a85b4670a2e9f46bec8bf8c
+      internalID: 2809697250941577504
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Deco_Lotus
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 280
+        width: 172
+        height: 149
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67bc5c7b622f0d6b8f8540aef9ed2980
+      internalID: 1091877118809779165
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Flame_Purple
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 282
+        width: 117
+        height: 150
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fe2b6cc20a5603d39cbf28b287107de
+      internalID: 2480207853647225663
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Flame_Red
+      rect:
+        serializedVersion: 2
+        x: 383
+        y: 282
+        width: 100
+        height: 150
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0cc6b64bc4ec94478c5d7d705ee571a
+      internalID: 497550373831048127
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fx_Flame_Teal
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 282
+        width: 99
+        height: 141
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a705a6e8c8e3861a766b5317d711752c
+      internalID: -2151869403811963790
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Icon_Bell
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 272
+        width: 74
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01410c33eeab402ac3d33c021b115a43
+      internalID: -3135323994685946952
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Icon_Coin
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 321
+        width: 103
+        height: 104
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33b4287c4372a465b5343b3b64181ebe
+      internalID: -2245879725103924464
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Icon_Orb
+      rect:
+        serializedVersion: 2
+        x: 849
+        y: 331
+        width: 69
+        height: 83
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 229de954d994d39c6284dcdd6aa1f41f
+      internalID: 2701535232502076965
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Deco_Talisman
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 247
+        width: 107
+        height: 176
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8318eff62865bcb28656c2c43c46749d
+      internalID: 2534630737272214253
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Deco_Pendant_Moon
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 183
+        width: 71
+        height: 182
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 709d02cee539d9150bf7a3d9078316ad
+      internalID: 1877227639856317402
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Deco_Knot_Gold
+      rect:
+        serializedVersion: 2
+        x: 1164
+        y: 177
+        width: 62
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b55d837954636eafcc1a3e748211678c
+      internalID: -706408357374884152
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Deco_Knot_Red
+      rect:
+        serializedVersion: 2
+        x: 1253
+        y: 158
+        width: 82
+        height: 222
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 549898896ad37cc15aa30ba453a3783b
+      internalID: -2502732576641863890
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Frame_Vertical
+      rect:
+        serializedVersion: 2
+        x: 1394
+        y: 99
+        width: 115
+        height: 273
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 998ae9cccdc237c21bb2d4a9123509a2
+      internalID: -1224217412511070300
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ring_Red
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 130
+        width: 172
+        height: 132
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbae170127242dc549ec3762186b4de5
+      internalID: -950495792713032013
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ring_Blue
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 136
+        width: 155
+        height: 126
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b55a51579c9cb80c680e32dd3f6537b3
+      internalID: 633715766245862463
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ring_Gold
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 135
+        width: 160
+        height: 127
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fab287bea8e0234602d9072c3239f75d
+      internalID: 3560622708202996353
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ring_Teal
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 136
+        width: 167
+        height: 126
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6eda43e55a056d37e1b5b9efbeda60eb
+      internalID: -4180868317995388559
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ring_Purple
+      rect:
+        serializedVersion: 2
+        x: 763
+        y: 136
+        width: 159
+        height: 126
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 493e589f7d6c3edd8526e8658fe07259
+      internalID: -1931684878551237252
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Icon_Shield
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 36
+        width: 61
+        height: 75
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7766e4117cf2708a49842dd9bd0426e1
+      internalID: -1848241056828653419
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Icon_Sword
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 43
+        width: 61
+        height: 61
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a27f79d8da1d323c1e458d14c14c5380
+      internalID: -780511060227328246
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Icon_Heart
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 39
+        width: 68
+        height: 65
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44cf77e1cde5780a82115407ed9b0791
+      internalID: -3899791702478747577
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Icon_Lotus
+      rect:
+        serializedVersion: 2
+        x: 307
+        y: 33
+        width: 78
+        height: 77
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 222a967b0f6a93c00c4561855c13f31f
+      internalID: -3279180156610924578
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Icon_Crystal
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 31
+        width: 56
+        height: 84
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc3eea270007526f4c4a1469702d2345
+      internalID: -4534642320291002166
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Icon_Spiral
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 34
+        width: 72
+        height: 77
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9bc177f1158cc4230de7ad58934a911
+      internalID: 1914578662154591275
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Icon_Shield_Blue
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 33
+        width: 64
+        height: 83
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f1b10a8eab7a19404a04469803af005
+      internalID: 4504122202205755303
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Icon_Hourglass
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 33
+        width: 59
+        height: 77
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b8b374141c36b879a6bc4557fd2d46b
+      internalID: -2549474805254938272
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Icon_Bowl
+      rect:
+        serializedVersion: 2
+        x: 763
+        y: 41
+        width: 67
+        height: 61
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f991cde0c435d463b614ab7558ad5ce7
+      internalID: 3114220412640764893
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Icon_Scroll
+      rect:
+        serializedVersion: 2
+        x: 844
+        y: 29
+        width: 79
+        height: 83
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92ff44d8603e7ca53c0d83c8412dd6fe
+      internalID: -344736717439559457
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Deco_Cloud
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 29
+        width: 440
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4cfe60fd6ca81b6eb16b4052c6e65b0
+      internalID: 2529698968206320457
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Deco_Corner
+      rect:
+        serializedVersion: 2
+        x: 1173
+        y: 26
+        width: 338
+        height: 87
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71eef5e443f5b2e9f9bd9021f981d917
+      internalID: -3811617760072698088
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Banner_Blue: 4576943440343591858
+      Banner_Dark: -3194004649883723576
+      Banner_Paper: 2394602072621552762
+      Banner_Purple: -4019767684505405913
+      Banner_Red: -1832891291620387429
+      Deco_Cloud: 2529698968206320457
+      Deco_Corner: -3811617760072698088
+      Deco_Knot_Gold: -706408357374884152
+      Deco_Knot_Red: -2502732576641863890
+      Deco_Lotus: 1091877118809779165
+      Deco_Pendant_Moon: 1877227639856317402
+      Deco_Talisman: 2534630737272214253
+      Frame_Card_Blue: -516425546647398436
+      Frame_Card_Gold: 3769135037265799581
+      Frame_Card_Purple: 696414376086980632
+      Frame_Card_Red: -1141377221822151524
+      Frame_Round_Dark: -3663856200388160137
+      Frame_Round_Gray: -3718273131140349993
+      Frame_Round_Heart: 2809697250941577504
+      Frame_Round_Paper: -2142313866828751079
+      Frame_Vertical: -1224217412511070300
+      Fx_Flame_Purple: 2480207853647225663
+      Fx_Flame_Red: 497550373831048127
+      Fx_Flame_Teal: -2151869403811963790
+      Icon_Bell: -3135323994685946952
+      Icon_Bowl: 3114220412640764893
+      Icon_Coin: -2245879725103924464
+      Icon_Crystal: -4534642320291002166
+      Icon_Heart: -3899791702478747577
+      Icon_Hourglass: -2549474805254938272
+      Icon_Lotus: -3279180156610924578
+      Icon_Orb: 2701535232502076965
+      Icon_Scroll: -344736717439559457
+      Icon_Shield: -1848241056828653419
+      Icon_Shield_Blue: 4504122202205755303
+      Icon_Spiral: 1914578662154591275
+      Icon_Sword: -780511060227328246
+      Plate_Brown: -1240996461853132600
+      Plate_Dark: -4232333426873279024
+      Plate_Navy: -1466867475262095325
+      Plate_Purple: 1293757227863368398
+      Ring_Blue: 633715766245862463
+      Ring_Gold: 3560622708202996353
+      Ring_Purple: -1931684878551237252
+      Ring_Red: -950495792713032013
+      Ring_Teal: -4180868317995388559
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

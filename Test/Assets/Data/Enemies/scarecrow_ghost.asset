@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842375e617eeca542bd4bd0c2ce4e88e, type: 3}
+  m_Name: scarecrow_ghost
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EnemyDataSO
+  id: scarecrow_ghost
+  displayName: "\uD5C8\uC218\uC544\uBE44\uADC0"
+  art: {fileID: 0}
+  artAttack: {fileID: 0}
+  artCast: {fileID: 0}
+  artHit: {fileID: 0}
+  look: 7
+  maxHan: 40
+  startEmotion: 2
+  pattern:
+  - type: 0
+    value: 8
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 2
+    value: 0
+    hasNewEmotion: 1
+    newEmotion: 1
+    blockCost: 0
+  - type: 0
+    value: 8
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 0
+    value: 10
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  early: 0
+  hasStack: 0
+  stack:
+    name: 
+    gainPerTurn: 0
+    gainOnDamage: 0
+    damagePerStack: 0
+    threshold: 0
+    burstDamage: 0
+  hasSummon: 0
+  summon:
+    minionName: 
+    minionHan: 0
+    minionDamage: 0
+    initialMinions: 0
+    summonEvery: 0
+    summonCount: 0
+    maxMinions: 0
+    exposedTurns: 0
+    exposedPercent: 0
+  wardPerTurn: 0
+  allyWardPerTurn: 0
+  allyWardBonusFlag: 
+  allyWardBonus: 0
+  introLines:
+  - "\uD5C8\uC218\uC544\uBE44\uADC0: \uB204\uAC00 \uB0A0 \uC138\uC6CC \uB480\uC9C0\u2026?"
+  halfLines: []
+  outroLines:
+  - "\uD5C8\uC218\uC544\uBE44\uADC0: \uC774\uC81C \uC4F0\uB7EC\uC838\uB3C4 \uB418\uB294\uAD6C\uB098."
+  altFlags: []
+  altIntroLines: []
+  altHalfLines: []
+  setFlagOnVictory: 
+  nextPhase: {fileID: 0}

@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796756029cd8f054a9f31689cf97a373, type: 3}
+  m_Name: a2_han_pond
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EventDataSO
+  id: a2_han_pond
+  title: "\uD55C\uC774 \uACE0\uC778 \uC5F0\uBABB"
+  description: "\uC5F0\uBABB\uC5D0 \uAC80\uC740 \uBB3C\uC774 \uACE0\uC5EC \uC788\uB2E4.
+    \uB4E4\uC5EC\uB2E4\uBCF4\uBA74 \uC5BC\uAD74\uB4E4\uC774 \uC5B4\uB978\uAC70\uB9B0\uB2E4."
+  requireFlag: 
+  options:
+  - text: "\uD55C\uC744 \uD37C \uAC04\uB2E4 (\uC720\uBB3C, \uC800\uC8FC \uCE74\uB4DC)"
+    resultText: "\uC190\uC5D0 \uBB3B\uC740 \uD55C\uC774 \uC880\uCC98\uB7FC \uB9C8\uB974\uC9C0
+      \uC54A\uB294\uB2E4."
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 0
+    effects:
+    - type: 6
+      amount: 0
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 11400000, guid: b9f3adab10574d1489607c1e7c98c71e, type: 2}
+      flag: 
+    - type: 2
+      amount: 1
+      chance: 0
+      onFail: 0
+      card: {fileID: 11400000, guid: eaf180de5931cf84f865d3e6190c00b1, type: 2}
+      relic: {fileID: 0}
+      flag: 
+  - text: "\uC815\uD654\uD55C\uB2E4 (\uC815\uC2E0\uB825 +9)"
+    resultText: "\uC190\uC744 \uBAA8\uC73C\uACE0 \uBB3C\uC744 \uB9D1\uAC8C \uBE44\uC6E0\uB2E4."
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 1
+    effects:
+    - type: 1
+      amount: 9
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: 

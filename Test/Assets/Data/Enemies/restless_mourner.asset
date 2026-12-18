@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842375e617eeca542bd4bd0c2ce4e88e, type: 3}
+  m_Name: restless_mourner
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EnemyDataSO
+  id: restless_mourner
+  displayName: "\uC26C\uC9C0 \uBABB\uD55C \uACE1\uD558\uB294 \uD63C"
+  art: {fileID: 0}
+  artAttack: {fileID: 0}
+  artCast: {fileID: 0}
+  artHit: {fileID: 0}
+  look: 6
+  maxHan: 50
+  startEmotion: 0
+  pattern:
+  - type: 0
+    value: 9
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 0
+    value: 10
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 1
+    value: 1
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 2
+    value: 0
+    hasNewEmotion: 1
+    newEmotion: 2
+    blockCost: 0
+  - type: 0
+    value: 13
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  early: 1
+  hasStack: 0
+  stack:
+    name: 
+    gainPerTurn: 0
+    gainOnDamage: 0
+    damagePerStack: 0
+    threshold: 0
+    burstDamage: 0
+  hasSummon: 0
+  summon:
+    minionName: 
+    minionHan: 0
+    minionDamage: 0
+    initialMinions: 0
+    summonEvery: 0
+    summonCount: 0
+    maxMinions: 0
+    exposedTurns: 0
+    exposedPercent: 0
+  wardPerTurn: 6
+  allyWardPerTurn: 0
+  allyWardBonusFlag: 
+  allyWardBonus: 0
+  introLines:
+  - "\uC26C\uC9C0 \uBABB\uD55C \uACE1\uD558\uB294 \uD63C: \uC6B8\uC5B4\uB3C4 \uC6B8\uC5B4\uB3C4
+    \uB05D\uC774 \uC5C6\uC5B4\u2026"
+  halfLines: []
+  outroLines:
+  - "\uC26C\uC9C0 \uBABB\uD55C \uACE1\uD558\uB294 \uD63C: \uC774\uC81C \uADF8\uB9CC
+    \uC6B8\uC5B4\uB3C4 \uB418\uACA0\uB124."
+  altFlags: []
+  altIntroLines: []
+  altHalfLines: []
+  setFlagOnVictory: 
+  nextPhase: {fileID: 0}

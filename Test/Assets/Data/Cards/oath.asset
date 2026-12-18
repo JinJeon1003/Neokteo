@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c995d7b038c5504181ccae997669099, type: 3}
+  m_Name: oath
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.CardDataSO
+  id: oath
+  displayName: "\uC57D\uC18D"
+  art: {fileID: 0}
+  type: 4
+  grade: 0
+  cost: 1
+  hanDamage: 14
+  hasEmotion: 0
+  matchEmotion: 0
+  ward: 0
+  gainPower: 0
+  draw: 0
+  debt: 1
+  sanityCost: 0
+  exhaust: 1
+  reduceStacks: 0
+  unplayable: 0
+  upgraded: {fileID: 11400000, guid: 75bc13431ce229b44861a1cd36b6384c, type: 2}
+  effects: 
+  family: 
+  description: 

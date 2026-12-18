@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842375e617eeca542bd4bd0c2ce4e88e, type: 3}
+  m_Name: waiting_woman
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EnemyDataSO
+  id: waiting_woman
+  displayName: "\uAE30\uB2E4\uB9AC\uB294 \uC5EC\uC778"
+  art: {fileID: 0}
+  artAttack: {fileID: 0}
+  artCast: {fileID: 0}
+  artHit: {fileID: 0}
+  look: 0
+  maxHan: 52
+  startEmotion: 0
+  pattern:
+  - type: 0
+    value: 6
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 2
+    value: 0
+    hasNewEmotion: 1
+    newEmotion: 2
+    blockCost: 0
+  - type: 0
+    value: 8
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 1
+    value: 1
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 0
+    value: 10
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  early: 0
+  hasStack: 0
+  stack:
+    name: 
+    gainPerTurn: 0
+    gainOnDamage: 0
+    damagePerStack: 0
+    threshold: 0
+    burstDamage: 0
+  hasSummon: 0
+  summon:
+    minionName: 
+    minionHan: 0
+    minionDamage: 0
+    initialMinions: 0
+    summonEvery: 0
+    summonCount: 0
+    maxMinions: 0
+    exposedTurns: 0
+    exposedPercent: 0
+  wardPerTurn: 0
+  allyWardPerTurn: 0
+  allyWardBonusFlag: 
+  allyWardBonus: 0
+  introLines:
+  - "\uAE30\uB2E4\uB9AC\uB294 \uC5EC\uC778: \uADF8\uC774\uAC00 \uC624\uAE30\uB85C
+    \uD588\uB294\uB370\u2026 \uC624\uB298\uB3C4 \uC548 \uC624\uB124."
+  halfLines: []
+  outroLines:
+  - "\uAE30\uB2E4\uB9AC\uB294 \uC5EC\uC778: \u2026\uC774\uC81C \uAE30\uB2E4\uB9AC\uC9C0
+    \uC54A\uC744\uB798\uC694."
+  altFlags: []
+  altIntroLines: []
+  altHalfLines: []
+  setFlagOnVictory: met_waiting_woman
+  nextPhase: {fileID: 0}

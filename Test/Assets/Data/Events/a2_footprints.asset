@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796756029cd8f054a9f31689cf97a373, type: 3}
+  m_Name: a2_footprints
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EventDataSO
+  id: a2_footprints
+  title: "\uBA3C\uC800 \uC9C0\uB098\uAC04 \uBC1C\uC790\uAD6D"
+  description: "\uC816\uC740 \uB545 \uC704\uC5D0 \uBC1C\uC790\uAD6D\uC774 \uC774\uC5B4\uC838
+    \uC788\uB2E4. \uADF8\uB9AC \uC624\uB798\uB418\uC9C0 \uC54A\uC558\uB2E4."
+  requireFlag: 
+  options:
+  - text: "\uBC1C\uC790\uAD6D\uC744 \uB530\uB77C\uAC04\uB2E4 (\uC5D8\uB9AC\uD2B8
+      \uC804\uD22C, \uBCF4\uC0C1)"
+    resultText: "\uBC1C\uC790\uAD6D\uC740 \uB0AF\uC775\uC740 \uAC78\uC74C\uAC78\uC774\uB85C
+      \uC774\uC5B4\uC84C\uB2E4."
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 0
+    effects:
+    - type: 10
+      amount: 0
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: elite
+    - type: 4
+      amount: 0
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: truth_footprints
+  - text: "\uB3CC\uC544\uAC04\uB2E4"
+    resultText: 
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 1
+    effects: []

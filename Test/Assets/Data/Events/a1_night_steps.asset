@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796756029cd8f054a9f31689cf97a373, type: 3}
+  m_Name: a1_night_steps
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EventDataSO
+  id: a1_night_steps
+  title: "\uD55C\uBC24\uC758 \uBC1C\uC18C\uB9AC"
+  description: "\uD55C\uBC24\uC911, \uBB38\uBC16\uC5D0\uC11C \uB204\uAD70\uAC00 \uCC9C\uCC9C\uD788
+    \uAC77\uB294 \uC18C\uB9AC\uAC00 \uB09C\uB2E4."
+  requireFlag: 
+  options:
+  - text: "\uBB38\uC744 \uC5F0\uB2E4 (\uC804\uD22C, \uC774\uAE34 \uB4A4 \uBCF4\uC0C1)"
+    resultText: "\uBB38\uC744 \uC5F4\uC790 \uADF8\uB9BC\uC790\uAC00 \uC6B0\uB69D
+      \uBA48\uCDB0 \uC130\uB2E4."
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 0
+    effects:
+    - type: 10
+      amount: 0
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: normal
+  - text: "\uC5F4\uC9C0 \uC54A\uACE0 \uC270\uB2E4 (\uC815\uC2E0\uB825 +9, \uB3D9\uD2F0
+      +10)"
+    resultText: "\uC774\uBD88\uC744 \uB04C\uC5B4\uC548\uACE0 \uB0A0\uC774 \uBC1D\uAE38
+      \uAE30\uB2E4\uB838\uB2E4."
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 0
+    effects:
+    - type: 1
+      amount: 9
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: 
+    - type: 0
+      amount: 10
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: 

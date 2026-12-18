@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796756029cd8f054a9f31689cf97a373, type: 3}
+  m_Name: a2_empty_dojo
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EventDataSO
+  id: a2_empty_dojo
+  title: "\uBE48 \uAD7F\uB2F9"
+  description: "\uAD7F\uC744 \uD558\uB2E4 \uB9CC \uC790\uB9AC\uB2E4. \uC0C1 \uC704\uC5D0
+    \uB193\uC778 \uD5A5\uC774 \uC544\uC9C1 \uD0C0\uACE0 \uC788\uB2E4."
+  requireFlag: 
+  options:
+  - text: "\uAD7F\uC744 \uC774\uC5B4\uC11C \uD55C\uB2E4 (\uAC15\uD55C \uCE74\uB4DC,
+      \uC800\uC8FC \uCE74\uB4DC)"
+    resultText: "\uBA48\uCD98 \uC7A5\uB2E8\uC744 \uC774\uC5B4\uBC1B\uC558\uB2E4.
+      \uBB34\uC5B8\uAC00\uAC00 \uC5B4\uAE68\uC5D0 \uB0B4\uB824\uC549\uC558\uB2E4."
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 0
+    effects:
+    - type: 2
+      amount: 1
+      chance: 0
+      onFail: 0
+      card: {fileID: 11400000, guid: f520e0c072fc42744b7026c6417feadf, type: 2}
+      relic: {fileID: 0}
+      flag: 
+    - type: 2
+      amount: 1
+      chance: 0
+      onFail: 0
+      card: {fileID: 11400000, guid: eaf180de5931cf84f865d3e6190c00b1, type: 2}
+      relic: {fileID: 0}
+      flag: 
+  - text: "\uD5A5\uB9CC \uC62C\uB9AC\uACE0 \uAC04\uB2E4 (\uB3D9\uD2F0 -5)"
+    resultText: "\uC9E7\uAC8C \uD5A5\uC744 \uC62C\uB9AC\uACE0 \uBB3C\uB7EC\uB0AC\uB2E4."
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 1
+    effects:
+    - type: 0
+      amount: -5
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: 

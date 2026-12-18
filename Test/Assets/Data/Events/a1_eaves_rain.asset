@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796756029cd8f054a9f31689cf97a373, type: 3}
+  m_Name: a1_eaves_rain
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EventDataSO
+  id: a1_eaves_rain
+  title: "\uCC98\uB9C8 \uBC11 \uBE44 \uAE0B\uAE30"
+  description: "\uAC11\uC790\uAE30 \uC3DF\uC544\uC9C4 \uBE44\uB97C \uD53C\uD574 \uCC98\uB9C8
+    \uBC11\uC5D0 \uB4E4\uC5B4\uC11C\uB2C8, \uBA3C\uC800 \uC640 \uC788\uB358 \uB098\uADF8\uB124\uAC00
+    \uACE0\uAC1C\uB97C \uB4E0\uB2E4."
+  requireFlag: 
+  options:
+  - text: "\uB098\uADF8\uB124\uC640 \uD569\uC11D\uD55C\uB2E4 (\uC815\uC2E0\uB825
+      +9)"
+    resultText: "\uB098\uADF8\uB124: \uC9D1\uC5D0\u2026 \uAC00\uB294 \uAE38\uC778\uB370,
+      \uAE38\uC774 \uC5B4\uC9F8 \uC790\uAFB8\u2026"
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 0
+    effects:
+    - type: 1
+      amount: 9
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: 
+    - type: 4
+      amount: 0
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: met_traveler
+  - text: "\uD63C\uC790 \uC270\uB2E4 (\uC815\uC2E0\uB825 +4)"
+    resultText: "\uCC98\uB9C8 \uB05D\uC5D0\uC11C \uBE44\uAC00 \uADF8\uCE58\uAE38
+      \uAE30\uB2E4\uB838\uB2E4."
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 0
+    effects:
+    - type: 1
+      amount: 4
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: 

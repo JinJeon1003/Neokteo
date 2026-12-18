@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842375e617eeca542bd4bd0c2ce4e88e, type: 3}
+  m_Name: funeral_procession
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EnemyDataSO
+  id: funeral_procession
+  displayName: "\uC0C1\uBCF5 \uC785\uC740 \uD589\uB82C"
+  art: {fileID: 0}
+  artAttack: {fileID: 0}
+  artCast: {fileID: 0}
+  artHit: {fileID: 0}
+  look: 0
+  maxHan: 55
+  startEmotion: 0
+  pattern:
+  - type: 0
+    value: 7
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 0
+    value: 8
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 1
+    value: 1
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 2
+    value: 0
+    hasNewEmotion: 1
+    newEmotion: 2
+    blockCost: 0
+  - type: 0
+    value: 9
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 0
+    value: 10
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  early: 0
+  hasStack: 0
+  stack:
+    name: 
+    gainPerTurn: 0
+    gainOnDamage: 0
+    damagePerStack: 0
+    threshold: 0
+    burstDamage: 0
+  hasSummon: 1
+  summon:
+    minionName: "\uC0C1\uBCF5 \uC785\uC740 \uD63C"
+    minionHan: 10
+    minionDamage: 3
+    initialMinions: 3
+    summonEvery: 0
+    summonCount: 0
+    maxMinions: 3
+    exposedTurns: 0
+    exposedPercent: 100
+  wardPerTurn: 0
+  allyWardPerTurn: 0
+  allyWardBonusFlag: 
+  allyWardBonus: 0
+  introLines:
+  - "\uC0C1\uBCF5 \uC785\uC740 \uD589\uB82C: \uB204\uAD6C \uC7A5\uB840\uB0D0\uACE0?
+    \uC544\uBB34\uB3C4 \uBAA8\uB974\uC9C0."
+  halfLines: []
+  outroLines:
+  - "\uC0C1\uBCF5 \uC785\uC740 \uD589\uB82C: \uC774\uC81C \uC0C1\uC8FC\uAC00 \uC5C6\uC5B4\uB3C4
+    \uB418\uACA0\uAD6C\uB098."
+  altFlags: []
+  altIntroLines: []
+  altHalfLines: []
+  setFlagOnVictory: 
+  nextPhase: {fileID: 0}

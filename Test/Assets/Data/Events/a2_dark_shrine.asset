@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796756029cd8f054a9f31689cf97a373, type: 3}
+  m_Name: a2_dark_shrine
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EventDataSO
+  id: a2_dark_shrine
+  title: "\uBD88 \uAEBC\uC9C4 \uB2F9\uC9D1"
+  description: "\uBD88\uC774 \uAEBC\uC9C4 \uB2F9\uC9D1\uC5D0 \uCD08\uB9CC \uB369\uADF8\uB7EC\uB2C8
+    \uB193\uC5EC \uC788\uB2E4."
+  requireFlag: 
+  options:
+  - text: "\uBD88\uC744 \uCF20\uB2E4 (\uB2E4\uC74C \uC804\uD22C \uCCAB \uD134 \uBC29\uC5B4
+      +6, \uB3D9\uD2F0 +10)"
+    resultText: "\uC2EC\uC9C0\uC5D0 \uBD88\uC774 \uC62E\uACA8\uBD99\uC790 \uADF8\uB9BC\uC790\uAC00
+      \uAE38\uAC8C \uB298\uC5B4\uC84C\uB2E4."
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 0
+    effects:
+    - type: 4
+      amount: 0
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: lit_shrine
+    - type: 0
+      amount: 10
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: 
+  - text: "\uADF8\uB0E5 \uC9C0\uB098\uAC04\uB2E4"
+    resultText: 
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 1
+    effects: []

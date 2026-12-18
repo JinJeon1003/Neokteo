@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842375e617eeca542bd4bd0c2ce4e88e, type: 3}
+  m_Name: chief_mourner
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EnemyDataSO
+  id: chief_mourner
+  displayName: "\uC0C1\uC8FC\uC758 \uD63C"
+  art: {fileID: 0}
+  artAttack: {fileID: 0}
+  artCast: {fileID: 0}
+  artHit: {fileID: 0}
+  look: 0
+  maxHan: 85
+  startEmotion: 0
+  pattern:
+  - type: 0
+    value: 5
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 0
+    value: 6
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 0
+    value: 6
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 0
+    value: 7
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 2
+    value: 0
+    hasNewEmotion: 1
+    newEmotion: 2
+    blockCost: 0
+  - type: 0
+    value: 6
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  early: 0
+  hasStack: 1
+  stack:
+    name: "\uACE1 \uC18C\uB9AC"
+    gainPerTurn: 1
+    gainOnDamage: 0
+    damagePerStack: 0
+    threshold: 5
+    burstDamage: 18
+  hasSummon: 0
+  summon:
+    minionName: 
+    minionHan: 0
+    minionDamage: 0
+    initialMinions: 0
+    summonEvery: 0
+    summonCount: 0
+    maxMinions: 0
+    exposedTurns: 0
+    exposedPercent: 0
+  wardPerTurn: 0
+  allyWardPerTurn: 0
+  allyWardBonusFlag: 
+  allyWardBonus: 0
+  introLines:
+  - "\uC0C1\uC8FC\uC758 \uD63C: \uACE1\uC744\u2026 \uACE1\uC744 \uD574 \uC918."
+  halfLines:
+  - "\uC0C1\uC8FC\uC758 \uD63C: \uC544\uC9C1 \uBA40\uC5C8\uC5B4\u2026 \uB354 \uC6B8\uC5B4\uC57C
+    \uD574."
+  outroLines:
+  - "\uC0C1\uC8FC\uC758 \uD63C: \u2026\uC774\uC81C \uC7A5\uB840\uB97C \uCE58\uB800\uAD6C\uB098."
+  altFlags: []
+  altIntroLines: []
+  altHalfLines: []
+  setFlagOnVictory: 
+  nextPhase: {fileID: 0}

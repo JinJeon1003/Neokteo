@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c995d7b038c5504181ccae997669099, type: 3}
+  m_Name: comfort_plus
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.CardDataSO
+  id: comfort_plus
+  displayName: "\uC704\uB85C+"
+  art: {fileID: 0}
+  type: 0
+  grade: 0
+  cost: 1
+  hanDamage: 13
+  hasEmotion: 1
+  matchEmotion: 0
+  ward: 0
+  gainPower: 0
+  draw: 0
+  debt: 0
+  sanityCost: 0
+  exhaust: 0
+  reduceStacks: 0
+  unplayable: 0
+  upgraded: {fileID: 0}
+  effects: 
+  family: 
+  description: 

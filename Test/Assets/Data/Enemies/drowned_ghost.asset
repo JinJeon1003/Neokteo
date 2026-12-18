@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842375e617eeca542bd4bd0c2ce4e88e, type: 3}
+  m_Name: drowned_ghost
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EnemyDataSO
+  id: drowned_ghost
+  displayName: "\uBB3C\uADC0\uC2E0"
+  art: {fileID: 0}
+  artAttack: {fileID: 0}
+  artCast: {fileID: 0}
+  artHit: {fileID: 0}
+  look: 5
+  maxHan: 38
+  startEmotion: 1
+  pattern:
+  - type: 0
+    value: 7
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 1
+    value: 1
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 0
+    value: 8
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  - type: 2
+    value: 0
+    hasNewEmotion: 1
+    newEmotion: 2
+    blockCost: 0
+  - type: 0
+    value: 9
+    hasNewEmotion: 0
+    newEmotion: 0
+    blockCost: 0
+  early: 1
+  hasStack: 0
+  stack:
+    name: 
+    gainPerTurn: 0
+    gainOnDamage: 0
+    damagePerStack: 0
+    threshold: 0
+    burstDamage: 0
+  hasSummon: 0
+  summon:
+    minionName: 
+    minionHan: 0
+    minionDamage: 0
+    initialMinions: 0
+    summonEvery: 0
+    summonCount: 0
+    maxMinions: 0
+    exposedTurns: 0
+    exposedPercent: 0
+  wardPerTurn: 0
+  allyWardPerTurn: 0
+  allyWardBonusFlag: 
+  allyWardBonus: 0
+  introLines:
+  - "\uBB3C\uADC0\uC2E0: \uAC19\uC774 \uAC00\uC790\u2026 \uD63C\uC790\uB294 \uCC28\uAC00\uC6CC\u2026"
+  halfLines: []
+  outroLines:
+  - "\uBB3C\uADC0\uC2E0: \uC774\uC81C \uC548 \uCDA5\uB2E4\u2026 \uACE0\uB9C8\uC6CC."
+  altFlags: []
+  altIntroLines: []
+  altHalfLines: []
+  setFlagOnVictory: 
+  nextPhase: {fileID: 0}

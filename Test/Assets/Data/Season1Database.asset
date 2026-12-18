@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b65c187a48a1154d806fb956eb61895, type: 3}
+  m_Name: Season1Database
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.GameDatabaseSO
+  characters:
+  - {fileID: 11400000, guid: 7f4fd3d0010dda64ca64797339d51697, type: 2}
+  starterDeck: []
+  rewardPool: []
+  extraCards:
+  - {fileID: 11400000, guid: eaf180de5931cf84f865d3e6190c00b1, type: 2}
+  relics:
+  - {fileID: 11400000, guid: 8ae9c4a3e2cf01f4b9dcf81cc1705d5f, type: 2}
+  - {fileID: 11400000, guid: 6ca9a217cf1f283499156abc59be93a9, type: 2}
+  - {fileID: 11400000, guid: 85785052fae34af4780f050cb8e4c959, type: 2}
+  - {fileID: 11400000, guid: 9ef218e5a3eff7d4aa433e5f7ae81c9b, type: 2}
+  - {fileID: 11400000, guid: 03b5595b7c058634a81c5ecc0102f7c6, type: 2}
+  - {fileID: 11400000, guid: f420aa213c4c3434b87c18896074b78a, type: 2}
+  - {fileID: 11400000, guid: 98620389f4baa9942b438a9e870ca14a, type: 2}
+  - {fileID: 11400000, guid: dbfa5337a8e323344899c6a5391d126c, type: 2}
+  - {fileID: 11400000, guid: b9f3adab10574d1489607c1e7c98c71e, type: 2}
+  - {fileID: 11400000, guid: d7a635cea7c5c6247b453e9edf75e5ff, type: 2}
+  - {fileID: 11400000, guid: 259c4faa3f4261e4ebca813003fdf00d, type: 2}
+  - {fileID: 11400000, guid: 09b0ea7cf58bf834da472940c0d9e1f8, type: 2}
+  - {fileID: 11400000, guid: 10911d04d88813a4f9c96c369772e070, type: 2}
+  - {fileID: 11400000, guid: 4e34e3a9365ed93488bb090a2b65c965, type: 2}
+  - {fileID: 11400000, guid: 695dad374cf513a48945f88792d68035, type: 2}
+  rules: {fileID: 11400000, guid: a51de5f81db84384ca6debaafdbb1ac5, type: 2}
+  sounds: {fileID: 11400000, guid: 48dad32318b17cc45af0d82eee94d0d0, type: 2}
+  acts:
+  - {fileID: 11400000, guid: 299f12f540547364cbddb3e3aa273def, type: 2}
+  - {fileID: 11400000, guid: 670b72ff1bb2637468f78ccddf09e9c3, type: 2}
+  - {fileID: 11400000, guid: e708e39cf54691848bbb65c5d77ffa13, type: 2}
+  normalEnemies: []
+  elites: []
+  boss: {fileID: 0}
+  events: []

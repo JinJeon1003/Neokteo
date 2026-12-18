@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 061b44a7d61f9764ba6f527b0fd5c5ff, type: 3}
+  m_Name: dallae
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.CharacterDataSO
+  id: dallae
+  displayName: "\uB2EC\uB798"
+  description: "\uBB34\uB2F9 \uACAC\uC2B5\uC0DD. \uC5C4\uB9C8\uC758 \uD63C\uC774
+    \uD478\uB978 \uBD88\uB85C \uACC1\uC744 \uC9C0\uD0A8\uB2E4."
+  maxSanity: 0
+  gold: -1
+  starterDeck:
+  - {fileID: 11400000, guid: f756d54c288be4645b3791671b365bb2, type: 2}
+  - {fileID: 11400000, guid: f756d54c288be4645b3791671b365bb2, type: 2}
+  - {fileID: 11400000, guid: f6448fa1723b7fb47a01a69d542f98cb, type: 2}
+  - {fileID: 11400000, guid: 93ea650ade7d74d44bb4fb31d0d7e656, type: 2}
+  - {fileID: 11400000, guid: 9e4ad028ab91b5744a623c3cecc0f061, type: 2}
+  - {fileID: 11400000, guid: 0b8bb7fa39eefbe48a38ef6817e63dc8, type: 2}
+  - {fileID: 11400000, guid: 0b8bb7fa39eefbe48a38ef6817e63dc8, type: 2}
+  - {fileID: 11400000, guid: 788476a384394fa4b8b0de0d12428875, type: 2}
+  - {fileID: 11400000, guid: 858761ac3c5cec948b5a1d0e80dc8e9e, type: 2}
+  - {fileID: 11400000, guid: d48380aa8e8d6024593acd34db92e89c, type: 2}
+  - {fileID: 11400000, guid: 570e9509cd57b7c4aaaf7355f5376811, type: 2}
+  cardPool:
+  - {fileID: 11400000, guid: 13affeda204322a4e949163fe25c9395, type: 2}
+  - {fileID: 11400000, guid: 103c81d49e6843c4cb6e12ecb0d7d05f, type: 2}
+  - {fileID: 11400000, guid: f8a10641ef02e7243b05f91704673e32, type: 2}
+  - {fileID: 11400000, guid: fe27e207a61e0ec4696a87afbb0a570d, type: 2}
+  - {fileID: 11400000, guid: 7df7193fd103cee408133429682a7c71, type: 2}
+  - {fileID: 11400000, guid: f520e0c072fc42744b7026c6417feadf, type: 2}
+  - {fileID: 11400000, guid: 809d60f29b1d6cb4687a3379a951afa5, type: 2}
+  - {fileID: 11400000, guid: 1bfd177a0b3659341a39fd88d9336af6, type: 2}
+  - {fileID: 11400000, guid: 9f4cbcd92eafad847a51dc9b9cf1a4cc, type: 2}
+  - {fileID: 11400000, guid: fe82c437ab51bfe4ebb0798d7b1943ae, type: 2}
+  - {fileID: 11400000, guid: 6d3bcd5d97458d0448ea1419b30d1e1e, type: 2}
+  - {fileID: 11400000, guid: 22dea45519b396c44bf4bfcc5720552a, type: 2}
+  - {fileID: 11400000, guid: 9a9105efb49a35f46b57e1ee57de4a0f, type: 2}
+  - {fileID: 11400000, guid: 119d89da8962a044f84ab3d080d3c9e3, type: 2}
+  - {fileID: 11400000, guid: dae2a997ffad3d444859283292dcaf4f, type: 2}
+  - {fileID: 11400000, guid: 5ba69d272051edc40ab2ad3e103d7bb6, type: 2}
+  - {fileID: 11400000, guid: 4d400ad6a7b08f24a8c27fe26ed1a06e, type: 2}
+  - {fileID: 11400000, guid: ac128f51e501eb543b8f6830a38c738f, type: 2}
+  - {fileID: 11400000, guid: ce63bcf72e0a1b0458ea671438f81754, type: 2}
+  - {fileID: 11400000, guid: 1104e231a8a58db4880e3e684d8339bb, type: 2}
+  - {fileID: 11400000, guid: c7f908077ddbe334090ca348a1b05ddb, type: 2}
+  - {fileID: 11400000, guid: f502d64332404c34ba7787f78757447b, type: 2}
+  - {fileID: 11400000, guid: eb578f74ff5516e4e80759ee05374ecb, type: 2}
+  - {fileID: 11400000, guid: 2a011012747c27b4784b77ca1d3c655c, type: 2}
+  startRelics: []
+  art: {fileID: 0}
+  artAttack: {fileID: 0}
+  artCast: {fileID: 0}
+  artHit: {fileID: 0}

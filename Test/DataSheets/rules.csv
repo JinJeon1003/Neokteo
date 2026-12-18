@@ -1,0 +1,89 @@
+﻿키,값,설명
+HandSize,5,턴마다 뽑는 카드 수
+MaxHandSize,10,손패 최대 장수 (가득 차면 더 뽑지 않는다)
+PowerPerTurn,3,턴마다 받는 신력
+StartSanity,30,런 시작 정신력(최대)
+MatchMultiplier,1.5,감정이 맞을 때 한 감소 배율
+AgitationAttackBonus,2,격앙 1단계당 호소 피해 증가
+AgitationBurstAt,3,격앙이 이 값에 닿으면 넋이 폭주한다 (다음 호소에 배율을 곱하고 격앙 0). 0이면 폭주 없음
+AgitationBurstMultiplier,2,폭주한 넋의 호소 피해 배율
+LowSanityPercent,30,정신력이 최대의 이 % 이하이면 위기 (위기 유물 발동, 화면 가장자리 경고)
+BurdenStartAgitation,1,무거운 짐 유물(턴마다 신력+)을 가지면 넋이 이 격앙으로 시작한다
+DongtiPerDebt,10,빚 1당 동티 증가량
+ResonanceMax,10,"공명 최대치 (감정이 맞으면 +1, 전투마다 0에서 시작)"
+ResonanceMissLoss,1,감정이 어긋나면 줄어드는 공명
+ExhaustTurns,1,폭주한 호소를 방어로 다 막으면 넋이 탈진하는 턴 수 (탈진: 행동하지 않고 받는 한 피해 배율). 0이면 탈진 없음
+ExhaustDamageMultiplier,2,탈진한 넋이 받는 한 피해 배율
+TalismanMax,3,한 번에 놓을 수 있는 지속 부적 수 (넘치면 가장 오래된 부적이 사라진다)
+MapFloors,8,"[지도] 층 수. 마지막 층은 보스, 그 바로 앞 층은 모두 쉼터"
+MapLanes,7,[지도] 가로 칸 수
+MapPaths,6,[지도] 아래에서 위로 그어 보는 길 수 (갈림길·합류가 생긴다)
+MapRevealFloors,2,점괘: 고를 수 있는 층 너머로 넋이 보이는 층 수
+NodeBattleWeight,40,[지도] 칸 비율: 전투
+NodeEventWeight,18,[지도] 칸 비율: 이벤트
+NodeRestWeight,12,[지도] 칸 비율: 쉼터
+NodeShopWeight,12,[지도] 칸 비율: 상점
+NodeEliteWeight,18,[지도] 칸 비율: 엘리트
+EliteMinFloor,2,[지도] 엘리트가 나올 수 있는 가장 낮은 층 번호 (0부터)
+MapEarlyFloors,2,[지도] 초반 구간 층 수 (첫 전투 층 바로 다음부터). 이 구간은 초반 칸 비율과 초반 넋을 쓴다
+MapLateFloors,2,[지도] 후반 구간 층 수 (쉼터 층 바로 앞까지). 이 구간은 후반 칸 비율을 쓴다
+NodeEarlyBattleWeight,50,[지도] 초반 칸 비율: 전투
+NodeEarlyEventWeight,30,[지도] 초반 칸 비율: 이벤트
+NodeEarlyRestWeight,5,[지도] 초반 칸 비율: 쉼터
+NodeEarlyShopWeight,15,[지도] 초반 칸 비율: 상점
+NodeEarlyEliteWeight,0,[지도] 초반 칸 비율: 엘리트
+NodeLateBattleWeight,30,[지도] 후반 칸 비율: 전투
+NodeLateEventWeight,15,[지도] 후반 칸 비율: 이벤트
+NodeLateRestWeight,15,[지도] 후반 칸 비율: 쉼터
+NodeLateShopWeight,10,[지도] 후반 칸 비율: 상점
+NodeLateEliteWeight,30,[지도] 후반 칸 비율: 엘리트
+MapForkVariety,1,[지도] 1이면 한 칸에서 갈라진 다음 칸들이 되도록 서로 다른 종류가 되게 한다
+MapGuaranteeStop,1,[지도] 1이면 이벤트·상점을 한 번도 지나지 않는 길이 없게 전투 칸을 이벤트로 바꾼다
+MapStartNodes,3,"[지도] 시작 층(0층) 칸 수. 0이면 길마다 무작위 (적어도 2곳). 길 수보다 많으면 길을 더 긋고, 가로 칸보다 많으면 그만큼만"
+MapCandidates,16,[지도] 모양 후보 수. 이만큼 만들어 아래 조건을 가장 잘 맞춘 모양을 쓴다 (1이면 첫 후보)
+MapFloorNodesMin,2,[지도] 고르는 층(1층~쉼터 앞)의 층별 최소 칸 수
+MapFloorNodesMax,5,[지도] 고르는 층의 층별 최대 칸 수
+MapMaxStraight,3,[지도] 고를 것 없이 이어지는 칸 수의 최대 (0이면 제한 없음)
+MapForksMin,3,[지도] 갈림길(한 칸에서 고르는 층으로 2갈래 이상) 최소 수
+MapWidthMinPercent,50,[지도] 고르는 층의 가로 폭 사용 최소 % (층마다 가장 왼쪽~오른쪽 칸 폭 / 가로 칸 수의 평균)
+MapChokeFloor,0,"[지도] 고개: 모든 길이 모이는 층 번호 (0이면 없음, 1~쉼터 층 앞)"
+MapChokeWidth,1,[지도] 고개 층의 칸 수 (1~2)
+RewardChoices,3,전투 후 카드 보상 선택지 수
+BossRelicChoices,3,다음 막이 있는 보스(1·2막)를 이긴 뒤 고르는 유물 선택지 수 (0이면 없음)
+FamilyRewardBonusPercent,50,카드 보상: 덱에 같은 계열 카드가 있으면 그 카드가 나올 비중 +%
+RewardGradeWeightCommon,60,카드 보상·상점 등급 비중 (일반 전투·이벤트): 일반
+RewardGradeWeightUncommon,32,카드 보상·상점 등급 비중 (일반 전투·이벤트): 고급
+RewardGradeWeightRare,8,카드 보상·상점 등급 비중 (일반 전투·이벤트): 희귀
+EliteGradeWeightCommon,40,엘리트 카드 보상 등급 비중: 일반
+EliteGradeWeightUncommon,45,엘리트 카드 보상 등급 비중: 고급
+EliteGradeWeightRare,15,엘리트 카드 보상 등급 비중: 희귀
+EliteGuaranteedUncommon,1,엘리트 카드 보상에서 고급 이상으로 보장하는 장수
+BossRewardMinGrade,2,1·2막 보스 카드 보상의 최소 등급 (0 일반. 1 고급. 2 희귀. 그 등급 카드가 없으면 한 단계씩 내린다)
+RestHealPercent,30,쉼터: 최대 정신력의 몇 %를 회복할지
+PurifyAmount,20,쉼터·상점: 굿으로 정화할 때 동티 감소량
+DongtiWarningAt,50,동티 경고 단계가 시작되는 값
+DongtiAlertAt,80,동티 예고 단계가 시작되는 값 (전투 시작 때 넋이 격앙된다)
+DongtiMax,100,동티 게이지 최대값 (닿으면 발동)
+DongtiTriggerSanityLoss,10,동티 발동 시 정신력 피해
+DongtiResetTo,50,동티 발동 후 게이지가 돌아가는 값
+StartGold,50,런 시작 엽전
+GoldNormalMin,10,일반 전투 엽전 최소
+GoldNormalMax,20,일반 전투 엽전 최대
+GoldEliteMin,25,엘리트 전투 엽전 최소
+GoldEliteMax,35,엘리트 전투 엽전 최대
+ShopCards,3,상점 카드 진열 수
+ShopRelics,1,상점 유물 진열 수
+ShopCardPrice,50,상점 카드 가격 (일반 등급)
+ShopCardPriceUncommon,75,상점 카드 가격 (고급 등급)
+ShopCardPriceRare,120,상점 카드 가격 (희귀 등급)
+ShopRelicPrice,110,상점 유물 가격
+ShopRemoveBase,75,카드 제거 기본 가격
+ShopRemoveStep,25,카드를 제거할 때마다 오르는 가격
+ShopPurifyPrice,60,상점 동티 정화(굿) 가격 (감소량은 PurifyAmount)
+ActClearHealPercent,50,막 보스를 넘으면 최대 정신력의 몇 %를 회복할지
+BlueFireChance,25,전투 뒤 푸른 불(엄마 혼의 도움)이 나타날 확률(%)
+BlueFireHeal,3,푸른 불이 회복시키는 정신력
+LitShrineWard,6,이벤트로 불을 밝히면 다음 전투 첫 턴 방어
+LastTableWard,8,마지막 굿상을 차리면 최종전 첫 턴 방어
+ShopOwedRepay,50,약값 외상을 다음 상점에서 갚는 금액
+TalismanDiscountPercent,30,부적 흥정으로 받는 부적 할인율(%)

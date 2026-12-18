@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93d99e4875fd9e74f8d87f6b1a7d61d1, type: 3}
+  m_Name: season1_act1
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.ActDataSO
+  actName: "1\uB9C9 \uC11C\uB0AD\uB2F9 \uAE38"
+  normalEnemies:
+  - {fileID: 11400000, guid: 9cac5423700d10e4090d345fe1d83a57, type: 2}
+  - {fileID: 11400000, guid: adcbcb880b899854f84446adcc212e13, type: 2}
+  - {fileID: 11400000, guid: 717ad6a5ddf39fe45bb199d56a4b8d75, type: 2}
+  - {fileID: 11400000, guid: ac6b03801f82eae43a432ade07979b67, type: 2}
+  elites:
+  - {fileID: 11400000, guid: f207c72a4595aed459a8ab627bb0feac, type: 2}
+  - {fileID: 11400000, guid: ba3350e248afa0349a1c7ef08e658863, type: 2}
+  bosses:
+  - {fileID: 11400000, guid: 854da5ff6bf05ac4f8967d1a5b9d7233, type: 2}
+  - {fileID: 11400000, guid: fc55cebbbb811194781bd8a3879062aa, type: 2}
+  - {fileID: 11400000, guid: 5808200b6353c30428b650fb0fb90812, type: 2}
+  storyBossIndex: 0
+  events:
+  - {fileID: 11400000, guid: bffeaad50239c7445b2a618315f9adc7, type: 2}
+  - {fileID: 11400000, guid: bc4ce79ecb2a5c341a860775bb3817c8, type: 2}
+  - {fileID: 11400000, guid: 36ca42abf1d30d24e8781c1b69a77a7d, type: 2}
+  - {fileID: 11400000, guid: cd44c145839c5d5499eba48623ada71d, type: 2}
+  - {fileID: 11400000, guid: 610337aefa4f2084681c10b1413875a2, type: 2}
+  - {fileID: 11400000, guid: 89609afbc10b644438581db1e6e9b8a5, type: 2}
+  - {fileID: 11400000, guid: 1080d2ec98619504f8ec59d6d5d77c5f, type: 2}
+  - {fileID: 11400000, guid: 43e673e7abf58594584b2f35c7945daf, type: 2}
+  - {fileID: 11400000, guid: fac4513b1601b824fa1e450e545ebc3c, type: 2}
+  - {fileID: 11400000, guid: 77043ef63d66cd84b878356f6088eae8, type: 2}
+  - {fileID: 11400000, guid: 84e21a88b3b89054da4b7ed8bcd67ed0, type: 2}
+  - {fileID: 11400000, guid: c45eca3cee28c324e8826e0b7e7d87a6, type: 2}
+  - {fileID: 11400000, guid: 476f6c88581f4874da7609c6531802d2, type: 2}
+  - {fileID: 11400000, guid: 73cdefd7d17d8a441a65062c45345cf8, type: 2}
+  mapFloors: 15
+  mapLanes: 5
+  mapPaths: 5

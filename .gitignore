@@ -1,0 +1,58 @@
+# ---- 예전 프로토타입 백업 (git으로 이력을 관리하므로 제외) ----
+/neokteo_prototype_*/
+/*.zip
+
+# ---- Unity 생성 폴더 ----
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+.utmp/
+
+# 에셋 스토어 도구가 만드는 파일
+/[Aa]ssets/[Aa]ssetStoreTools*
+
+# ---- IDE (Unity가 다시 만든다) ----
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# ---- 빌드·크래시 ----
+sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+crashlytics-build.properties
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- 엑셀이 파일을 열어 둘 때 만드는 잠금 파일 ----
+~$*
+
+# ---- 밸런스 시뮬레이션 결과 (메뉴로 다시 만든다) ----
+Test/BalanceReport/
