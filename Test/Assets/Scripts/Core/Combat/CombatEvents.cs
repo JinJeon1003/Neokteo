@@ -27,7 +27,7 @@ namespace Neokteo.Core
         EnemyWardGained,    // Amount, Remaining = 넋의 방어
         MinionsSummoned,    // Amount = 나타난 수, Remaining = 지금 수
         EnemyPhaseChanged,  // 한이 다 풀렸지만 다음 모습으로 이어진다. Text = 새 이름
-        EnemyDefeated,      // 승리
+        EnemyDefeated,      // 넋 하나의 한이 다 풀렸다. Remaining = 남은 넋 수 (0이면 승리)
         PlayerDefeated,     // 패배
         Speech,             // Line = 대사
         ResonanceChanged,   // Amount = 변화량(+/-), Remaining = 지금 공명
@@ -50,6 +50,7 @@ namespace Neokteo.Core
         public CardDef Card;
         public int HandIndex = -1;
         public int Index;
+        public int EnemyIndex = -1;   // 어느 넋의 일인가 (EnemyUnit.Index). 넋과 상관없는 일이면 -1. CardPlayed: 카드가 향한 넋, PlayerHit: 친 넋
         public int Amount;
         public int Absorbed;
         public int Before;      // 일어나기 전 값 (EnemyDamaged·MinionDamaged: 한, PlayerHit: 정신력). 넘치는 피해가 있어도 막대를 바르게 되돌린다

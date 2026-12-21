@@ -18,7 +18,7 @@ MonoBehaviour:
   artAttack: {fileID: 0}
   artCast: {fileID: 0}
   artHit: {fileID: 0}
-  look: 6
+  lookPrefab: {fileID: 8427715036153465291, guid: 9ee0009a6a64b134da561f676b320786, type: 3}
   maxHan: 50
   startEmotion: 0
   pattern:

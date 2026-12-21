@@ -5,7 +5,7 @@ namespace Neokteo.Game.UI
 {
     /// <summary>
     /// 전투 화면의 넋. 그림이 있으면 그 그림을 쓰고 자세마다 그림을 바꾼다 (EnemyDataSO의 art / artAttack / artCast / artHit).
-    /// 그림이 없으면 감정 색 넋불과 "魂" 글자로 된 임시 모습을 쓴다. 어느 쪽이든 넋의 일렁임(SpiritShimmer)이 붙는다.
+    /// 그림이 없으면 모습 프리팹(EnemyDataSO의 lookPrefab, 비면 감정 색 넋불)을 쓴다. 어느 쪽이든 넋의 일렁임(SpiritShimmer)이 붙는다.
     /// 돌진·흔들림·사라짐 연출은 바깥 RectTransform(root)을 움직이므로, 여기서는 안쪽(자세 층)만 움직인다.
     /// 넋은 왼쪽(달래 쪽)을 보고 있다.
     /// </summary>
@@ -28,9 +28,13 @@ namespace Neokteo.Game.UI
             }
         }
 
-        RectTransform poseRt;
-        Image artImage;
+        [SerializeField] RectTransform poseRt;      // 자세 층 (자세마다 밀리고 기울고 커진다)
+        [SerializeField] RectTransform body;        // 모습 프리팹이 들어갈 칸
+        [SerializeField] Image artImage;            // 그림이 있을 때 쓰는 칸
+        [SerializeField] SpiritShimmer shimmer;
+
         PoseArt art;
+        bool hasArt;
 
         FigurePose pose = FigurePose.Idle;
         FigurePose pending;
@@ -38,14 +42,13 @@ namespace Neokteo.Game.UI
         Vector2 offset;
         float rot, scale = 1f;
 
-        /// <param name="root">돌진·흔들림을 받는 바깥 칸 (크기 = size)</param>
+        /// <param name="root">돌진·흔들림을 받는 바깥 칸</param>
+        /// <param name="look">그림이 없을 때 쓸 모습 프리팹 (비면 기본 넋불)</param>
         /// <param name="key">넋 id. 같은 넋은 다시 그려도 같은 박자로 일렁인다.</param>
-        /// <param name="look">그림이 없을 때 쓸 임시 모습</param>
-        public static EnemyFigure Create(RectTransform root, PoseArt art, EnemyLook look, Color emotionColor, float size, string key)
+        public static EnemyFigure Create(RectTransform root, PoseArt art, EnemyLookView look, Color emotionColor, string key)
         {
-            var f = root.gameObject.AddComponent<EnemyFigure>();
-            f.art = art;
-            f.Build(root, look, emotionColor, size, key);
+            var f = Instantiate(UiLibrarySO.Instance.enemyFigure, root, false);
+            f.Bind(art, look, emotionColor, key);
             return f;
         }
 
@@ -56,36 +59,20 @@ namespace Neokteo.Game.UI
             pendingAt = Time.unscaledTime + delay;
         }
 
-        void Build(RectTransform root, EnemyLook look, Color emoColor, float size, string key)
+        void Bind(PoseArt poseArt, EnemyLookView look, Color emotionColor, string key)
         {
-            poseRt = UiKit.Fill(UiKit.Rect(root, "Pose"));
-            var body = UiKit.Fill(UiKit.Rect(poseRt, "Body"));
+            art = poseArt;
+            hasArt = art.HasArt;
+            artImage.gameObject.SetActive(hasArt);
             Image core = null;
-
-            if (art.HasArt)
-            {
-                artImage = UiKit.Panel(body, Color.white, "Art", false);
-                artImage.sprite = art.Idle;
-                artImage.preserveAspect = true;
-                artImage.raycastTarget = false;
-                UiKit.Fill(artImage.rectTransform, 8, 8, 8, 8);
-            }
-            else if (look != EnemyLook.Default)
-            {
-                core = EnemyLooks.Build(look, body, emoColor);   // 도형으로 그린 임시 모습
-            }
+            if (hasArt) artImage.sprite = art.Idle;
             else
             {
-                core = UiKit.Panel(body, Pal.A(emoColor, 0.75f), "Core", false);
-                core.sprite = UiKit.Soft;
-                core.raycastTarget = false;
-                UiKit.Place(core.rectTransform, UiKit.Center, Vector2.zero, new Vector2(size * 0.8f, size * 0.8f));
-                var glyph = UiKit.FillLabel(body, "魂", 68, Pal.A(Pal.Text, 0.9f));
-                glyph.gameObject.AddComponent<Shadow>().effectColor = Pal.A(emoColor, 0.6f);
+                var view = Instantiate(look != null ? look : UiLibrarySO.Instance.defaultEnemyLook, body, false);
+                view.SetEmotion(emotionColor);
+                core = view.Core;
             }
-
-            // 기운·넋불·떠오르내림은 자세 층 안에서 (자세와 함께 커지고 기운다)
-            SpiritShimmer.Attach(poseRt, body, core, emoColor, size, key);
+            shimmer.Bind(core, emotionColor, key);
         }
 
         void Update()
@@ -98,12 +85,12 @@ namespace Neokteo.Game.UI
                 pose = pending;
                 pendingAt = -1f;
                 poseUntil = now + ShapeOf(pose).Hold;
-                if (artImage != null) artImage.sprite = art.For(pose);
+                if (hasArt) artImage.sprite = art.For(pose);
             }
             if (pose != FigurePose.Idle && now >= poseUntil)
             {
                 pose = FigurePose.Idle;
-                if (artImage != null) artImage.sprite = art.Idle;
+                if (hasArt) artImage.sprite = art.Idle;
             }
 
             var target = ShapeOf(pose);

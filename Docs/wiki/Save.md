@@ -2,7 +2,7 @@
 
 [← 홈](Home.md)
 
-**파일**: [RunController.cs](../../Test/Assets/Scripts/Core/Run/RunController.cs) (저장 지점·복원), [SaveData.cs](../../Test/Assets/Scripts/Core/Data/SaveData.cs#L12) (저장 형식), [SaveService.cs](../../Test/Assets/Scripts/Game/Save/SaveService.cs) (파일), [RunView.cs](../../Test/Assets/Scripts/Game/UI/RunView/RunView.cs#L176) (언제 쓰나)
+**파일**: [RunController.cs](../../Test/Assets/Scripts/Core/Run/RunController.cs) (저장 지점·복원), [SaveData.cs](../../Test/Assets/Scripts/Core/Data/SaveData.cs#L12) (저장 형식), [SaveService.cs](../../Test/Assets/Scripts/Game/Save/SaveService.cs) (파일), [RunView.cs](../../Test/Assets/Scripts/Game/UI/RunView/RunView.cs#L170) (언제 쓰나)
 
 ## 생각의 바탕
 
@@ -42,7 +42,7 @@ sequenceDiagram
 
 - [`EnterMap`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L218) / [`BuildSnapshot`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L226): 층에 들어설 때의 정신력·엽전·동티·덱·유물·플래그·쓴 이벤트·지나온 길을 담아요.
 - `ChooseNode`는 들어간 칸 번호(`EnteredNode`)만 덧붙여요.
-- 화면의 [`PersistRun`](../../Test/Assets/Scripts/Game/UI/RunView/RunView.cs#L176)이 입력마다 `CheckpointVersion`을 보고 바뀌었을 때만 써요.
+- 화면의 [`PersistRun`](../../Test/Assets/Scripts/Game/UI/RunView/RunView.cs#L170)이 입력마다 `CheckpointVersion`을 보고 바뀌었을 때만 써요.
 - 치트로 카드·유물을 얻으면 저장 지점에도 넣어요 (이어하기 뒤에도 남게).
 
 ## 불러오기
@@ -73,6 +73,6 @@ sequenceDiagram
 ## 고칠 때 주의
 
 - **저장 구조를 바꾸면 `RunSave.CurrentVersion`을 올려요.** 지도 생성의 랜덤 순서를 바꿔도 올려요.
-  - 버전 기록: 2 = 갈림길 지도(지나온 길 저장), 3 = 지도 구간 비율·갈림길 다양성·경로 보장·초반 넋, 4 = 모양 후보 고르기·고개, 5 = 시작 칸 수, 6 = 캐릭터 id `CharacterId` (같은 시드라도 지도가 달라짐).
+  - 버전 기록: 2 = 갈림길 지도(지나온 길 저장), 3 = 지도 구간 비율·갈림길 다양성·경로 보장·초반 넋, 4 = 모양 후보 고르기·고개, 5 = 시작 칸 수, 6 = 캐릭터 id `CharacterId`, 7 = 넋 묶음 (같은 시드라도 지도가 달라짐).
 - 런 상태에 새 값을 더하면 `BuildSnapshot`과 `Restore` 둘 다 고쳐요. 칸 안에서만 바뀌는 값은 저장할 필요 없어요 (칸에 다시 들어가면 같은 값이 나와요).
 - Ink를 넣으면 Ink 상태도 `RunSave`에 넣어야 해요.

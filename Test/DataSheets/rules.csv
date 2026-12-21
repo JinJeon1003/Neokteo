@@ -87,3 +87,5 @@ LitShrineWard,6,이벤트로 불을 밝히면 다음 전투 첫 턴 방어
 LastTableWard,8,마지막 굿상을 차리면 최종전 첫 턴 방어
 ShopOwedRepay,50,약값 외상을 다음 상점에서 갚는 금액
 TalismanDiscountPercent,30,부적 흥정으로 받는 부적 할인율(%)
+NodeGroupPercent,20,[지도] 초반 구간 뒤의 일반 전투 칸이 넋 묶음(groups.csv)이 될 확률(%). 0이면 하나씩만
+GoldGroupBonus,10,넋 묶음 전투에서 더 받는 엽전

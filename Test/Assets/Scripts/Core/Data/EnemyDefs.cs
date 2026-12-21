@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace Neokteo.Core
 {
     /// <summary>넋의 행동 예고 한 칸</summary>
@@ -61,5 +64,48 @@ namespace Neokteo.Core
         public string[] AltHalfLines;
         public string SetFlagOnVictory;  // 이기면 이 플래그를 기록 (복선용)
         public EnemyDef NextPhase;       // 한이 풀린 뒤 이어지는 다음 단계 (2단계 보스)
+
+        /// <summary>
+        /// 한과 피해의 크기만 바꾼 복사본 (묶음 전투용). 한%는 한·소환수의 한·넋의 방어에, 호소%는 호소·소환수 피해·폭발 피해에 곱한다.
+        /// 쌓인 수당 피해와 격앙 보너스처럼 작은 덧셈은 그대로다. 0보다 큰 값은 적어도 1로 남긴다.
+        /// </summary>
+        public EnemyDef Scaled(int hanPercent, int wailPercent)
+        {
+            int By(int value, int percent) => value <= 0 ? value : Math.Max(1, (value * percent + 50) / 100);
+
+            var d = (EnemyDef)MemberwiseClone();
+            d.MaxHan = By(MaxHan, hanPercent);
+            d.WardPerTurn = By(WardPerTurn, hanPercent);
+            if (Pattern != null)
+                d.Pattern = Array.ConvertAll(Pattern, p => new IntentDef
+                {
+                    Type = p.Type, NewEmotion = p.NewEmotion, BlockCost = p.BlockCost,
+                    Value = p.Type == IntentType.Wail ? By(p.Value, wailPercent) : p.Value,
+                });
+            if (Stack != null)
+                d.Stack = new StackTraitDef
+                {
+                    Name = Stack.Name, GainPerTurn = Stack.GainPerTurn, GainOnDamage = Stack.GainOnDamage,
+                    DamagePerStack = Stack.DamagePerStack, Threshold = Stack.Threshold,
+                    BurstDamage = By(Stack.BurstDamage, wailPercent),
+                };
+            if (Summon != null)
+                d.Summon = new SummonTraitDef
+                {
+                    MinionName = Summon.MinionName, InitialMinions = Summon.InitialMinions, SummonEvery = Summon.SummonEvery,
+                    SummonCount = Summon.SummonCount, MaxMinions = Summon.MaxMinions,
+                    ExposedTurns = Summon.ExposedTurns, ExposedPercent = Summon.ExposedPercent,
+                    MinionHan = By(Summon.MinionHan, hanPercent), MinionDamage = By(Summon.MinionDamage, wailPercent),
+                };
+            d.NextPhase = NextPhase?.Scaled(hanPercent, wailPercent);
+            return d;
+        }
+    }
+
+    /// <summary>한 칸에 함께 나오는 넋 묶음 (groups.csv). 지도의 일반 전투 칸 일부가 이것으로 바뀐다.</summary>
+    public sealed class EnemyGroupDef
+    {
+        public string Id;
+        public List<EnemyDef> Enemies = new List<EnemyDef>();   // 왼쪽부터. 묶음의 한%·호소%를 이미 곱한 정의
     }
 }

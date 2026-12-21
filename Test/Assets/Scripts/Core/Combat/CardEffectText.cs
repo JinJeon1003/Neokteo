@@ -10,6 +10,7 @@ namespace Neokteo.Core
     ///   공명+1 / 공명-1 / 격앙+1          공명·격앙 바꾸기
     ///   공명당한2 / 격앙당한6 / 부적당방어3   카드를 낸 순간의 공명·격앙·부적 수 1당
     ///   폭주시키기 / 탈진시키기 / 감정=원망
+    ///   전체                              이 카드의 한 피해를 다른 넋에게도 준다 (감정 판정·나머지 효과는 고른 넋만)
     ///   부적[방어3] / 부적[호소-3,3턴] / 부적[한2]   지속 부적 (턴 수가 없으면 전투 내내)
     ///   맞춤: / 어긋남: / 폭주: / 탈진:     앞에 붙이면 조건 (예: 맞춤:뽑기1)
     /// </summary>
@@ -37,7 +38,7 @@ namespace Neokteo.Core
             ("그리움", Emotion.Longing), ("두려움", Emotion.Fear), ("원망", Emotion.Resentment),
         };
 
-        const string Help = "한6, 방어5, 뽑기1, 신력1, 공명+1, 격앙+1, 공명당한2, 폭주시키기, 탈진시키기, 감정=원망, 부적[방어3], 부적[호소-3,3턴], 앞에 맞춤:/어긋남:/폭주:/탈진:";
+        const string Help = "한6, 방어5, 뽑기1, 신력1, 공명+1, 격앙+1, 공명당한2, 폭주시키기, 탈진시키기, 전체, 감정=원망, 부적[방어3], 부적[호소-3,3턴], 앞에 맞춤:/어긋남:/폭주:/탈진:";
 
         /// <summary>글을 효과 목록으로. 잘못된 칸이 있으면 FormatException (메시지에 어느 칸인지 담는다)</summary>
         public static CardEffect[] Parse(string text)
@@ -76,6 +77,8 @@ namespace Neokteo.Core
         {
             if (t == "폭주시키기") return new CardEffect { Kind = CardEffectKind.ForceEnrage };
             if (t == "탈진시키기") return new CardEffect { Kind = CardEffectKind.ExhaustEnemy };
+
+            if (t == "전체") return new CardEffect { Kind = CardEffectKind.HitAll };
 
             if (t.StartsWith("감정="))
             {
@@ -156,6 +159,7 @@ namespace Neokteo.Core
             {
                 case CardEffectKind.ForceEnrage: return "폭주시키기";
                 case CardEffectKind.ExhaustEnemy: return "탈진시키기";
+                case CardEffectKind.HitAll: return "전체";
                 case CardEffectKind.SetEmotion: return "감정=" + Emotions.First(x => x.emotion == e.Emotion).word;
                 case CardEffectKind.Talisman:
                 {
@@ -196,6 +200,7 @@ namespace Neokteo.Core
             {
                 case CardEffectKind.ForceEnrage: return "넋을 폭주시킨다";
                 case CardEffectKind.ExhaustEnemy: return "넋을 탈진시킨다";
+                case CardEffectKind.HitAll: return "모든 넋의 한을 함께 푼다";
                 case CardEffectKind.SetEmotion: return $"넋의 감정을 {Emotions.First(x => x.emotion == e.Emotion).word}(으)로";
                 case CardEffectKind.Talisman:
                 {

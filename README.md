@@ -60,7 +60,7 @@
 |---|---|
 | 엔진 | Unity 6.3 LTS (Universal 2D) |
 | 언어 | C# |
-| UI | uGUI를 코드로 생성 |
+| UI | uGUI 프리팹 + 값만 채우는 연결 코드 |
 | 입력 | 새 Input System과 예전 입력 방식 모두 지원 |
 | 대상 | Windows (Steam), Android 개발용 빌드 |
 | 빌드 | 에디터 메뉴 또는 Jenkins (`Jenkinsfile`) |

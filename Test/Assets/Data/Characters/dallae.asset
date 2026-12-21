@@ -55,8 +55,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f502d64332404c34ba7787f78757447b, type: 2}
   - {fileID: 11400000, guid: eb578f74ff5516e4e80759ee05374ecb, type: 2}
   - {fileID: 11400000, guid: 2a011012747c27b4784b77ca1d3c655c, type: 2}
+  - {fileID: 11400000, guid: 377e9ff473f16b841993274124730cc6, type: 2}
+  - {fileID: 11400000, guid: 1888f199c5ea21d4b8284dd173070442, type: 2}
   startRelics: []
   art: {fileID: 0}
   artAttack: {fileID: 0}
   artCast: {fileID: 0}
   artHit: {fileID: 0}
+  figurePrefab: {fileID: 0}

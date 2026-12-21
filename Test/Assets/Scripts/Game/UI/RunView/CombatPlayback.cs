@@ -46,7 +46,9 @@ namespace Neokteo.Game.UI
             if (defeat) { Banner("정신을 잃었다…", Pal.Danger); Sfx(SoundId.Defeat); }
             else
             {
-                if (enemyRt != null) StartCoroutine(DissolveRoutine(enemyRt, 0.8f));
+                var last = events.FindLast(x => x.Type == CombatEventType.EnemyDefeated);
+                var slot = last != null ? SlotAt(last.EnemyIndex) : null;
+                if (slot != null) StartCoroutine(DissolveRoutine(slot.enemy, 0.8f));
                 Banner("한이 풀렸다", Pal.Gold);
                 Sfx(SoundId.Victory);
             }
@@ -98,6 +100,8 @@ namespace Neokteo.Game.UI
 
             if (s.InCombat && inCombat)
             {
+                foreach (var e in events)
+                    if (e.Type == CombatEventType.EnemyDefeated) leavingEnemies.Add(e.EnemyIndex);
                 if (events.Count > 0) afterBuild.Add(() => PlayCombatFx(events, false));
             }
             else if (s.InCombat && !inCombat)
@@ -106,7 +110,9 @@ namespace Neokteo.Game.UI
             }
             else if (!s.InCombat && inCombat)
             {
-                afterBuild.Add(() => Banner(run.Combat.Enemy.Name, Pal.Text));
+                var names = new List<string>();
+                foreach (var unit in run.Combat.Enemies) names.Add(unit.Def.Name);
+                afterBuild.Add(() => Banner(string.Join(" · ", names), Pal.Text));
             }
 
             int dDongti = run.Dongti.Value - s.Dongti;
@@ -145,7 +151,6 @@ namespace Neokteo.Game.UI
         /// <returns>마지막 타격이 끝나는 시각 (초)</returns>
         float PlayCombatFx(List<CombatEvent> events, bool held)
         {
-            bool phaseChanged = events.Exists(e => e.Type == CombatEventType.EnemyPhaseChanged);
             bool cardHits = events.Exists(e => e.Type == CombatEventType.EnemyDamaged || e.Type == CombatEventType.MinionDamaged);
             bool enemyAttacks = events.Exists(e => e.Type == CombatEventType.PlayerHit);
             bool matched = false;
@@ -153,15 +158,27 @@ namespace Neokteo.Game.UI
             float end = 0f;
 
             // 막대를 맞기 전 값으로 되돌려 두고 (다시 그린 화면은 이미 결과 값이다)
-            var firstDamage = events.Find(e => e.Type == CombatEventType.EnemyDamaged);
-            if (firstDamage != null && !phaseChanged)
-                SetHanBar(firstDamage.Before, firstDamage.Max);
+            var phaseChanged = new HashSet<int>();   // 모습을 바꾼 넋 (한 막대가 이미 새 모습의 것이라 되돌리지 않는다)
+            foreach (var e in events)
+                if (e.Type == CombatEventType.EnemyPhaseChanged) phaseChanged.Add(e.EnemyIndex);
+            for (int i = 0; i < enemySlots.Length; i++)
+            {
+                var firstDamage = events.Find(e => e.Type == CombatEventType.EnemyDamaged && e.EnemyIndex == i);
+                if (firstDamage != null && !phaseChanged.Contains(i))
+                    SetHanBar(enemySlots[i], firstDamage.Before, firstDamage.Max);
+            }
             var firstHit = events.Find(e => e.Type == CombatEventType.PlayerHit);
             if (firstHit != null)
                 SetSanityBar(firstHit.Before, firstHit.Max);
 
+            var actAt = AttackTimes(events);   // 넋마다 달려드는 시각 (여럿이면 왼쪽부터 차례로)
+
             foreach (var e in events)
             {
+                var slot = SlotAt(e.EnemyIndex);   // 이 일이 일어난 넋의 자리 (넋과 상관없으면 null)
+                var enemyRt = slot != null ? slot.enemy : null;
+                var enemyFigure = slot != null ? slot.Figure : null;
+                float turnAt = slot != null ? Mathf.Max(0f, actAt[e.EnemyIndex]) : 0f;   // 넋의 차례에 일어난 일은 그 넋이 움직인 뒤에
                 switch (e.Type)
                 {
                     case CombatEventType.CardPlayed:
@@ -213,7 +230,7 @@ namespace Neokteo.Game.UI
                         break;
 
                     case CombatEventType.EnemyCalmed:
-                        FloatLater(enemyRt, "격앙이 가라앉는다", Pal.TextDim, 26, ImpactDelay + 0.5f);
+                        FloatLater(enemyRt, "격앙이 가라앉는다", Pal.TextDim, 26, turnAt + ImpactDelay + 0.5f);
                         break;
 
                     case CombatEventType.EnemyDamaged:
@@ -221,7 +238,7 @@ namespace Neokteo.Game.UI
                     {
                         var hit = e;
                         bool big = matched;
-                        bool updateBar = e.Type == CombatEventType.EnemyDamaged && !phaseChanged;
+                        bool updateBar = e.Type == CombatEventType.EnemyDamaged && !phaseChanged.Contains(e.EnemyIndex);
                         Slash(enemyRt, Pal.Gold, ImpactDelay);
                         Sfx(big ? SoundId.MatchHit : SoundId.HanHit, ImpactDelay);
                         if (enemyFigure != null && e.Type == CombatEventType.EnemyDamaged) enemyFigure.Play(FigurePose.Hit, ImpactDelay);
@@ -231,7 +248,7 @@ namespace Neokteo.Game.UI
                         {
                             if (hit.Amount > 0) Float(enemyRt, $"-{hit.Amount}", Pal.Gold, big ? 76 : 64);
                             if (hit.Absorbed > 0) Float(enemyRt, $"넋의 방어 {hit.Absorbed}", Pal.Ward, 30);
-                            if (updateBar) SetHanBar(hit.Remaining, hit.Max);
+                            if (updateBar) SetHanBar(slot, hit.Remaining, hit.Max);
                         }));
                         end = Mathf.Max(end, ImpactDelay + 0.3f);
                         break;
@@ -249,8 +266,18 @@ namespace Neokteo.Game.UI
                         break;
 
                     case CombatEventType.EnemyTurn:
-                        Lunge(enemyRt, -1f, enemyAttacks ? 70f : 28f);   // 공격이 없으면 몸만 들썩인다
-                        if (enemyFigure != null) enemyFigure.Play(enemyAttacks ? FigurePose.Attack : FigurePose.Cast);
+                        for (int i = 0; i < enemySlots.Length; i++)
+                        {
+                            var actor = enemySlots[i];
+                            if (actor == null) continue;
+                            bool attacks = actAt[i] >= 0f;
+                            StartCoroutine(Delayed(Mathf.Max(0f, actAt[i]), () =>
+                            {
+                                if (actor == null) return;   // 기다리는 사이 화면을 다시 그렸다
+                                Lunge(actor.enemy, -1f, attacks ? 70f : 28f);   // 공격이 없으면 몸만 들썩인다
+                                if (actor.Figure != null) actor.Figure.Play(attacks ? FigurePose.Attack : FigurePose.Cast);
+                            }));
+                        }
                         break;
 
                     case CombatEventType.PlayerHit:
@@ -275,11 +302,11 @@ namespace Neokteo.Game.UI
                         break;
 
                     case CombatEventType.EnemyExhausted:   // 넋이 지쳐 늘어진다
-                        Burst(enemyRt, Pal.Exhausted, ImpactDelay + 0.5f);
-                        if (enemyFigure != null) enemyFigure.Play(FigurePose.Hit, ImpactDelay + 0.5f);
-                        StartCoroutine(Delayed(ImpactDelay + 0.6f, () => Banner("넋이 탈진했다", Pal.Exhausted)));
-                        Sfx(SoundId.MatchHit, ImpactDelay + 0.5f);
-                        end = Mathf.Max(end, ImpactDelay + 0.8f);
+                        Burst(enemyRt, Pal.Exhausted, turnAt + ImpactDelay + 0.5f);
+                        StartCoroutine(Delayed(turnAt + ImpactDelay + 0.5f, () => { if (enemyFigure != null) enemyFigure.Play(FigurePose.Hit); }));
+                        StartCoroutine(Delayed(turnAt + ImpactDelay + 0.6f, () => Banner("넋이 탈진했다", Pal.Exhausted)));
+                        Sfx(SoundId.MatchHit, turnAt + ImpactDelay + 0.5f);
+                        end = Mathf.Max(end, turnAt + ImpactDelay + 0.8f);
                         break;
 
                     case CombatEventType.EnemyIdle:
@@ -303,11 +330,11 @@ namespace Neokteo.Game.UI
 
                     case CombatEventType.TalismanTriggered:
                     {
-                        var slot = TalismanSlot(e);
-                        if (slot != null)
+                        var talisman = TalismanSlot(e);
+                        if (talisman != null)
                         {
-                            Burst(slot, Pal.Gold, 0f);
-                            Shake(slot, 0f, 5f);
+                            Burst(talisman, Pal.Gold, 0f);
+                            Shake(talisman, 0f, 5f);
                         }
                         Sfx(SoundId.Relic);
                         break;
@@ -319,6 +346,16 @@ namespace Neokteo.Game.UI
 
                     case CombatEventType.EnemyPhaseChanged:
                         StartCoroutine(Delayed(ImpactDelay + 0.3f, () => Banner("넋이 모습을 바꾼다", Pal.Han)));
+                        break;
+
+                    case CombatEventType.EnemyDefeated:
+                        if (e.Remaining == 0 || slot == null) break;   // 마지막 넋은 CombatEndRoutine이 배웅한다
+                        FloatLater(enemyRt, "한이 풀렸다", Pal.Gold, 34, ImpactDelay + 0.35f);
+                        StartCoroutine(Delayed(ImpactDelay + 0.35f, () =>
+                        {
+                            if (slot != null) StartCoroutine(DissolveRoutine((RectTransform)slot.transform, 0.8f));
+                        }));
+                        end = Mathf.Max(end, ImpactDelay + 0.5f);
                         break;
                 }
             }
@@ -342,9 +379,24 @@ namespace Neokteo.Game.UI
             return null;
         }
 
-        void SetHanBar(int han, int max)
+        /// <summary>넋마다 처음 때리는 시각 (PlayerHit의 순서대로 HitInterval씩). 이번 차례에 때리지 않은 넋은 -1.</summary>
+        float[] AttackTimes(List<CombatEvent> events)
         {
-            UiKit.SetBar(enemyHanRt, (float)han / Mathf.Max(1, max), $"한 {han} / {max}");
+            var at = new float[enemySlots.Length];
+            for (int i = 0; i < at.Length; i++) at[i] = -1f;
+            int hits = 0;
+            foreach (var e in events)
+            {
+                if (e.Type != CombatEventType.PlayerHit) continue;
+                if (e.EnemyIndex >= 0 && e.EnemyIndex < at.Length && at[e.EnemyIndex] < 0f) at[e.EnemyIndex] = hits * HitInterval;
+                hits++;
+            }
+            return at;
+        }
+
+        void SetHanBar(EnemySlotView slot, int han, int max)
+        {
+            if (slot != null) slot.han.Set((float)han / Mathf.Max(1, max), $"한 {han} / {max}");
         }
 
         void SetSanityBar(int sanity, int max)

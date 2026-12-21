@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15a461a9efc0e0e4e87dd61cf9a406e0, type: 3}
+  m_Name: fed_starving
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EnemyGroupDataSO
+  id: fed_starving
+  act: 3
+  enemies:
+  - {fileID: 11400000, guid: e3c5bfb7f8ffaff41a7fe99f444918a3, type: 2}
+  - {fileID: 11400000, guid: cf9398e9e1dc2f04c8da0640c8bcf1e4, type: 2}
+  hanPercent: 85
+  wailPercent: 85

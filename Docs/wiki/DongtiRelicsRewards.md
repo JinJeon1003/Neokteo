@@ -19,7 +19,7 @@ flowchart LR
 ```
 
 - 단계(`DongtiStage`)가 바뀌면 `OnStageChanged`가 나가요 (화면 로그).
-- **발동은 즉시 일어나지 않아요.** 전투를 이긴 뒤나 이벤트 선택 뒤에 [`SettleDongti`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L739)가 정산해요. 그래서 전투 중에 100이 돼도 그 전투는 끝까지 해요.
+- **발동은 즉시 일어나지 않아요.** 전투를 이긴 뒤나 이벤트 선택 뒤에 [`SettleDongti`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L769)가 정산해요. 그래서 전투 중에 100이 돼도 그 전투는 끝까지 해요.
 - 정산으로 정신력이 0이 되면 런이 끝나요.
 - **마지막 막 보스를 이기면 정산하지 않고 바로 완주**예요.
 
@@ -33,9 +33,9 @@ flowchart LR
 | `StartWard` / `StartPower` | 전투 첫 턴 방어 / 신력 | `StartCombat` → `CombatEngine.Begin` |
 | `DebtDongtiReduction` | 빚 1당 동티 −N | `StartCombat`의 빚 처리 |
 | `GoldPercent` | 전투 엽전 +N% | `AddGold` |
-| `MatchWard` | 감정을 맞출 때마다 방어 +N | `CombatEngine.PlayCard` |
-| `MissGuard` | 전투마다 처음 N번 어긋나도 격앙 안 오름 | `CombatEngine.PlayCard` |
-| `LowSanityDamage` | 위기(정신력 `LowSanityPercent`% 이하)일 때 카드 한 피해 +N | `CombatEngine.PlayCard` |
+| `MatchWard` | 감정을 맞출 때마다 방어 +N | [`JudgeEmotion`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L118) |
+| `MissGuard` | 전투마다 처음 N번 어긋나도 격앙 안 오름 | [`JudgeEmotion`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L118) |
+| `LowSanityDamage` | 위기(정신력 `LowSanityPercent`% 이하)일 때 카드 한 피해 +N | [`DealCardDamage`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L161) |
 | `OfferingDiscount` | 공양 비용 −N | `CombatEngine.CurrentBlockCost` |
 | `TurnPowerBurden` | 턴마다 신력 +N, 대신 넋이 격앙으로 시작 | `PowerPerTurn`, `StartCombat` |
 
@@ -47,7 +47,7 @@ flowchart LR
 
 ## 카드 보상
 
-**파일**: [RunController.cs](../../Test/Assets/Scripts/Core/Run/RunController.cs#L762) `BeginReward`
+**파일**: [RunController.cs](../../Test/Assets/Scripts/Core/Run/RunController.cs#L792) `BeginReward`
 
 보상 `RewardChoices`(3)장은 한 장씩 이렇게 골라요.
 
@@ -61,7 +61,7 @@ flowchart TD
     E --> F
 ```
 
-- [`PickGradedIndex`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L819) → [`PickRewardIndex`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L854)
+- [`PickGradedIndex`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L849) → [`PickRewardIndex`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L884)
 
 | 상황 | 등급 비중 | 최소 등급 |
 |---|---|---|
@@ -69,12 +69,12 @@ flowchart TD
 | 엘리트 | `EliteGradeWeight*` (40/45/15) | 처음 `EliteGuaranteedUncommon`장은 고급 이상 |
 | 1·2막 보스 | — | `BossRewardMinGrade` (희귀) |
 | 이벤트 보상 열기 | 보통 | 효과의 Amount |
-| 이벤트 계열 고르기 | 보통 | 그 계열 카드만 ([`BeginFamilyReward`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L782)) |
+| 이벤트 계열 고르기 | 보통 | 그 계열 카드만 ([`BeginFamilyReward`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L812)) |
 
 - 후보의 등급이 하나뿐이거나 계열 보너스를 받을 카드가 없으면, 예전처럼 `rng.Next(개수)` 한 번으로 골라요. 그래서 등급·계열이 없는 데이터에서는 같은 시드의 결과가 예전과 같아요.
 - 상점 카드도 같은 함수로 고르고, 값은 등급별이에요.
 
 ## 엽전
 
-- 일반 전투 `GoldNormalMin~Max`, 엘리트 `GoldEliteMin~Max`, 유물 `GoldPercent` 반영.
+- 일반 전투 `GoldNormalMin~Max`, 엘리트 `GoldEliteMin~Max`, 유물 `GoldPercent` 반영. 넋 묶음 칸은 일반 전투 값에 `GoldGroupBonus`를 더해요.
 - 쓰는 곳: 상점 카드·유물·제거·정화, 이벤트 선택지의 `GoldCost`.

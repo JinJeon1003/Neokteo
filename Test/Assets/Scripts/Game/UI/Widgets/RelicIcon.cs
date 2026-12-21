@@ -13,89 +13,18 @@ namespace Neokteo.Game.UI
     {
         public static RectTransform Build(Transform parent, RelicDef relic, float size, Sprite art, string glyph)
         {
-            Color rim = RimColor(relic);
-
-            // 그림 테 (Resources/Image의 링 조각). 있으면 링 안 한지 위에 글자·그림을 올린다.
-            var ringSprite = UiArt.Get(UiArt.RelicRing(relic));
-            if (ringSprite != null) return BuildRing(parent, relic, size, art, glyph, rim, ringSprite);
-
-            // 바깥 테두리 (종류 색)
-            var root = UiKit.Dot(parent, rim, "Relic_" + relic.Id);
-            var rt = root.rectTransform;
+            var view = UnityEngine.Object.Instantiate(UiLibrarySO.Instance.relic, parent, false);
+            view.name = "Relic_" + relic.Id;
+            var rt = (RectTransform)view.transform;
             rt.sizeDelta = new Vector2(size, size);
-
-            // 은은한 빛 (테두리 바깥)
-            var glow = UiKit.Dot(rt, Pal.A(rim, 0.18f), "Glow");
-            UiKit.Place(glow.rectTransform, UiKit.Center, Vector2.zero, Vector2.one * size * 1.3f);
-            glow.transform.SetAsFirstSibling();
-
-            // 안쪽 먹빛 원판
-            float inner = size * 0.84f;
-            var disc = UiKit.Dot(rt, Color.Lerp(Pal.Ink, rim, 0.12f), "Disc");
-            UiKit.Place(disc.rectTransform, UiKit.Center, Vector2.zero, Vector2.one * inner);
-
-            // 안쪽 가는 테 (패에 새긴 선)
-            var ring = UiKit.Dot(disc.rectTransform, Pal.A(rim, 0.45f), "Ring");
-            UiKit.Place(ring.rectTransform, UiKit.Center, Vector2.zero, Vector2.one * inner * 0.86f);
-            var ringHole = UiKit.Dot(ring.rectTransform, Color.Lerp(Pal.Ink, rim, 0.12f), "RingHole");
-            UiKit.Place(ringHole.rectTransform, UiKit.Center, Vector2.zero, Vector2.one * (inner * 0.86f - Mathf.Max(2f, size * 0.04f)));
-
-            if (art != null)
-            {
-                var img = UiKit.Rect(disc.rectTransform, "Art").gameObject.AddComponent<Image>();
-                img.sprite = art;
-                img.preserveAspect = true;
-                img.raycastTarget = false;
-                UiKit.Place(img.rectTransform, UiKit.Center, Vector2.zero, Vector2.one * inner * 0.8f);
-            }
-            else
-            {
-                string g = string.IsNullOrEmpty(glyph) ? DefaultGlyph(relic.Effect) : glyph;
-                int fontSize = Mathf.Max(10, Mathf.RoundToInt(size * 0.48f));
-                var label = UiKit.FillLabel(disc.rectTransform, g, fontSize, Color.Lerp(Pal.Parchment, rim, 0.35f),
-                                            TextAnchor.MiddleCenter, FontStyle.Bold);
-                label.horizontalOverflow = HorizontalWrapMode.Overflow;
-                label.verticalOverflow = VerticalWrapMode.Overflow;
-                var shadow = label.gameObject.AddComponent<Shadow>();
-                shadow.effectColor = Pal.A(Color.black, 0.7f);
-                shadow.effectDistance = new Vector2(1f, -1f) * Mathf.Max(1f, size / 48f);
-            }
+            Bind(view, relic, art, glyph);
             return rt;
         }
 
-        static RectTransform BuildRing(Transform parent, RelicDef relic, float size, Sprite art, string glyph, Color rim, Sprite ringSprite)
+        /// <summary>이미 놓인 아이콘을 채운다 (글자 크기는 지금 크기에 맞춘다).</summary>
+        public static void Bind(RelicView view, RelicDef relic, Sprite art, string glyph)
         {
-            var root = UiKit.Rect(parent, "Relic_" + relic.Id);
-            root.sizeDelta = new Vector2(size, size);
-            var hit = root.gameObject.AddComponent<Image>();   // 툴팁·클릭을 받는 투명 판
-            hit.color = Color.clear;
-            hit.raycastTarget = true;
-
-            var ring = UiKit.Rect(root, "Ring").gameObject.AddComponent<Image>();
-            ring.sprite = ringSprite;
-            ring.preserveAspect = true;
-            ring.raycastTarget = false;
-            UiKit.Fill(ring.rectTransform);
-
-            float inner = size * 0.6f;   // 링 안쪽 한지
-            if (art != null)
-            {
-                var img = UiKit.Rect(root, "Art").gameObject.AddComponent<Image>();
-                img.sprite = art;
-                img.preserveAspect = true;
-                img.raycastTarget = false;
-                UiKit.Place(img.rectTransform, UiKit.Center, Vector2.zero, Vector2.one * inner);
-            }
-            else
-            {
-                string g = string.IsNullOrEmpty(glyph) ? DefaultGlyph(relic.Effect) : glyph;
-                int fontSize = Mathf.Max(10, Mathf.RoundToInt(size * 0.42f));
-                var label = UiKit.Label(root, g, fontSize, Color.Lerp(Pal.Ink, rim, 0.45f), TextAnchor.MiddleCenter, FontStyle.Bold);
-                UiKit.Place(label.rectTransform, UiKit.Center, Vector2.zero, Vector2.one * inner);
-                label.horizontalOverflow = HorizontalWrapMode.Overflow;
-                label.verticalOverflow = VerticalWrapMode.Overflow;
-            }
-            return root;
+            view.Bind(relic, ((RectTransform)view.transform).sizeDelta.x, art, string.IsNullOrEmpty(glyph) ? DefaultGlyph(relic.Effect) : glyph);
         }
 
         /// <summary>테두리 색: 이벤트 전용 → 푸른 불, 전투 중 발동 → 붉은빛, 그 밖(시작 보너스) → 금빛</summary>

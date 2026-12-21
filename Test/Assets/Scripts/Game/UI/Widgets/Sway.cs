@@ -22,14 +22,20 @@ namespace Neokteo.Game.UI
         public static Sway Add(RectTransform target, float rotAmp, float rotSpeed, float phase = 0f)
         {
             var s = target.gameObject.AddComponent<Sway>();
-            s.rt = target;
-            s.basePos = target.anchoredPosition;
-            s.baseRot = target.localEulerAngles.z;
             s.RotAmp = rotAmp;
             s.RotSpeed = rotSpeed;
             s.Phase = phase;
-            s.Update();
+            if (Application.isPlaying) s.Update();
             return s;
+        }
+
+        /// <summary>붙을 때(프리팹이면 생성될 때)의 자리를 기준으로 흔든다. 첫 프레임부터 제 박자에 있게 바로 한 번 움직인다.</summary>
+        void Awake()
+        {
+            rt = (RectTransform)transform;
+            basePos = rt.anchoredPosition;
+            baseRot = rt.localEulerAngles.z;
+            Update();
         }
 
         void Update()
@@ -39,40 +45,6 @@ namespace Neokteo.Game.UI
             float s = ScaleAmp * Mathf.Sin(t * ScaleSpeed);
             rt.localScale = new Vector3(1f + s * ScaleAxis.x, 1f + s * ScaleAxis.y, 1f);
             rt.anchoredPosition = basePos + new Vector2(0f, BobAmp * Mathf.Sin(t * BobSpeed));
-        }
-    }
-
-    /// <summary>물방울·눈물처럼 아래로 떨어지며 사라지기를 되풀이한다.</summary>
-    public sealed class Drip : MonoBehaviour
-    {
-        public float Distance = 40f, Period = 1.4f, Phase;
-
-        RectTransform rt;
-        Image img;
-        Vector2 basePos;
-        float baseAlpha;
-
-        public static Drip Add(Image target, float distance, float period, float phase)
-        {
-            var d = target.gameObject.AddComponent<Drip>();
-            d.rt = target.rectTransform;
-            d.img = target;
-            d.basePos = d.rt.anchoredPosition;
-            d.baseAlpha = target.color.a;
-            d.Distance = distance;
-            d.Period = period;
-            d.Phase = phase;
-            d.Update();
-            return d;
-        }
-
-        void Update()
-        {
-            float k = Mathf.Repeat((Time.unscaledTime + Phase) / Period, 1f);
-            rt.anchoredPosition = basePos - new Vector2(0f, Distance * k * k);
-            var c = img.color;
-            c.a = baseAlpha * Mathf.Sin(k * Mathf.PI);
-            img.color = c;
         }
     }
 }

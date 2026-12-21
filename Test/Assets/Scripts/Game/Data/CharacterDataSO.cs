@@ -32,6 +32,8 @@ namespace Neokteo.Game
         public Sprite artAttack;
         public Sprite artCast;
         public Sprite artHit;
+        [Tooltip("전투·캐릭터 고르기에 서는 모습 프리팹. 비우면 UiLibrary의 기본 주인공")]
+        public Neokteo.Game.UI.DallaeFigure figurePrefab;
 
         public CharacterDef ToDef()
         {

@@ -13,7 +13,7 @@ K-오컬트 조선 배경: 무당 견습생 **달래**가 이승과 저승 사�
 ## 환경
 - **Unity 6.3 LTS** (Universal 2D 템플릿), Windows
 - 대사 스크립트는 나중에 **Ink**를 쓸 예정이다 (아직 미도입).
-- UI는 uGUI(`UnityEngine.UI`)를 코드로 생성한다. 글꼴은 게임에 넣은 `Assets/Resources/Fonts/MainFont.otf`(Noto Sans KR Regular, SIL OFL — 같은 폴더 `OFL.txt`를 함께 배포)를 쓰고, 없으면 OS 글꼴로 대신한다. 제목·막 이름·넋 이름은 `TitleFont.ttf`(나눔붓글씨, SIL OFL — `OFL-NanumBrushScript.txt`)를 `UiKit.Brush()`로 쓴다.
+- UI는 uGUI **프리팹 + 연결 코드**다. 위치·크기·색·그림은 프리팹(`Assets/Prefabs`)에서 고치고, 코드는 `○○View`의 칸에 값만 채운다. 코드가 꺼내 쓰는 프리팹은 `Assets/Resources/UiLibrary.asset`(`UiLibrarySO`)에 연결한다. 개수가 변하는 것은 프리팹 안의 꺼 둔 견본을 `UiKit.Clone`으로 복사한다. 프리팹에 붙는 컴포넌트는 클래스 이름과 파일 이름을 같게 둔다. 글꼴은 게임에 넣은 `Assets/Resources/Fonts/MainFont.otf`(Noto Sans KR Regular, SIL OFL — 같은 폴더 `OFL.txt`를 함께 배포)를 쓰고, 없으면 OS 글꼴로 대신한다. 제목·막 이름·넋 이름은 `TitleFont.ttf`(나눔붓글씨, SIL OFL — `OFL-NanumBrushScript.txt`)를 `UiKit.Brush()`로 쓴다.
 - 빌드 씬은 `RunPrototype` 하나. "막 바로 가기"는 에디터·Development Build에서만 보인다. Windows 빌드는 지금 Mono (출시 때 IL2CPP 예정: VS C++ 빌드 도구 + Windows SDK 필요, 리플렉션으로만 쓰는 타입은 `Assets/link.xml`에 보존). 회사·제품 이름은 JoyfireGames / Neokteo (세이브 경로 `AppData/LocalLow/JoyfireGames/Neokteo`, 출시 후 바꾸지 않는다).
 - 빌드: 메뉴 Neokteo → 빌드(Windows·Android APK 개발용)와 Jenkins가 같은 `Editor/BuildCommands`를 쓴다 (`-executeMethod …BuildWindowsCI/BuildAndroidCI`, 결과 `Test/Builds/`). Jenkins는 이 PC에서 수동 실행(http://localhost:8090 — 8080은 Unity MCP), GitHub main 기준. 작업 `Neokteo-Windows`·`Neokteo-Android`(이름 끝으로 대상 결정)·`Neokteo`(TARGET 매개변수)가 작업 폴더 `D:\JenkinsWork\Neokteo` 하나를 같이 쓰고, 실행기 1개로 동시 실행을 막는다 (`Jenkinsfile`, 설치는 `Docs/wiki/Build.md`).
 - 입력은 새 Input System과 예전 입력 방식을 모두 지원한다 (EventSystem 모듈을 리플렉션으로 붙인다).
@@ -32,14 +32,17 @@ Assets/Scripts/
     Audio/       AudioService(배경 음악 페이드·효과음·볼륨), SynthSounds(빈 칸용 임시 합성음)
     Debug/       예전 글자 화면 (RunDebugView, CombatDebugView, DebugText)
     UI/RunView/  런 화면 (RunView partial: ○○Screen, HandView, CombatPlayback, ScreenFx)
-    UI/Widgets/  화면 조각 (CardWidget, UiText, DallaeFigure, EnemyFigure, EnemyLooks, RelicIcon, PoseArt, Sway, SpiritShimmer, Atmosphere, DangerVignette)
-    UI/Kit/      UGUI 도우미 (UiKit, Palette, UiHover, UiMotion)
+    UI/Widgets/  화면 조각 (CardWidget, UiText, DallaeFigure, EnemyFigure, EnemyLookView, RelicIcon, PoseArt, Sway, Drip, SpiritShimmer, 프리팹 조각 CardView·RelicView·UiButton·GaugeView·UiChip·EmotionBadgeView, Atmosphere, DangerVignette)
+    UI/Screens/  화면 프리팹에 붙는 ○○View (글자·버튼·칸 연결만, 로직 없음)
+    UI/Kit/      UGUI 도우미 (UiLibrarySO, UiKit, Palette, UiHover, UiMotion)
   Editor/        에디터 메뉴 (Assembly-CSharp-Editor, #if UNITY_EDITOR)
     DataSheets/  CSV·구글 시트 가져오기/내보내기
     CardEditor/  카드 에디터 창 (미리보기 렌더러, 시뮬레이션 보고서 읽기)
 Assets/Data/    에디터 메뉴로 생성한 ScriptableObject 에셋
+Assets/Prefabs/ UI/Screens(화면)·UI/Widgets(카드·버튼·게이지·유물)·Figures(달래·넋·Looks 도형 넋)
+Assets/Art/UI/Shapes/ 도형 그림 (흰색, Image.color로 칠함)
 Assets/Scenes/  RunPrototype.unity (테스트 씬)
-DataSheets/     엑셀로 고치는 수치 시트 (cards / enemies / relics / rules .csv, UTF-8)
+DataSheets/     엑셀로 고치는 수치 시트 (cards / enemies / groups / relics / characters / rules .csv, UTF-8)
 ```
 
 ### 꼭 지킬 것
@@ -52,6 +55,7 @@ DataSheets/     엑셀로 고치는 수치 시트 (cards / enemies / relics / ru
   새 규칙 필드에는 `[Description("…")]`을 붙인다 (rules.csv의 설명 칸이 된다).
 - **수치는 엑셀 시트(`DataSheets/*.csv`)에서만 고친다.** 메뉴 Neokteo → 데이터 시트 → 가져오기로 에셋에 반영한다.
   카드·넋·유물·캐릭터의 수치와 규칙, 시작 덱·보상 풀 구성은 시트가 기준이다 (cards.csv `캐릭터` 칸: 비면 공용, characters.csv: 캐릭터 정신력·엽전·시작유물) (인스펙터에서 고치면 다음 가져오기 때 덮인다).
+  넋 묶음(한 칸에 함께 나오는 2~3명)은 groups.csv(`막`·`넋`·`한%`·`호소%`)가 기준이다. 배율은 `EnemyDef.Scaled`로 곱한다.
   그림(Art)·대사·이벤트·막 구성은 에셋에서 관리한다. 넋 패턴은 `PatternText` 글(W6 H18/6 C1 SL)로 적는다.
   카드의 조건·비례·지속 효과는 cards.csv **효과** 칸에 `CardEffectText` 글(`공명당한2 맞춤:뽑기1 부적[호소-3,3턴]`)로 적는다 (고정 칸에 덧붙는다). **계열** 칸은 보상 가중치용.
   새 효과는 `CardEffectKind`/`EffectStat`/`TalismanKind` 등에 값을 늘리고 파서·`Describe`·`CombatEngine`·`AutoPlayer`를 함께 고친다.
@@ -65,6 +69,8 @@ DataSheets/     엑셀로 고치는 수치 시트 (cards / enemies / relics / ru
   입력 메서드: `ChooseNode`, `PickReward`, `SkipReward`, `PickRelic`, `SkipRelic`, `RestChoose`, `EventChoose`, `BuyItem`, `BuyRemove`, `BuyPurify`, `LeaveShop`, `PickDeckCard`, `CancelPick`.
   **전투 입력 뒤에는 반드시 `Sync()`를 호출**해야 전투 종료가 반영된다.
 - `CombatEngine` (Core): 덱 전투. `PlayCard`, `EndTurn`, `PayBlock`, `CanPlay`.
+  기능별 partial 파일: `CombatEngine.cs`(상태·턴 흐름), `.PlayCard`(카드 사용 단계·내 피해), `.Enemy`(넋 행동·호소·공양), `.States`(공명·격앙·탈진·부적), `.Gimmicks`(쌓임·소환·단계 전환). 카드 처리 순서는 모든 카드가 같고 `PlayCard`에 단계로 적혀 있다.
+  넋 하나의 상태는 `EnemyUnit`(한·감정·격앙·탈진·기믹·예고), 엔진은 `Enemies` 목록(최대 `MaxEnemies` 3)과 `Target`(남은 넋 중 가장 왼쪽)을 갖는다. `PlayCard(손패, 넋)`·`PayBlock(넋)`은 대상을 비우면 `Target`. 넋은 왼쪽부터 행동하고 모두 떠나야(`Down`) 승리, 이벤트의 `EnemyIndex`가 어느 넋인지 알려 준다. 지도의 일반 전투 칸 일부가 넋 묶음(`MapNode.Group`)이 되고 이벤트 전투는 아직 하나만 나온다(치트 창 "넋 2명/3명과 싸우기"로도 시험), 넋의 상태는 `EnemyUnit`에서 읽는다. 봇(`AutoPlayer`)은 카드와 넋의 짝마다 점수를 매겨 고른다.
   로그는 `OnLog`(글자), 일어난 일은 `OnEvent`(`CombatEvent`: 카드 냄·피해·막음·쓰러짐·대사…)로 순서대로 나온다.
   `RunController.OnCombatEvent`로 전달되고, 대사는 `RunController.OnSpeech`(`DialogueLine`: 화자·글)로 나온다. 데이터의 대사는 "화자: 대사"로 적는다.
   연출을 추가할 때는 상태 비교로 짐작하지 말고 이벤트를 늘린다.
@@ -72,10 +78,11 @@ DataSheets/     엑셀로 고치는 수치 시트 (cards / enemies / relics / ru
   Database가 비어 있으면 코드 속 `Season1Data.CreateRunData()`를 쓴다.
 - 지도: `Core/Run/MapGenerator`가 막마다 갈림길 지도(가로 `MapLanes`칸, 길 `MapPaths`개, 엇갈림 없음)를 만든다.
   `RunController.Map`(층별 `MapNode`, `Next`/`Prev`로 연결), `Position`(서 있는 칸), `Path`(지나온 칸), `Choices`(지금 갈 수 있는 칸).
-  막마다 `ActDataSO`의 지도 칸(`mapFloors`·`mapLanes`·`mapPaths`, 0이면 Rules 값)으로 모양을 바꿀 수 있다 → `RuleSet.ForAct`, 화면은 `RunController.MapRules`를 쓴다.
+  막마다 `ActDataSO`의 지도 칸(`mapFloors`·`mapLanes`·`mapPaths`·`groupPercent`, 0이면 Rules 값)으로 모양과 묶음 확률을 바꿀 수 있다 → `RuleSet.ForAct`, 화면은 `RunController.MapRules`를 쓴다.
   첫 층은 전투, 보스 바로 앞 층은 모두 쉼터. 쉼터·상점·엘리트는 바로 이어지지 않는다. 점괘(`RevealNext`)는 앞 층의 넋을 보여 준다.
   칸 비율은 구간별(초반 `MapEarlyFloors`·후반 `MapLateFloors`는 `NodeEarly*`/`NodeLate*`, 나머지는 `Node*Weight`). 갈림길 형제 칸은 되도록 다른 종류(`MapForkVariety`),
   이벤트·상점 없는 길은 전투 칸 하나를 이벤트로 바꾼다(`MapGuaranteeStop`). 모양은 후보 `MapCandidates`장 중 모양 조건(층별 칸 수·고를 것 없는 구간·갈림길 수·가로 폭·고개 `MapChokeFloor`)을 가장 잘 맞춘 것을 쓴다. 시작 칸 수는 `MapStartNodes`(0이면 무작위). 첫 층·초반 구간 전투는 초반 넋(enemies.csv `초반`)만, 나머지는 그 밖의 넋. 지도의 전투·엘리트 칸은 넋의 감정 색 테두리를 보여 준다.
+  초반 구간 뒤의 일반 전투 칸은 마지막에 `NodeGroupPercent`(%) 확률로 넋 묶음이 된다(칸에 "×2"). 칸의 넋은 `MapNode.Enemies`로 읽는다. 이기면 엽전 +`GoldGroupBonus`.
 - 저장: `RunController`는 `int seed` 하나로 지도(막별)·보스(막별)·칸 안 랜덤(막·층·칸별)을 따로 만든다.
   층에 들어설 때와 칸에 들어갈 때 `Checkpoint`(`RunSave`)가 갱신되고, `RunController.Restore()` 후 `ResumePendingNode()`로 같은 칸이 같은 결과로 다시 펼쳐진다.
   콘텐츠는 id로만 저장하고, 지도는 시드로 다시 만든 뒤 `Path`를 따라 위치를 되찾는다. 칸 안 랜덤은 반드시 `rng` 필드(칸별)를 쓴다.
@@ -87,7 +94,9 @@ DataSheets/     엑셀로 고치는 수치 시트 (cards / enemies / relics / ru
   RunView는 `UI/RunView/` 폴더의 partial 파일로 나뉘고, 파일 이름은 기능 이름이다 (클래스는 모두 `RunView`):
   `RunView.cs`(런 시작·저장·`Do`·뼈대·다시 그리기·위 상태 줄·툴팁), `TitleScreen`, `MapScreen`, `CombatScreen`(무대·넋·달래),
   `HandView`(손패), `CombatPlayback`(입력 결과 → 연출, 전투 끝 마무리), `RewardScreen`, `RelicPickScreen`, `RestScreen`, `EventScreen`, `ShopScreen`,
-  `CharacterScreen`(새 런의 캐릭터 고르기), `DeckScreen`(카드 고르기·덱 보기), `EndScreen`, `CheatScreen`(테스트용 카드·유물 얻기, 에디터·Development Build 전용. 상태 줄 아래 "기록"·"치트" 버튼으로 기록 팝업과 치트 창을 연다), `ScreenFx`(흔들림·돌진·배너 같은 연출 도구). 새 화면은 `○○Screen.cs` partial로 둔다.
+  `CharacterScreen`(새 런의 캐릭터 고르기), `DeckScreen`(카드 고르기·덱 보기), `EndScreen`, `CheatScreen`(테스트용 카드·유물 얻기, 에디터·Development Build 전용. 상태 줄 아래 "기록"·"치트" 버튼으로 기록 팝업과 치트 창을 연다), `ScreenFx`(흔들림·돌진·배너 같은 연출 도구). 새 화면은 프리팹 + `○○View`를 `UiLibrary`에 연결하고 `○○Screen.cs` partial에서 값을 채운다.
+- 전투의 넋 표시는 `EnemySlotView` 프리팹을 넋 수만큼 세운다: 하나면 `EnemySlot`, 둘·셋이면 `EnemySlotCompact`(변형). 설 자리는 `Combat.prefab`의 `Enemies1~3`.
+  연출은 `SlotAt(e.EnemyIndex)`로 해당 넋의 자리를 찾는다. 카드는 플레이어가 눌러 고정한 넋(`CardTarget`)에게 나간다.
 - 예전 글자 화면 `RunDebugView`와 `CombatDebugView`(OnGUI)도 디버그용으로 남아 있다.
 
 - 캐릭터: 주인공은 `CharacterDef`(Core) / `CharacterDataSO`(Game, GameDatabase의 `characters`). 시작 정신력·엽전(비면 규칙 값)·시작 유물·시작 덱·카드 풀·그림을 가진다.
@@ -100,6 +109,7 @@ DataSheets/     엑셀로 고치는 수치 시트 (cards / enemies / relics / ru
 - 감정 상성(그리움·두려움·원망): 맞으면 한 피해 x1.5, 틀리면 넋의 **격앙**이 오른다. 격앙이 `AgitationBurstAt`(3)에 닿으면 **폭주**: 다음 호소 피해 x`AgitationBurstMultiplier`(2), 호소 뒤(공양으로 막혀도) 격앙 0.
 - **약속** 카드는 빚을 남긴다. 빚 1당 **동티** +10이다.
 - **공명**: 감정이 맞으면 +1, 어긋나면 −`ResonanceMissLoss`(전투마다 0부터). 카드 효과 `공명당…`이 읽는다.
+- **전체** 카드(효과 `전체`): 한 피해를 남은 넋 모두에게 준다. 감정 판정과 나머지 효과는 고른 넋에게만.
 - **탈진**: 폭주한 호소를 방어로 다 막으면 넋이 `ExhaustTurns`턴 탈진한다 (행동 안 함, 받는 한 피해 x`ExhaustDamageMultiplier`).
 - **지속 부적**: 효과 `부적[…]`으로 놓는다. 최대 `TalismanMax`개(넘치면 가장 오래된 것이 사라짐). 턴마다 방어/한, 또는 호소 감소. 턴 수가 없으면 전투 내내.
 - 유물: 시작 보너스형(최대 정신력·첫 턴 방어/신력·엽전)과 전투 발동형(감정 맞춤 방어·격앙 막기·위기 피해·공양 할인·무거운 짐). 전투 발동형은 `CombatEngine.Relics`로 받아 발동 때 `RelicTriggered` 이벤트를 낸다. 새 효과는 `RelicEffectType` 끝에 추가하고 `DataSheets.cs`의 효과 이름 표도 늘린다.
@@ -118,7 +128,7 @@ DataSheets/     엑셀로 고치는 수치 시트 (cards / enemies / relics / ru
 - **Neokteo → 데이터 시트 → 가져오기 (CSV → 에셋)**: 시트를 id로 맞춰 에셋에 반영한다. 없는 id는 새 에셋을 만든다.
   모든 시트를 먼저 검사하고, 한 칸이라도 틀리면 아무것도 바꾸지 않고 줄·칸을 알려 준다.
 - **Neokteo → 데이터 시트 → 내보내기 (에셋 → CSV)**: 지금 에셋 값으로 시트를 다시 만든다 (덮어쓰기 전에 확인).
-- **Neokteo → 데이터 시트 → 구글 시트에서 받아 가져오기**: 구글 시트(탭 cards/enemies/relics/rules/characters, "링크가 있는 모든 사용자: 뷰어")를
+- **Neokteo → 데이터 시트 → 구글 시트에서 받아 가져오기**: 구글 시트(탭 cards/enemies/relics/rules/characters/groups, "링크가 있는 모든 사용자: 뷰어")를
   탭마다 CSV로 받아 `DataSheets/*.csv`에 쓰고 바로 가져오기를 한다. 하나라도 받기에 실패하면 아무것도 쓰지 않는다.
   시트 주소·탭 gid는 **구글 시트 연결 설정…** 창에서 넣고, 이 PC의 EditorPrefs에만 저장한다 (git에 올리지 않는다).
   구글 시트가 기준이면 로컬 CSV는 직접 고치지 않는다 (다음 받기 때 덮인다). 에셋 → 구글 시트 방향은 없다 (내보낸 CSV를 수동 업로드).
@@ -136,10 +146,10 @@ DataSheets/     엑셀로 고치는 수치 시트 (cards / enemies / relics / ru
 - `CardDataSO`와 `EnemyDataSO`의 **Art** 칸에 스프라이트를 넣으면 그 그림이 나오고, 비우면 임시 그림이 나온다.
 - 유물 아이콘(`RelicIcon`): `RelicDataSO`의 **Art**가 있으면 그 그림, 없으면 **Glyph**(한자 한 글자, 비면 효과 종류별 기본 글자)를 동그란 패에 넣는다. 테두리 색은 시작 보너스형 금빛·전투 발동형 붉은빛·이벤트 전용 푸른 불. 둘 다 시트에 없고 에셋에서 관리한다.
 - 전투 무대의 인물은 자세(`FigurePose`: 기본·공격·기운·맞음)마다 그림을 바꾼다 (`PoseArt`, 빈 자세는 기본 그림).
-  달래: RunView의 `playerArt`/`playerArtAttack`/`playerArtCast`/`playerArtHit` → `DallaeFigure` (없으면 도형 실루엣).
+  달래: RunView의 `playerArt`/`playerArtAttack`/`playerArtCast`/`playerArtHit` → `DallaeFigure` (없으면 도형 실루엣. 캐릭터별 프리팹은 `CharacterDataSO.figurePrefab`).
   넋: `EnemyDataSO`의 `art`/`artAttack`/`artCast`/`artHit` → `EnemyFigure`. 넋은 호소 때 공격, 그 밖의 행동 때 기운, 한을 깎일 때 맞음.
-  그림이 없으면 `EnemyDataSO.look`(`EnemyLook`)의 도형 모습(`EnemyLooks`: 도깨비불·허기귀·길 잃은 혼·장승귀·물귀신·곡하는 혼·허수아비귀·까마귀),
-  `Default`면 감정 색 넋불. 새 임시 모습은 `EnemyLook`에 값을 늘리고 `EnemyLooks`에 그리는 함수를 더한다 (넋 id로 분기하지 않는다).
+  그림이 없으면 `EnemyDataSO.lookPrefab`의 도형 프리팹(`Prefabs/Figures/Looks`, `EnemyLookView`), 비면 감정 색 넋불(`UiLibrary.defaultEnemyLook`).
+  새 임시 모습은 프리팹을 만들어 그 칸에 넣는다 (넋 id로 분기하지 않는다).
 
 ## 작업 방식
 - 코드를 고친 뒤에는 **컴파일 에러를 확인**한다. 에디터가 열려 있으면 로그 파일
@@ -162,6 +172,8 @@ DataSheets/     엑셀로 고치는 수치 시트 (cards / enemies / relics / ru
 - M13: 카드 효과 글(`CardEffectText`, cards.csv 효과·계열 칸), 공명·탈진·지속 부적, 계열 보상 가중치, [시험] 카드
 - M14: 카드 등급(일반·고급·희귀)과 보상 차등(엘리트 보장·보스 희귀·상점 등급별 값), 이벤트 변환·계열 카드 고르기·보상 최소 등급
 - M15: 빌드 카드 16장(+강화형)을 시트로 추가 — 계열 공명·쏟아내기·부적 진 (이름·수치 임시 초안), [시험] 카드(`TestCards`) 삭제
+- M16: 코드로 만들던 UI·인물 도형을 모두 uGUI 프리팹으로 (`UiLibrary`, `○○View`)
+- M17: 한 전투에 넋 여럿 (`EnemyUnit`, 대상 고르기, 넋 묶음 `groups.csv`, `전체` 카드, 막별 묶음 확률, 봇의 대상 고르기, 저장 버전 7)
 
 ## 남은 일 (후보)
 - 실제 플레이 테스트와 밸런스 조정

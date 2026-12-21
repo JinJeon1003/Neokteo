@@ -48,11 +48,30 @@ namespace Neokteo.Game
             return sb.ToString();
         }
 
+        /// <summary>전투 중인 넋 하나의 상태 한 줄 (한·감정·격앙·예고·기믹)</summary>
+        public static string UnitLine(CombatEngine engine, EnemyUnit e)
+        {
+            if (e.Down) return $"{e.Index + 1}. {e.Def.Name}  (떠났다)";
+            string status = e.StatusText;
+            return $"{e.Index + 1}. {e.Def.Name}  한 {e.Han}/{e.Def.MaxHan}  감정: {EmotionName(e.Emotion)}  격앙 {e.Agitation}  " +
+                   $"예고: {IntentText(e.CurrentIntent, engine.BlockCost(e))}" + (string.IsNullOrEmpty(status) ? "" : $"  |  {status}");
+        }
+
+        /// <summary>칸에서 마주할 넋의 이름과 한 (여럿이면 한 줄에 하나씩)</summary>
+        public static string EnemyLines(MapNode n)
+        {
+            var list = n.Enemies;
+            if (list.Count == 1) return $"{list[0].Name}\n한 {list[0].MaxHan}";
+            var sb = new StringBuilder();
+            foreach (var e in list) sb.Append(sb.Length > 0 ? "\n" : "").Append($"{e.Name} (한 {e.MaxHan})");
+            return sb.ToString();
+        }
+
         public static string NodeText(MapNode n)
         {
             switch (n.Type)
             {
-                case NodeType.Battle: return $"전투\n{n.Enemy.Name}\n한 {n.Enemy.MaxHan}";
+                case NodeType.Battle: return "전투\n" + EnemyLines(n);
                 case NodeType.Elite: return $"엘리트\n{n.Enemy.Name}\n한 {n.Enemy.MaxHan}\n(유물 보상)";
                 case NodeType.Boss: return $"보스\n{n.Enemy.Name}\n한 {n.Enemy.MaxHan}";
                 case NodeType.Rest: return "굿판 쉼터\n회복 / 정화 / 강화";

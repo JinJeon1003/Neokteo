@@ -465,7 +465,7 @@ TextureImporter:
         height: 62
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 24, y: 18, z: 24, w: 18}
       customData:
       outline: []
       physicsShape: []
@@ -487,7 +487,7 @@ TextureImporter:
         height: 56
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 24, y: 18, z: 24, w: 18}
       customData:
       outline: []
       physicsShape: []
@@ -509,7 +509,7 @@ TextureImporter:
         height: 54
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 24, y: 18, z: 24, w: 18}
       customData:
       outline: []
       physicsShape: []
@@ -531,7 +531,7 @@ TextureImporter:
         height: 53
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 24, y: 18, z: 24, w: 18}
       customData:
       outline: []
       physicsShape: []

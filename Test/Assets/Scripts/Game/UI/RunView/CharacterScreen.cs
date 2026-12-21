@@ -23,45 +23,19 @@ namespace Neokteo.Game.UI
             UiKit.Clear(titleLayer);
             titleLayer.gameObject.SetActive(true);
 
-            var bg = UiKit.Panel(titleLayer, Pal.Bg, "CharacterBg", false);
-            UiKit.Fill(bg.rectTransform);
-            bg.raycastTarget = true;
-            Atmosphere.Create(bg.transform, -1, false);
-
-            var head = UiKit.Label(bg.transform, "누구로 넋터에 들어설까", 56, Pal.Text, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UiKit.Brush(head);
-            UiKit.Place(head.rectTransform, UiKit.TopCenter, new Vector2(0, -90), new Vector2(1200, 100));
-
-            // 캐릭터 패: 가로로 나란히
-            const float W = 360f, H = 560f, Gap = 40f;
-            float x0 = -(list.Count - 1) * (W + Gap) / 2f;
-            for (int i = 0; i < list.Count; i++)
+            var v = Instantiate(UiLibrarySO.Instance.characterSelect, titleLayer, false);
+            v.atmosphere.SetTheme(-1);
+            foreach (var c in list)
             {
-                var c = list[i];
                 bool on = c.Id == pickedCharacter;
                 var rec = profile.Characters?.Find(r => r.Id == c.Id);
-
-                var card = UiKit.Panel(bg.transform, on ? Pal.PanelLight : Pal.Panel, "Character_" + c.Id);
-                UiKit.Place(card.rectTransform, UiKit.Center, new Vector2(x0 + i * (W + Gap), -10), new Vector2(W, H));
-                if (on)
-                {
-                    var glow = UiKit.Panel(card.transform, Pal.A(Pal.BlueFire, 0.25f), "Glow", false);
-                    glow.sprite = UiKit.Soft;
-                    UiKit.Place(glow.rectTransform, UiKit.Center, Vector2.zero, new Vector2(W + 80, H + 80));
-                    glow.transform.SetAsFirstSibling();
-                }
                 string id = c.Id;
-                var btn = card.gameObject.AddComponent<Button>();
-                btn.onClick.AddListener(() => { pickedCharacter = id; ShowCharacterSelect(onStart); });
 
-                // 모습 (그림이 있으면 그 그림, 없으면 실루엣)
-                var figureBox = UiKit.Panel(card.transform, Color.clear, "Figure", false);
-                UiKit.Place(figureBox.rectTransform, UiKit.TopCenter, new Vector2(0, -30), new Vector2(180, 200));
-                DallaeFigure.Create(figureBox.rectTransform, CharacterArt(c.Id));
-
-                var name = UiKit.Label(card.transform, c.Name, 48, Pal.Text, TextAnchor.MiddleCenter, FontStyle.Bold);
-                UiKit.Brush(name);
-                UiKit.Place(name.rectTransform, UiKit.TopCenter, new Vector2(0, -260), new Vector2(W - 20, 64));
+                var card = UiKit.Clone(v.card);
+                card.back.color = on ? Pal.PanelLight : Pal.Panel;
+                card.glow.SetActive(on);
+                card.button.onClick.AddListener(() => { pickedCharacter = id; ShowCharacterSelect(onStart); });
+                DallaeFigure.Create(card.figure, CharacterArt(c.Id), CharacterFigure(c.Id));   // 그림이 있으면 그 그림, 없으면 실루엣
 
                 var lines = new List<string>
                 {
@@ -70,17 +44,19 @@ namespace Neokteo.Game.UI
                 };
                 if (c.StartRelics.Count > 0) lines.Add("시작 유물: " + string.Join(", ", c.StartRelics.Select(r => r.Name)));
                 if (!string.IsNullOrEmpty(c.Description)) lines.Add("\n" + c.Description);
-                var info = UiKit.Label(card.transform, string.Join("\n", lines), 22, Pal.TextDim, TextAnchor.UpperCenter);
-                UiKit.Place(info.rectTransform, UiKit.TopCenter, new Vector2(0, -330), new Vector2(W - 40, 180));
-
-                var stats = UiKit.Label(card.transform, $"런 {rec?.Runs ?? 0}회 · 완주 {rec?.Wins ?? 0}회", 20, Pal.A(Pal.TextDim, 0.7f));
-                UiKit.Place(stats.rectTransform, UiKit.BottomCenter, new Vector2(0, 20), new Vector2(W - 20, 30));
+                card.nameText.text = c.Name;
+                card.info.text = string.Join("\n", lines);
+                card.stats.text = $"런 {rec?.Runs ?? 0}회 · 완주 {rec?.Wins ?? 0}회";
             }
+            v.startButton.OnClick(() => onStart(pickedCharacter));
+            v.backButton.OnClick(ShowTitle);
+        }
 
-            var start = UiKit.Btn(bg.transform, "시작", Pal.ButtonWarm, () => onStart(pickedCharacter), 32);
-            UiKit.Place((RectTransform)start.transform, UiKit.BottomCenter, new Vector2(130, 70), new Vector2(240, 80));
-            var back = UiKit.Btn(bg.transform, "뒤로", Pal.Button, ShowTitle, 28);
-            UiKit.Place((RectTransform)back.transform, UiKit.BottomCenter, new Vector2(-130, 70), new Vector2(240, 80));
+        /// <summary>캐릭터 에셋의 모습 프리팹 (없으면 null → 기본 주인공)</summary>
+        DallaeFigure CharacterFigure(string characterId)
+        {
+            var ch = database != null ? database.FindCharacter(characterId) : null;
+            return ch != null ? ch.figurePrefab : null;
         }
 
         /// <summary>캐릭터 그림: 캐릭터 에셋에 그림이 있으면 그것, 없으면 RunView의 기본 그림 (둘 다 없으면 DallaeFigure가 도형 실루엣)</summary>

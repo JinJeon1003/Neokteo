@@ -68,7 +68,7 @@ namespace Neokteo.Core
                     }
 
                     bool early = f <= rules.MapEarlyFloors && f < restFloor;
-                    if (early && n.Type == NodeType.Battle && n.Enemy != null) { earlyHan += n.Enemy.MaxHan; earlyCount++; }
+                    if (early && n.Type == NodeType.Battle && n.Enemy != null) { earlyHan += n.TotalHan; earlyCount++; }
                 }
                 if (f >= 1 && f <= lastChoice && row.Count > 0)
                 {
@@ -91,7 +91,7 @@ namespace Neokteo.Core
             {
                 foreach (var n in map[f])
                 {
-                    int han = (n.Type == NodeType.Battle || n.Type == NodeType.Elite) && n.Enemy != null ? n.Enemy.MaxHan : 0;
+                    int han = (n.Type == NodeType.Battle || n.Type == NodeType.Elite) && n.Enemy != null ? n.TotalHan : 0;
                     var lo = new int[TypeCount];
                     var hi = new int[TypeCount];
                     if (n.Next.Count == 0)

@@ -18,6 +18,7 @@ namespace Neokteo.EditorTools
     ///   cards.csv    카드 수치 + 시작 덱·보상 풀·이벤트 카드 구성 (캐릭터 칸: 비면 공용, 아니면 그 캐릭터의 카드)
     ///   characters.csv  주인공 캐릭터 (시작 정신력·엽전·시작 유물, 그림은 에셋에서 관리). 없으면 캐릭터는 건드리지 않는다
     ///   enemies.csv  넋 수치·행동 패턴·기믹 (대사와 그림은 에셋에서 관리)
+    ///   groups.csv   한 칸에 함께 나오는 넋 묶음 (막, 넋 id 2~3개, 한%·호소%). 없으면 묶음은 건드리지 않는다
     ///   relics.csv   유물
     ///   rules.csv    밸런스 규칙 (Rules.asset)
     ///
@@ -49,7 +50,7 @@ namespace Neokteo.EditorTools
         [MenuItem("Neokteo/데이터 시트/내보내기 (에셋 → CSV)", priority = 101)]
         public static void ExportMenu()
         {
-            bool exists = new[] { "cards.csv", "enemies.csv", "relics.csv", "rules.csv", "characters.csv" }.Any(f => File.Exists(SheetPath(f)));
+            bool exists = new[] { "cards.csv", "enemies.csv", "relics.csv", "rules.csv", "characters.csv", "groups.csv" }.Any(f => File.Exists(SheetPath(f)));
             if (exists && !EditorUtility.DisplayDialog("데이터 시트 내보내기",
                     "DataSheets 폴더의 시트를 지금 에셋 값으로 덮어씁니다.\n엑셀에서 고치고 아직 가져오지 않은 내용은 사라집니다.", "덮어쓰기", "취소"))
                 return;
@@ -332,6 +333,50 @@ namespace Neokteo.EditorTools
             };
         }
 
+        // ---------------- 넋 묶음 ----------------
+
+        const string ColGroupEnemies = "넋";   // 넋 id를 왼쪽부터 띄어쓰기로 (가져오기 때 넋 시트·에셋에서 찾는다)
+
+        static readonly List<Col<EnemyGroupDataSO>> GroupCols = new List<Col<EnemyGroupDataSO>>
+        {
+            new Col<EnemyGroupDataSO>
+            {
+                Name = "막",
+                Get = g => g.act.ToString(CultureInfo.InvariantCulture),
+                Parse = (s, ctx) =>
+                {
+                    int acts = LoadDatabase()?.acts?.Count(a => a != null) ?? 0;
+                    if (!TryInt(s, out int v) || v < 1 || (acts > 0 && v > acts)) { ctx.Error($"1~{Math.Max(1, acts)} 사이의 막 번호여야 한다: '{s}'"); return null; }
+                    return g => g.act = v;
+                },
+            },
+            GroupPercent("한%", g => g.hanPercent, (g, v) => g.hanPercent = v),
+            GroupPercent("호소%", g => g.wailPercent, (g, v) => g.wailPercent = v),
+        };
+
+        static Col<EnemyGroupDataSO> GroupPercent(string name, Func<EnemyGroupDataSO, int> get, Action<EnemyGroupDataSO, int> set)
+        {
+            return new Col<EnemyGroupDataSO>
+            {
+                Name = name,   // 빈칸이면 100
+                Get = g => get(g).ToString(CultureInfo.InvariantCulture),
+                Parse = (s, ctx) =>
+                {
+                    if (string.IsNullOrWhiteSpace(s)) return g => set(g, 100);
+                    if (!TryInt(s, out int v) || v < 1 || v > 1000) { ctx.Error($"1~1000 사이의 정수여야 한다 (빈칸=100): '{s}'"); return null; }
+                    return g => set(g, v);
+                },
+            };
+        }
+
+        static List<string> GroupHeaders()
+        {
+            var headers = new List<string> { Id };
+            headers.AddRange(GroupCols.Select(c => c.Name));
+            headers.Insert(2, ColGroupEnemies);   // id, 막, 넋, 한%, 호소%
+            return headers;
+        }
+
         // ---------------- 유물 ----------------
 
         static readonly List<Col<RelicDataSO>> RelicCols = new List<Col<RelicDataSO>>
@@ -466,6 +511,18 @@ namespace Neokteo.EditorTools
                 return (IList<string>)row;
             }));
 
+            // 넋 묶음: GameDatabase 순서 → 나머지
+            var groups = LoadAll<EnemyGroupDataSO>(g => g.id);
+            var groupOrder = (db?.enemyGroups ?? new EnemyGroupDataSO[0]).Where(g => g != null).ToList();
+            groupOrder.AddRange(groups.Values.Where(g => !groupOrder.Contains(g)).OrderBy(g => g.id, StringComparer.Ordinal));
+            Csv.WriteFile(SheetPath("groups.csv"), GroupHeaders(), groupOrder.Select(g =>
+            {
+                var row = new List<string> { g.id };
+                row.AddRange(GroupCols.Select(col => col.Get(g)));
+                row.Insert(2, string.Join(" ", (g.enemies ?? new EnemyDataSO[0]).Where(e => e != null).Select(e => e.id)));
+                return (IList<string>)row;
+            }));
+
             // 유물
             var relics = LoadAll<RelicDataSO>(r => r.id);
             var relicOrder = (db?.relics ?? new RelicDataSO[0]).Where(r => r != null).ToList();
@@ -521,6 +578,7 @@ namespace Neokteo.EditorTools
             var enemyAssets = LoadAll<EnemyDataSO>(e => e.id);
             var relicAssets = LoadAll<RelicDataSO>(r => r.id);
             var characterAssets = LoadAll<CharacterDataSO>(c => c.id);
+            var groupAssets = LoadAll<EnemyGroupDataSO>(g => g.id);
 
             // ---- 1. 모두 읽고 검사 (아직 아무것도 바꾸지 않는다) ----
             var cardTable = ReadSheet("cards.csv", errors);
@@ -528,7 +586,8 @@ namespace Neokteo.EditorTools
             var relicTable = ReadSheet("relics.csv", errors);
             var ruleTable = ReadSheet("rules.csv", errors);
             var characterTable = ReadSheet("characters.csv", errors);
-            if (cardTable == null && enemyTable == null && relicTable == null && ruleTable == null && characterTable == null && errors.Count == 0)
+            var groupTable = ReadSheet("groups.csv", errors);
+            if (cardTable == null && enemyTable == null && relicTable == null && ruleTable == null && characterTable == null && groupTable == null && errors.Count == 0)
                 return $"시트가 없다: {SheetDir}\n먼저 \"내보내기\"로 만들어 주세요.";
 
             var cardPlans = cardTable != null ? ParseRows("cards.csv", cardTable, CardCols, ColUpgraded, cardAssets.Keys, errors, notes,
@@ -536,6 +595,27 @@ namespace Neokteo.EditorTools
             var enemyPlans = enemyTable != null ? ParseRows("enemies.csv", enemyTable, EnemyCols, ColNextPhase, enemyAssets.Keys, errors, notes) : null;
             var relicPlans = relicTable != null ? ParseRows("relics.csv", relicTable, RelicCols, null, relicAssets.Keys, errors, notes) : null;
             var characterPlans = characterTable != null ? ParseRows("characters.csv", characterTable, CharacterCols, null, characterAssets.Keys, errors, notes, ColStartRelics) : null;
+
+            var groupPlans = groupTable != null ? ParseRows("groups.csv", groupTable, GroupCols, null, groupAssets.Keys, errors, notes, ColGroupEnemies) : null;
+
+            // 묶음의 넋 (넋 시트·에셋에 있는 id로 2~3명)
+            var groupEnemies = new Dictionary<string, List<string>>();
+            if (groupTable != null)
+            {
+                foreach (var name in GroupHeaders().Where(h => !groupTable.HasColumn(h))) errors.Add($"groups.csv: 첫 줄에 '{name}' 칸이 없다.");
+                var enemyIds = new HashSet<string>(enemyAssets.Keys);
+                if (enemyPlans != null) foreach (var e in enemyPlans) enemyIds.Add(e.Id);
+                var ctx = new Ctx { File = "groups.csv", Column = ColGroupEnemies, Errors = errors };
+                if (groupTable.HasColumn(ColGroupEnemies))
+                    foreach (var row in groupTable.Rows)
+                    {
+                        ctx.Line = row.Line;
+                        var ids = row[ColGroupEnemies].Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+                        if (ids.Count < 2 || ids.Count > CombatEngine.MaxEnemies) ctx.Error($"넋을 2~{CombatEngine.MaxEnemies}명 적어야 한다 (지금 {ids.Count}명)");
+                        foreach (var id in ids.Where(id => !enemyIds.Contains(id))) ctx.Error($"'{id}'라는 넋이 시트와 에셋 어디에도 없다");
+                        groupEnemies[row[Id]] = ids;
+                    }
+            }
 
             // 캐릭터 id: 시트에 있으면 시트 기준, 없으면 지금 에셋
             var characterIds = characterPlans != null ? new HashSet<string>(characterPlans.Select(c => c.Id)) : new HashSet<string>(characterAssets.Keys);
@@ -657,6 +737,20 @@ namespace Neokteo.EditorTools
                     foreach (var p in enemyPlans.Where(p => p.RefId != null))
                         enemyAssets[p.Id].nextPhase = p.RefId.Length == 0 ? null : enemyAssets[p.RefId];
                     summary.Add($"넋: 갱신 {changed}, 새로 만듦 {made}" + (made > 0 ? " (막 에셋의 목록에 넣어야 등장한다)" : ""));
+                }
+                if (groupPlans != null)
+                {
+                    var (made, changed) = Apply(groupPlans, groupAssets, DataRoot + "/EnemyGroups", (g, id) => g.id = id);
+                    foreach (var p in groupPlans)
+                        groupAssets[p.Id].enemies = groupEnemies[p.Id].Select(id => enemyAssets[id]).ToArray();
+                    // GameDatabase의 묶음 목록을 시트와 똑같이 맞춘다 (시트에 없는 묶음은 나오지 않는다)
+                    if (db != null)
+                    {
+                        Undo.RecordObject(db, "데이터 시트 가져오기");
+                        db.enemyGroups = groupPlans.Select(p => groupAssets[p.Id]).ToArray();
+                        EditorUtility.SetDirty(db);
+                    }
+                    summary.Add($"넋 묶음: 갱신 {changed}, 새로 만듦 {made}" + (db == null ? " (GameDatabase가 없어 연결하지 못했다)" : ""));
                 }
                 if (ruleSets != null)
                 {

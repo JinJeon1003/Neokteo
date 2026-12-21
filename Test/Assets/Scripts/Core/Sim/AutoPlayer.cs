@@ -52,7 +52,7 @@ namespace Neokteo.Core
                     case RunPhase.Combat:
                         if (run.Combat != null && run.Combat.Turn > MaxCombatTurns)
                         {
-                            Aborted = $"전투가 {MaxCombatTurns}턴을 넘김 ({run.Combat.Enemy.Name})";
+                            Aborted = $"전투가 {MaxCombatTurns}턴을 넘김 ({string.Join(" + ", run.Combat.Enemies.Select(e => e.Def.Name))})";
                             return;
                         }
                         CombatTurn();
@@ -121,6 +121,7 @@ namespace Neokteo.Core
             public int Payoffs;            // 폭주·탈진·격앙에서 이득을 보는 카드 수
             public int ResonancePayoffs;   // 공명에 비례하는 카드 수
             public int Blockers;           // 폭주한 호소를 막아 낼 만한 큰 방어 카드 수
+            public float ExtraTargets;     // 이번 막 전투에서 평균적으로 함께 나오는 넋 수 (전체 카드용. 늘 하나씩이면 0)
             public readonly Dictionary<Emotion, int> EmotionCards = new Dictionary<Emotion, int>();
         }
 
@@ -159,6 +160,8 @@ namespace Neokteo.Core
             p.EnragedChance = Math.Min(0.8f, 0.2f + 0.2f * enragers);
             p.ExhaustedChance = Math.Min(0.7f, 0.1f + 0.15f * enragers + 0.2f * exhausters + 0.05f * blockers);
             p.Blockers = blockers;
+            var fights = run.Map.SelectMany(row => row).Where(n => n.Enemy != null).ToList();
+            p.ExtraTargets = fights.Count == 0 ? 0f : (float)fights.Average(n => n.Enemies.Count - 1);
             return p;
         }
 
@@ -181,12 +184,12 @@ namespace Neokteo.Core
             float v = c.HanDamage * (c.MatchEmotion.HasValue ? 1.15f : 1f)
                     + c.Ward * 0.8f + c.Draw * 3f + c.GainPower * 4f + c.ReduceStacks * 2f
                     - c.Debt * 4f - c.SanityCost * 1.2f;
-            foreach (var e in c.Effects ?? new CardEffect[0]) v += EffectValueInDeck(e, p);
+            foreach (var e in c.Effects ?? new CardEffect[0]) v += EffectValueInDeck(c, e, p);
             float bonus = TargetFamily != null && c.Family == TargetFamily ? FamilyBonus : 0f;
             return v / (c.Cost + 1f) + (c.Exhaust ? -0.5f : 0f) + bonus;
         }
 
-        static float EffectValueInDeck(CardEffect e, DeckProfile p)
+        static float EffectValueInDeck(CardDef c, CardEffect e, DeckProfile p)
         {
             float k;
             switch (e.Condition)
@@ -224,6 +227,7 @@ namespace Neokteo.Core
                     return Math.Min(8f, 1.2f * same) * k;
                 case CardEffectKind.ExhaustEnemy: return 8f * k;
                 case CardEffectKind.Talisman: return e.Amount * (e.Turns > 0 ? Math.Min(e.Turns, 4) : 4) * 0.8f * k;
+                case CardEffectKind.HitAll: return c.HanDamage * p.ExtraTargets * k;   // 함께 맞는 넋만큼 더 푼다
                 default: return 1f * k;
             }
         }
@@ -240,73 +244,121 @@ namespace Neokteo.Core
             // 한 턴에 낼 수 있는 만큼 낸다
             for (int guard = 0; guard < 40 && cb.Phase == CombatPhase.PlayerTurn; guard++)
             {
+                // 카드와 남은 넋의 짝을 모두 견줘 가장 좋은 것을 낸다 (점수가 같으면 왼쪽 넋)
                 int best = -1;
+                EnemyUnit bestEnemy = null;
                 float bestScore = 0.5f;
                 for (int i = 0; i < cb.Deck.Hand.Count; i++)
                 {
                     if (!cb.CanPlay(i)) continue;
-                    float s = PlayScore(cb, cb.Deck.Hand[i]);
-                    if (s > bestScore) { bestScore = s; best = i; }
+                    foreach (var enemy in cb.Enemies)
+                    {
+                        if (enemy.Down) continue;
+                        float s = PlayScore(cb, cb.Deck.Hand[i], enemy);
+                        if (s > bestScore) { bestScore = s; best = i; bestEnemy = enemy; }
+                    }
                 }
                 if (best < 0) break;
-                cb.PlayCard(best);
+                cb.PlayCard(best, bestEnemy);
             }
             if (cb.Phase != CombatPhase.PlayerTurn) { run.Sync(); return; }
 
-            // 공양: 막을 수 있는 호소가 아프면 정신력을 치르고 막는다
-            if (cb.CanPayBlock)
-            {
-                int loss = cb.IncomingSanityLoss();
-                int cost = cb.CurrentBlockCost;
-                if (loss >= cb.Sanity || (loss > cost + 3 && loss * 4 >= cb.Sanity)) cb.PayBlock();
-            }
-
+            PayBlocks(cb);
             cb.EndTurn();
             run.Sync();
         }
 
-        /// <summary>지금 이 카드를 내면 얼마나 좋은가 (0.5 이하면 내지 않는다)</summary>
-        float PlayScore(CombatEngine cb, CardDef c)
+        /// <summary>공양: 막을 수 있는 호소가 아프면 정신력을 치르고 막는다. 가장 이득인 넋부터 본다.</summary>
+        static void PayBlocks(CombatEngine cb)
+        {
+            for (int guard = 0; guard < CombatEngine.MaxEnemies; guard++)
+            {
+                int incoming = cb.IncomingSanityLoss();
+                EnemyUnit best = null;
+                int bestGain = 0;
+                foreach (var enemy in cb.Enemies)
+                {
+                    if (!cb.CanBlock(enemy)) continue;
+                    int cost = cb.BlockCost(enemy);
+                    int saved = incoming - cb.IncomingSanityLoss(enemy);
+                    if (incoming < cb.Sanity && (saved <= cost + 3 || saved * 4 < cb.Sanity)) continue;
+                    if (saved - cost > bestGain) { bestGain = saved - cost; best = enemy; }
+                }
+                if (best == null) return;
+                cb.PayBlock(best);
+            }
+        }
+
+        /// <summary>왼쪽 넋들의 호소까지 견디고 이 넋의 호소(wail)를 다 막는 데 필요한 방어</summary>
+        static int WardToBlock(CombatEngine cb, EnemyUnit enemy, int wail)
+        {
+            foreach (var other in cb.Enemies)
+                if (other.Index < enemy.Index && !other.Down && other.ExhaustedTurnsLeft == 0) wail += cb.WailDamage(other);
+            return wail;
+        }
+
+        /// <summary>지금 이 카드를 이 넋에게 내면 얼마나 좋은가 (0.5 이하면 내지 않는다)</summary>
+        float PlayScore(CombatEngine cb, CardDef c, EnemyUnit enemy)
         {
             if (c.Unplayable) return -99f;
-            int targetHan = cb.Han + cb.EnemyWard;
+            int targetHan = enemy.Han + enemy.Ward;
             int incoming = cb.IncomingSanityLoss();
+            bool several = cb.EnemiesLeft > 1;
 
-            bool matched = c.MatchEmotion.HasValue && c.MatchEmotion.Value == cb.EnemyEmotion;
+            bool matched = c.MatchEmotion.HasValue && c.MatchEmotion.Value == enemy.Emotion;
             bool missed = c.MatchEmotion.HasValue && !matched;
-            int Sum(EffectStat stat) => EffectSum(cb, c, stat, matched, missed);
+            int Sum(EffectStat stat) => EffectSum(cb, c, enemy, stat, matched, missed);
 
             float dmg = c.HanDamage + Sum(EffectStat.Han);
-            if (cb.ExhaustedTurnsLeft > 0) dmg *= (float)cb.Rules.ExhaustDamageMultiplier;
+            float plain = matched ? (float)Math.Ceiling(dmg * cb.Rules.MatchMultiplier) : dmg;   // 전체 카드로 다른 넋이 받는 값
+            if (enemy.ExhaustedTurnsLeft > 0) dmg *= (float)cb.Rules.ExhaustDamageMultiplier;
             float penalty = 0f;
-            float extra = StateEffectScore(cb, c, matched, missed, incoming);
+            float extra = StateEffectScore(cb, c, enemy, matched, missed, incoming);
             if (c.MatchEmotion.HasValue && (c.HanDamage > 0 || c.Effects.Length > 0))
             {
                 if (matched) dmg = (float)Math.Ceiling(dmg * cb.Rules.MatchMultiplier);
                 else
                 {
                     // 어긋나면 격앙: 폭주 직전이면 크게 꺼린다
-                    bool burst = cb.Rules.AgitationBurstAt > 0 && cb.Agitation + 1 >= cb.Rules.AgitationBurstAt;
+                    bool burst = cb.Rules.AgitationBurstAt > 0 && enemy.Agitation + 1 >= cb.Rules.AgitationBurstAt;
                     penalty += burst ? 12f : 3f + cb.Rules.AgitationAttackBonus * 2f;
                 }
             }
             float hanValue = Math.Min(dmg, Math.Max(0, targetHan));
-            bool lethal = dmg > 0 && dmg >= cb.Han + cb.EnemyWard;
-            if (lethal) hanValue += 30f;   // 마무리
+            bool lethal = dmg > 0 && dmg >= targetHan;
+            int downs = lethal ? 1 : 0;
+            if (several)
+            {
+                if (lethal) hanValue += DownValue(cb, enemy, incoming);
+                else if (dmg > 0) hanValue += 2f * dmg / targetHan;   // 거의 보낸 넋을 먼저 마무리한다
+
+                if (Array.Exists(c.Effects, e => e.Kind == CardEffectKind.HitAll && EffectActive(e, enemy, matched, missed)))
+                    foreach (var other in cb.Enemies)
+                    {
+                        if (other.Down || other == enemy) continue;
+                        float hit = other.ExhaustedTurnsLeft > 0 ? plain * (float)cb.Rules.ExhaustDamageMultiplier : plain;
+                        int left = other.Han + other.Ward;
+                        hanValue += Math.Min(hit, left);
+                        if (hit > 0 && hit >= left) { downs++; hanValue += DownValue(cb, other, incoming); }
+                    }
+            }
+            if (downs == cb.EnemiesLeft) hanValue += 30f;   // 마무리
 
             int ward = c.Ward + Sum(EffectStat.Ward);
             float wardValue = Math.Min(ward, Math.Max(0, incoming)) * (incoming >= cb.Sanity ? 2.5f : 1.1f);
             // 폭주한 호소를 이 방어로 다 막게 되면 넋이 탈진한다
-            if (ward > 0 && cb.Enraged && cb.ExhaustedTurnsLeft == 0 && cb.CurrentIntent.Type == IntentType.Wail)
-            {
-                int wail = cb.CurrentWailDamage;
-                if (cb.Ward < wail && cb.Ward + ward >= wail) wardValue += 12f;
-            }
+            if (ward > 0)
+                foreach (var foe in cb.Enemies)
+                {
+                    if (foe.Down || !foe.Enraged || foe.ExhaustedTurnsLeft > 0 || foe.CurrentIntent.Type != IntentType.Wail) continue;
+                    int need = WardToBlock(cb, foe, cb.WailDamage(foe));
+                    if (cb.Ward < need && cb.Ward + ward >= need) wardValue += 12f;
+                }
 
             bool otherPlayable = cb.Deck.Hand.Any(h => h != c && !h.Unplayable && h.Cost > 0);
             float powerValue = (c.GainPower + Sum(EffectStat.Power)) * (otherPlayable ? 3f : 0.5f);
             float drawValue = (c.Draw + Sum(EffectStat.Draw)) * 2.5f;
-            float stackValue = cb.Enemy.Stack != null ? Math.Min(c.ReduceStacks, cb.Stacks) * 3f : 0f;
+            float stackValue = enemy.Def.Stack != null ? Math.Min(c.ReduceStacks, enemy.Stacks) * 3f : 0f;
 
             float debtCost = c.Debt * (1.5f + run.Dongti.Value / 20f);
             if (c.Debt > 0)
@@ -323,15 +375,22 @@ namespace Neokteo.Core
 
             float score = hanValue + wardValue + powerValue + drawValue + stackValue + extra - debtCost - sanityCost - penalty;
             if (score <= 0f) return score;
-            if (c.Exhaust && !lethal) score *= FinisherReadiness(cb, c);
+            if (c.Exhaust && !lethal) score *= FinisherReadiness(cb, c, enemy);
             return score / (c.Cost + 1f) * 2f;   // 비용 대비
+        }
+
+        /// <summary>넋이 여럿일 때 하나를 보내는 가치: 이번 차례에 덜 잃는 정신력 + 앞으로 덜 맞는 몫</summary>
+        static float DownValue(CombatEngine cb, EnemyUnit enemy, int incoming)
+        {
+            int saved = incoming - cb.IncomingSanityLoss(enemy);
+            return 8f + saved * (incoming >= cb.Sanity ? 2.5f : 1.1f);
         }
 
         /// <summary>
         /// 소멸하는 비례 카드(마무리 카드)는 공명·격앙·부적이 덱에서 기대하는 만큼 쌓일 때까지 아껴 둔다.
         /// 지금 값 / 기대 값의 제곱 (1이 넘으면 1). 비례 효과가 없으면 1.
         /// </summary>
-        float FinisherReadiness(CombatEngine cb, CardDef c)
+        float FinisherReadiness(CombatEngine cb, CardDef c, EnemyUnit enemy)
         {
             DeckProfile p = null;
             float ready = 1f;
@@ -343,7 +402,7 @@ namespace Neokteo.Core
                 switch (e.Per)
                 {
                     case EffectScale.Resonance: now = cb.Resonance; expected = p.Resonance; break;
-                    case EffectScale.Agitation: now = cb.Agitation; expected = p.Agitation; break;
+                    case EffectScale.Agitation: now = enemy.Agitation; expected = p.Agitation; break;
                     default: now = cb.Talismans.Count; expected = p.Talismans; break;
                 }
                 if (expected <= 0f) continue;
@@ -353,14 +412,14 @@ namespace Neokteo.Core
             return ready;
         }
 
-        /// <summary>지금 넋을 폭주시키면 이번 호소가 얼마나 될지 (호소가 아니거나 탈진 중이면 -1)</summary>
-        static int EnragedWailDamage(CombatEngine cb)
+        /// <summary>지금 이 넋을 폭주시키면 이번 호소가 얼마나 될지 (호소가 아니거나 탈진 중이면 -1)</summary>
+        static int EnragedWailDamage(CombatEngine cb, EnemyUnit enemy)
         {
-            var intent = cb.CurrentIntent;
-            if (intent.Type != IntentType.Wail || cb.ExhaustedTurnsLeft > 0) return -1;
+            var intent = enemy.CurrentIntent;
+            if (intent.Type != IntentType.Wail || enemy.ExhaustedTurnsLeft > 0) return -1;
             var r = cb.Rules;
-            int agitation = Math.Max(cb.Agitation, r.AgitationBurstAt);
-            int stack = cb.Enemy.Stack != null ? cb.Stacks * cb.Enemy.Stack.DamagePerStack : 0;
+            int agitation = Math.Max(enemy.Agitation, r.AgitationBurstAt);
+            int stack = enemy.Def.Stack != null ? enemy.Stacks * enemy.Def.Stack.DamagePerStack : 0;
             int dmg = (int)Math.Ceiling((intent.Value + agitation * r.AgitationAttackBonus + stack) * r.AgitationBurstMultiplier);
             int reduce = cb.Talismans.Where(t => t.Kind == TalismanKind.WailReduce).Sum(t => t.Amount);
             return Math.Max(0, dmg - reduce);
@@ -398,27 +457,27 @@ namespace Neokteo.Core
             return ward;
         }
 
-        static bool EffectActive(CombatEngine cb, CardEffect e, bool matched, bool missed)
+        static bool EffectActive(CardEffect e, EnemyUnit enemy, bool matched, bool missed)
         {
             switch (e.Condition)
             {
                 case EffectCondition.Matched: return matched;
                 case EffectCondition.Missed: return missed;
-                case EffectCondition.Enraged: return cb.Enraged;
-                case EffectCondition.Exhausted: return cb.ExhaustedTurnsLeft > 0;
+                case EffectCondition.Enraged: return enemy.Enraged;
+                case EffectCondition.Exhausted: return enemy.ExhaustedTurnsLeft > 0;
                 default: return true;
             }
         }
 
         /// <summary>지금 내면 효과로 더해지는 값 (엔진과 같은 규칙: 낸 순간의 공명·격앙·부적 수)</summary>
-        static int EffectSum(CombatEngine cb, CardDef c, EffectStat stat, bool matched, bool missed)
+        static int EffectSum(CombatEngine cb, CardDef c, EnemyUnit enemy, EffectStat stat, bool matched, bool missed)
         {
             int sum = 0;
             foreach (var e in c.Effects)
             {
-                if (e.Kind != CardEffectKind.Gain || e.Stat != stat || !EffectActive(cb, e, matched, missed)) continue;
+                if (e.Kind != CardEffectKind.Gain || e.Stat != stat || !EffectActive(e, enemy, matched, missed)) continue;
                 int per = e.Per == EffectScale.Resonance ? cb.Resonance
-                        : e.Per == EffectScale.Agitation ? cb.Agitation
+                        : e.Per == EffectScale.Agitation ? enemy.Agitation
                         : e.Per == EffectScale.Talismans ? cb.Talismans.Count : 1;
                 sum += e.Amount * per;
             }
@@ -426,12 +485,12 @@ namespace Neokteo.Core
         }
 
         /// <summary>공명·격앙·폭주·감정·탈진·부적 효과의 대략적인 점수</summary>
-        float StateEffectScore(CombatEngine cb, CardDef c, bool matched, bool missed, int incoming)
+        float StateEffectScore(CombatEngine cb, CardDef c, EnemyUnit enemy, bool matched, bool missed, int incoming)
         {
             float s = 0f;
             foreach (var e in c.Effects)
             {
-                if (!EffectActive(cb, e, matched, missed)) continue;
+                if (!EffectActive(e, enemy, matched, missed)) continue;
                 switch (e.Kind)
                 {
                     case CardEffectKind.Gain:
@@ -440,20 +499,21 @@ namespace Neokteo.Core
                         break;
                     case CardEffectKind.ForceEnrage:
                     {
-                        if (cb.Enraged) break;
+                        if (enemy.Enraged) break;
                         // 폭주한 호소를 손패의 방어로 다 막을 수 있으면 탈진을 노린다. 아니면 위험하다.
-                        int wail = EnragedWailDamage(cb);
+                        int wail = EnragedWailDamage(cb, enemy);
                         if (wail < 0) { s -= 4f; break; }   // 이번 차례 호소가 없다: 폭주가 다음 호소까지 남는다
+                        wail = WardToBlock(cb, enemy, wail);
                         int ward = PotentialWard(cb, c);
                         s += ward >= wail ? 12f : -6f - (wail - ward) * 0.5f;
                         break;
                     }
                     case CardEffectKind.SetEmotion:
-                        if (e.Emotion != cb.EnemyEmotion)
+                        if (e.Emotion != enemy.Emotion)
                             s += 2.5f * cb.Deck.Hand.Count(h => h != c && h.MatchEmotion == e.Emotion);
                         break;
                     case CardEffectKind.ExhaustEnemy:
-                        s += cb.ExhaustedTurnsLeft > 0 ? 0f : Math.Max(4f, incoming * 1.2f);
+                        s += enemy.ExhaustedTurnsLeft > 0 ? 0f : Math.Max(4f, (incoming - cb.IncomingSanityLoss(enemy)) * 1.2f);
                         break;
                     case CardEffectKind.Talisman:
                     {
@@ -499,7 +559,7 @@ namespace Neokteo.Core
                 default: s = 0f; break;
             }
             // 덱에 많은 감정과 맞는 넋이면 조금 더 좋게 (지도에 감정 색이 보인다)
-            if (n.Enemy != null && (n.Type == NodeType.Battle || n.Type == NodeType.Elite) && MainDeckEmotion() == n.Enemy.StartEmotion) s += 1f;
+            if (n.Enemy != null && (n.Type == NodeType.Battle || n.Type == NodeType.Elite) && n.Enemies.All(e => e.StartEmotion == MainDeckEmotion())) s += 1f;
             // 다음 층에 쉼터가 이어지면 조금 더 좋게
             if (n.Next != null && n.Next.Any(x => x.Type == NodeType.Rest) && hp < 0.6f) s += 1.5f;
             return s;

@@ -9,13 +9,13 @@ using UnityEngine;
 namespace Neokteo.EditorTools
 {
     /// <summary>
-    /// 구글 시트 연결. 시트 하나에 탭 4개(cards / enemies / relics / rules)를 두고
+    /// 구글 시트 연결. 시트 하나에 탭(cards / enemies / relics / rules / characters / groups)을 두고
     /// "링크가 있는 모든 사용자: 뷰어"로 공유한 뒤, 탭마다 CSV로 받아 DataSheets/*.csv에 쓰고 바로 가져오기를 한다.
     /// 시트 주소는 이 PC의 EditorPrefs에만 저장한다 (링크만 알면 누구나 볼 수 있으므로 git에 올리지 않는다).
     /// </summary>
     public sealed class GoogleSheetWindow : EditorWindow
     {
-        public static readonly string[] Tabs = { "cards", "enemies", "relics", "rules", "characters" };
+        public static readonly string[] Tabs = { "cards", "enemies", "relics", "rules", "characters", "groups" };
 
         static string Key(string name)
         {
@@ -67,7 +67,7 @@ namespace Neokteo.EditorTools
         void OnGUI()
         {
             EditorGUILayout.HelpBox(
-                "1. 구글 시트 하나에 탭 4개(cards / enemies / relics / rules)를 만들고, 내보낸 CSV를 탭마다 업로드합니다\n" +
+                "1. 구글 시트 하나에 탭 6개(cards / enemies / relics / rules / characters / groups)를 만들고, 내보낸 CSV를 탭마다 업로드합니다\n" +
                 "   (파일 → 가져오기 → 업로드 → \"현재 시트 바꾸기\"). 탭 전체를 서식 → 숫자 → 일반 텍스트로 두면 값이 날짜로 바뀌지 않습니다.\n" +
                 "2. 공유 → 일반 액세스를 \"링크가 있는 모든 사용자: 뷰어\"로 바꿉니다.\n" +
                 "3. 아래에 시트 주소를 붙이고, 탭마다 그 탭을 연 상태의 주소(…#gid=숫자)나 gid 숫자를 붙입니다.\n" +

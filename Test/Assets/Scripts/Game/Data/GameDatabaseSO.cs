@@ -29,6 +29,8 @@ namespace Neokteo.Game
 
         [Header("막 단위 구성 (채우면 아래 낱개 목록은 무시)")]
         public ActDataSO[] acts;
+        [Tooltip("한 칸에 함께 나오는 넋 묶음 (groups.csv 가져오기가 채운다). 묶음마다 나오는 막을 적는다")]
+        public EnemyGroupDataSO[] enemyGroups;
 
         [Header("1막짜리 구성 (Acts가 비었을 때만 사용)")]
         public EnemyDataSO[] normalEnemies;
@@ -93,6 +95,7 @@ namespace Neokteo.Game
             if (actDefs.Count > 0)
             {
                 data.Acts = actDefs;
+                AddGroups(actDefs);
             }
             else
             {
@@ -104,6 +107,22 @@ namespace Neokteo.Game
 
             if (!Validate(data)) return null;
             return data.ForCharacter(characterId);
+        }
+
+        /// <summary>넋 묶음을 나오는 막에 나눠 넣는다. 막이나 넋 수가 맞지 않는 묶음은 빼고 경고한다.</summary>
+        void AddGroups(System.Collections.Generic.List<ActDef> actDefs)
+        {
+            foreach (var g in enemyGroups ?? new EnemyGroupDataSO[0])
+            {
+                if (g == null) continue;
+                var def = g.ToDef();
+                if (g.act < 1 || g.act > actDefs.Count || def.Enemies.Count < 2 || def.Enemies.Count > CombatEngine.MaxEnemies)
+                {
+                    Debug.LogWarning($"[GameDatabase] 넋 묶음 {g.id}을(를) 뺐습니다 (막 {g.act}, 넋 {def.Enemies.Count}명). 막은 1~{actDefs.Count}, 넋은 2~{CombatEngine.MaxEnemies}명이어야 합니다.", this);
+                    continue;
+                }
+                actDefs[g.act - 1].Groups.Add(def);
+            }
         }
 
         bool Validate(RunData data)

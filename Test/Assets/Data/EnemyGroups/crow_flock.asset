@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15a461a9efc0e0e4e87dd61cf9a406e0, type: 3}
+  m_Name: crow_flock
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EnemyGroupDataSO
+  id: crow_flock
+  act: 2
+  enemies:
+  - {fileID: 11400000, guid: 26cd66190dbf3d34491fd76b9e16040e, type: 2}
+  - {fileID: 11400000, guid: 26cd66190dbf3d34491fd76b9e16040e, type: 2}
+  - {fileID: 11400000, guid: 26cd66190dbf3d34491fd76b9e16040e, type: 2}
+  hanPercent: 50
+  wailPercent: 50

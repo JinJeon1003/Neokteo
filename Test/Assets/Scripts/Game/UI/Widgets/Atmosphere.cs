@@ -6,25 +6,22 @@ namespace Neokteo.Game.UI
 {
     /// <summary>
     /// 화면 뒤 분위기 층: 그라디언트 하늘 · 달빛 번짐 · 흐르는 안개 · 가라앉는 재 · 비네트.
-    /// 아트 없이 코드로만 그린다. 막이 바뀌면 SetTheme으로 색만 바꾼다.
-    /// 매 프레임 움직이므로 자체 Canvas를 달아 다른 UI가 다시 그려지지 않게 한다.
+    /// 모양은 프리팹에 있고 움직임과 색은 코드가 정한다. 막이 바뀌면 SetTheme으로 색만 바꾼다.
+    /// 매 프레임 움직이므로 프리팹에 자체 Canvas를 달아 다른 UI가 다시 그려지지 않게 한다.
     /// </summary>
     public sealed class Atmosphere : MonoBehaviour
     {
-        const int AshCount = 26;
-        const int MistCount = 3;
-
         struct Ash
         {
             public Image Img;
             public float X, Y, Speed, Sway, Phase, Life, Age, Size;
         }
 
-        Image sky;
-        Image moonGlow;
-        Image vignetteImg;
-        readonly Image[] mist = new Image[MistCount];
-        readonly Ash[] ashes = new Ash[AshCount];
+        [SerializeField] Image sky;
+        [SerializeField] Image moonGlow;     // 시작 화면에서는 꺼 둔다 (달을 따로 그린다)
+        [SerializeField] Image[] mist;
+        [SerializeField] Image[] ashImages;
+        Ash[] ashes;
         RectTransform area;
         Theme theme;
         int themeKey = int.MinValue;
@@ -33,54 +30,15 @@ namespace Neokteo.Game.UI
 
         static readonly Dictionary<int, Sprite> skyCache = new Dictionary<int, Sprite>();
 
-        /// <summary>parent를 꽉 채우는 분위기 층을 만든다. 클릭은 받지 않는다.</summary>
-        public static Atmosphere Create(Transform parent, int act, bool moon = true)
+        void Awake()
         {
-            var rt = UiKit.Fill(UiKit.Rect(parent, "Atmosphere"));
-            rt.gameObject.AddComponent<Canvas>();   // 하위 캔버스: 매 프레임 움직여도 바깥 UI는 다시 짓지 않는다
-            var a = rt.gameObject.AddComponent<Atmosphere>();
-            a.area = rt;
-            a.Build(moon);
-            a.SetTheme(act);
-            return a;
-        }
-
-        void Build(bool moon)
-        {
-            sky = UiKit.Panel(area, Color.white, "Sky", false);
-            UiKit.Fill(sky.rectTransform);
-
-            moonGlow = Soft("MoonGlow");
-            UiKit.Place(moonGlow.rectTransform, UiKit.TopRight, new Vector2(-180, 120), new Vector2(1100, 1100));
-            moonGlow.gameObject.SetActive(moon);
-
-            for (int i = 0; i < MistCount; i++)
+            area = (RectTransform)transform;
+            ashes = new Ash[ashImages.Length];
+            for (int i = 0; i < ashes.Length; i++)
             {
-                mist[i] = Soft("Mist");
-                UiKit.Place(mist[i].rectTransform, UiKit.BottomCenter, Vector2.zero, new Vector2(2100 + i * 300, 460 + i * 110));
-            }
-
-            for (int i = 0; i < AshCount; i++)
-            {
-                var img = Soft("Ash");
-                img.rectTransform.anchorMin = img.rectTransform.anchorMax = Vector2.zero;
-                ashes[i].Img = img;
+                ashes[i].Img = ashImages[i];
                 Respawn(ref ashes[i], true);
             }
-
-            // 비네트: 가장자리를 어둠이 먹어 들어오게 진하고 안쪽까지
-            vignetteImg = UiKit.Panel(area, new Color(0f, 0f, 0f, 0.94f), "Vignette", false);
-            vignetteImg.sprite = UiKit.Vignette;
-            vignetteImg.type = Image.Type.Simple;
-            UiKit.Fill(vignetteImg.rectTransform, -30, -30, -30, -30);
-        }
-
-        Image Soft(string name)
-        {
-            var img = UiKit.Panel(area, Color.white, name, false);
-            img.sprite = UiKit.Soft;
-            img.type = Image.Type.Simple;
-            return img;
         }
 
         /// <summary>막 번호(시작 화면은 -1)에 맞는 색으로 바꾼다.</summary>
@@ -99,7 +57,7 @@ namespace Neokteo.Game.UI
             sky.sprite = s;
             sky.color = Color.white;
             moonGlow.color = Pal.A(theme.Glow, 0.07f);
-            for (int i = 0; i < AshCount; i++) ashes[i].Img.color = Pal.A(theme.Ash, 0f);
+            for (int i = 0; i < ashes.Length; i++) ashes[i].Img.color = Pal.A(theme.Ash, 0f);
         }
 
         void Respawn(ref Ash e, bool anywhere)
@@ -134,7 +92,7 @@ namespace Neokteo.Game.UI
                 moonGlow.color = Pal.A(theme.Glow, 0.06f + 0.02f * Mathf.Sin(time * 0.35f));
 
             // 안개: 아래쪽에서 좌우로 느리게 흐른다
-            for (int i = 0; i < MistCount; i++)
+            for (int i = 0; i < mist.Length; i++)
             {
                 float dir = i % 2 == 0 ? 1f : -1f;
                 float x = dir * 260f * Mathf.Sin(time * (0.035f + i * 0.018f) + i * 2.1f);
@@ -144,7 +102,7 @@ namespace Neokteo.Game.UI
             }
 
             // 재: 위에서 천천히 가라앉으며 이리저리 흩날리다 사라진다
-            for (int i = 0; i < AshCount; i++)
+            for (int i = 0; i < ashes.Length; i++)
             {
                 ref var e = ref ashes[i];
                 e.Age += dt;

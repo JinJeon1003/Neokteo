@@ -10,12 +10,20 @@ namespace Neokteo.Core
     public sealed class MapNode
     {
         public NodeType Type;
-        public EnemyDef Enemy;      // Battle / Elite / Boss 전용
+        public EnemyDef Enemy;      // Battle / Elite / Boss 전용 (묶음이면 가장 왼쪽 넋)
+        public EnemyGroupDef Group; // 넋이 함께 나오는 칸이면 그 묶음 (Battle 전용, 하나면 null)
         public int Floor;           // 0부터 (마지막 층은 보스)
         public int Column;          // 0 ~ MapLanes-1 (화면 가로 위치)
         public int Index;           // 같은 층 안에서의 번호 (왼쪽부터). 저장에 쓴다
         public readonly List<MapNode> Next = new List<MapNode>();
         public readonly List<MapNode> Prev = new List<MapNode>();
+
+        /// <summary>이 칸에서 마주할 넋 전부 (왼쪽부터). 전투 칸이 아니면 비어 있다.</summary>
+        public IReadOnlyList<EnemyDef> Enemies =>
+            Group != null ? Group.Enemies : Enemy != null ? new[] { Enemy } : (IReadOnlyList<EnemyDef>)Array.Empty<EnemyDef>();
+
+        /// <summary>마주할 넋들의 한을 더한 값</summary>
+        public int TotalHan => Enemies.Sum(e => e.MaxHan);
     }
 
     /// <summary>
@@ -90,7 +98,30 @@ namespace Neokteo.Core
                     else if (node.Type == NodeType.Elite) node.Enemy = PickEnemy(rng, act.Elites, node);
                 }
             }
+            PlaceGroups(rng, map, act, rules);
             return map;
+        }
+
+        /// <summary>
+        /// 초반 구간이 끝난 뒤의 일반 전투 칸을 NodeGroupPercent 확률로 넋 묶음으로 바꾼다.
+        /// 다른 것을 모두 정한 뒤에 하므로 확률을 바꿔도 지도 모양·칸 종류·나머지 칸의 넋은 그대로다.
+        /// </summary>
+        static void PlaceGroups(Random rng, List<List<MapNode>> map, ActDef act, RuleSet rules)
+        {
+            if (act.Groups.Count == 0 || rules.NodeGroupPercent <= 0) return;
+            for (int f = rules.MapEarlyFloors + 1; f < map.Count - 1; f++)
+            {
+                foreach (var node in map[f])
+                {
+                    if (node.Type != NodeType.Battle || rng.Next(100) >= rules.NodeGroupPercent) continue;
+                    // 바로 아래 칸과 같은 묶음은 되도록 피한다
+                    var pick = act.Groups[rng.Next(act.Groups.Count)];
+                    for (int attempt = 0; attempt < 3 && act.Groups.Count > 1 && node.Prev.Any(p => p.Group == pick); attempt++)
+                        pick = act.Groups[rng.Next(act.Groups.Count)];
+                    node.Group = pick;
+                    node.Enemy = pick.Enemies[0];
+                }
+            }
         }
 
         /// <summary>

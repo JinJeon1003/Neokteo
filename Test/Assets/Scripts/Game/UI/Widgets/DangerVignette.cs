@@ -12,24 +12,9 @@ namespace Neokteo.Game.UI
         const float MaxAlpha = 0.8f;
         const float SlowPeriod = 2.4f;   // 위기 기준 근처의 맥박 간격 (초)
         const float FastPeriod = 1.3f;   // 거의 바닥났을 때의 맥박 간격 (초)
-        const float EdgeStart = 0.82f;   // 붉은 테두리가 시작되는 곳 (0 = 화면 가운데, 1 = 가장자리). 클수록 테두리가 좁다
 
-        static Sprite edge;
-
-        Image img;
+        [SerializeField] Image img;   // 네 변 쪽으로 진해지는 테두리 그림
         float target, level, phase;
-
-        public static DangerVignette Create(RectTransform parent)
-        {
-            var img = UiKit.Panel(parent, Pal.A(Pal.Danger, 0f), "DangerVignette", false);
-            img.sprite = Edge();
-            img.raycastTarget = false;
-            img.enabled = false;
-            UiKit.Fill(img.rectTransform);
-            var d = img.gameObject.AddComponent<DangerVignette>();
-            d.img = img;
-            return d;
-        }
 
         /// <summary>지금 정신력으로 진하기를 정한다.</summary>
         /// <param name="lowPercent">위기 기준 (RuleSet.LowSanityPercent). 이 % 이하이면 켜진다</param>
@@ -73,19 +58,6 @@ namespace Neokteo.Game.UI
             if (t <= 0f) return 0f;
             if (t < 0.1f) return Mathf.SmoothStep(0f, 1f, t / 0.1f);
             return Mathf.Exp(-(t - 0.1f) * 6f);
-        }
-
-        /// <summary>가운데는 비고 네 변 쪽으로 진해지는 테두리 (둥근 사각형 거리)</summary>
-        static Sprite Edge()
-        {
-            if (edge != null) return edge;
-            edge = UiKit.Shape(256, 144, (u, v) =>
-            {
-                float x = Mathf.Abs(u * 2f - 1f), y = Mathf.Abs(v * 2f - 1f);
-                float d = Mathf.Pow(Mathf.Pow(x, 4f) + Mathf.Pow(y, 4f), 0.25f);
-                return Mathf.Pow(Mathf.Clamp01((d - EdgeStart) / (1f - EdgeStart)), 1.6f);
-            });
-            return edge;
         }
     }
 }

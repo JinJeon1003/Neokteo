@@ -60,7 +60,7 @@ namespace Neokteo.Core
         readonly List<ShopItem> shopItems = new List<ShopItem>();
 
         NodeType currentNode;
-        EnemyDef currentEnemy;
+        IReadOnlyList<EnemyDef> currentEnemies = new EnemyDef[0];   // 지금(마지막) 전투의 넋 (왼쪽부터)
         int removeCount;
         bool shopPurifyBought;
         bool actClearedPending;
@@ -235,7 +235,7 @@ namespace Neokteo.Core
                 MapFloors = MapRules.MapFloors,
                 MapLanes = MapRules.MapLanes,
                 MapPaths = MapRules.MapPaths,
-                MapWeights = Rules.MapWeightKey,
+                MapWeights = MapRules.MapWeightKey,
                 ActIndex = ActIndex,
                 Floor = Floor,
                 Sanity = Sanity,
@@ -469,6 +469,22 @@ namespace Neokteo.Core
             return Combat.CheatAddToHand(card);
         }
 
+        /// <summary>
+        /// [테스트] 지금 전투를 넋 count명과의 전투로 처음부터 다시 시작한다. 첫 넋은 지금 넋이고, 나머지는 이 막의 일반 넋에서 고른다.
+        /// 보상은 지금 칸 그대로다. 저장에는 남지 않아 이어하기를 하면 원래 전투로 돌아간다.
+        /// </summary>
+        public bool CheatFightGroup(int count)
+        {
+            var pool = CurrentAct.NormalEnemies;
+            if (Phase != RunPhase.Combat || Combat == null || pool.Count == 0) return false;
+            var group = new EnemyDef[Math.Max(1, Math.Min(count, CombatEngine.MaxEnemies))];
+            group[0] = currentEnemies[0];
+            for (int i = 1; i < group.Length; i++) group[i] = pool[rng.Next(pool.Count)];
+            Say($"[치트] 넋 {group.Length}명과 다시 마주한다.");
+            StartCombat(group);
+            return true;
+        }
+
         /// <summary>[테스트] 유물을 얻는다. 저장 지점에도 넣는다. 전투 중이면 지금 전투에도 바로 적용한다.</summary>
         public bool CheatAddRelic(string id)
         {
@@ -572,7 +588,7 @@ namespace Neokteo.Core
                         EndNode();
                         break;
                     }
-                    StartCombat(node.Enemy);
+                    StartCombat(node.Enemies.ToArray());
                     break;
                 case NodeType.Rest:
                     Say("굿판 쉼터에 닿았다.");
@@ -601,13 +617,13 @@ namespace Neokteo.Core
 
         // ---------------- 전투 ----------------
 
-        void StartCombat(EnemyDef enemy)
+        void StartCombat(params EnemyDef[] enemies)
         {
             // 동티가 '예고' 단계 이상이면 넋이 처음부터 격앙된 채로 나온다.
             int startAgitation = Dongti.Value >= Dongti.AlertAt ? 1 : 0;
             // 무거운 짐: 신력을 더 받는 대신 넋이 격앙된 채로 나온다.
             if (RelicSum(RelicEffectType.TurnPowerBurden) > 0) startAgitation += Rules.BurdenStartAgitation;
-            currentEnemy = enemy;
+            currentEnemies = enemies;
 
             int bonusWard = RelicSum(RelicEffectType.StartWard);
             int bonusPower = RelicSum(RelicEffectType.StartPower);
@@ -623,7 +639,7 @@ namespace Neokteo.Core
                 Say($"정성껏 차린 굿상이 힘이 된다. 방어 +{Rules.LastTableWard}");
             }
 
-            Combat = new CombatEngine(deck, enemy, Sanity, MaxSanity, rng, startAgitation, Rules)
+            Combat = new CombatEngine(deck, enemies, Sanity, MaxSanity, rng, startAgitation, Rules)
             {
                 BonusStartWard = bonusWard,
                 BonusStartPower = bonusPower,
@@ -669,8 +685,8 @@ namespace Neokteo.Core
                 bool finalBoss = currentNode == NodeType.Boss && ActIndex >= acts.Count - 1;
                 if (!finalBoss && !SettleDongti()) return;
 
-                if (currentEnemy != null && !string.IsNullOrEmpty(currentEnemy.SetFlagOnVictory))
-                    flags.Add(currentEnemy.SetFlagOnVictory);
+                foreach (var enemy in currentEnemies)
+                    if (!string.IsNullOrEmpty(enemy.SetFlagOnVictory)) flags.Add(enemy.SetFlagOnVictory);
 
                 if (currentNode == NodeType.Boss)
                 {
@@ -733,6 +749,7 @@ namespace Neokteo.Core
             int baseGold = elite
                 ? rng.Next(Rules.GoldEliteMin, Rules.GoldEliteMax + 1)
                 : rng.Next(Rules.GoldNormalMin, Rules.GoldNormalMax + 1);
+            if (position?.Group != null) baseGold += Rules.GoldGroupBonus;   // 넋 묶음 칸
             LastGold = AddGold(baseGold);
             Say($"엽전 +{LastGold}");
             if (elite || relicAfterCombat) GrantRandomRelic();

@@ -24,6 +24,8 @@ namespace Neokteo.Game
         [Min(0)] public int mapLanes;
         [Tooltip("아래에서 위로 그어 보는 길 수. 많을수록 한 층의 칸이 늘어난다 (2~20)")]
         [Min(0)] public int mapPaths;
+        [Tooltip("초반 구간 뒤의 일반 전투 칸이 넋 묶음이 될 확률(%)")]
+        [Range(0, 100)] public int groupPercent;
 
         public ActDef ToDef()
         {
@@ -38,6 +40,7 @@ namespace Neokteo.Game
                 MapFloors = mapFloors,
                 MapLanes = mapLanes,
                 MapPaths = mapPaths,
+                GroupPercent = groupPercent,
             };
         }
 

@@ -8,6 +8,7 @@ namespace Neokteo.Core
         SetEmotion,    // 넋의 감정을 Emotion으로 바꾼다
         ExhaustEnemy,  // 넋을 탈진시킨다
         Talisman,      // 지속 부적을 놓는다 (Talisman, Amount, Turns)
+        HitAll,        // 이 카드의 한 피해를 남은 넋 모두에게 준다
     }
 
     /// <summary>효과가 늘리는 값</summary>

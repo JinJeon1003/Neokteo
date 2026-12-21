@@ -73,9 +73,8 @@ namespace Neokteo.Game
 
             GUILayout.BeginArea(new Rect(10, 10, w - 20, 580));
 
-            GUILayout.Label($"턴 {engine.Turn}  |  {engine.Enemy.Name}  한 {engine.Han}/{engine.Enemy.MaxHan}  " +
-                            $"감정: {EmotionName(engine.EnemyEmotion)}  격앙 {engine.Agitation}");
-            GUILayout.Label($"예고: {IntentText(engine.CurrentIntent)}");
+            GUILayout.Label($"턴 {engine.Turn}");
+            foreach (var e in engine.Enemies) GUILayout.Label(DebugText.UnitLine(engine, e));
             GUILayout.Label($"정신력 {engine.Sanity}/{engine.MaxSanity}  방어 {engine.Ward}  " +
                             $"신력 {engine.Power}/{engine.Rules.PowerPerTurn}  빚 {engine.DebtGained}  " +
                             $"동티 {dongti.Value}/{dongti.Max} ({dongti.Stage})");
@@ -119,19 +118,6 @@ namespace Neokteo.Game
                 case Emotion.Longing: return "그리움";
                 case Emotion.Fear: return "두려움";
                 default: return "원망";
-            }
-        }
-
-        static string IntentText(IntentDef intent)
-        {
-            switch (intent.Type)
-            {
-                case IntentType.Wail: return $"호소 (정신력 {intent.Value}+격앙 보정)";
-                case IntentType.Cling: return $"매달림 (다음 턴 손패 -{intent.Value})";
-                default:
-                    return intent.NewEmotion.HasValue
-                        ? $"감정 변화 → {EmotionName(intent.NewEmotion.Value)}"
-                        : "감정 변화";
             }
         }
 

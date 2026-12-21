@@ -53,6 +53,7 @@ MonoBehaviour:
     NodeLateEliteWeight: 30
     MapForkVariety: 1
     MapGuaranteeStop: 1
+    NodeGroupPercent: 20
     MapCandidates: 16
     MapStartNodes: 3
     MapFloorNodesMin: 2
@@ -83,6 +84,7 @@ MonoBehaviour:
     StartGold: 50
     GoldNormalMin: 10
     GoldNormalMax: 20
+    GoldGroupBonus: 10
     GoldEliteMin: 25
     GoldEliteMax: 35
     ShopCards: 3

@@ -127,11 +127,12 @@ namespace Neokteo.Core
                     case CombatEventType.TurnStarted:
                         if (e.Remaining == 1 && cb != null && fight == null)
                         {
-                            var en = cb.Enemy;
+                            string id = string.Join("+", cb.Enemies.Select(x => x.Def.Id));   // 묶음은 넋 id를 이어 하나로 센다
+                            string name = string.Join(" + ", cb.Enemies.Select(x => x.Def.Name));
                             string kind = lastNode.ToString();   // 이벤트에서 시작한 전투는 Event
-                            string key = en.Id + "|" + kind;
+                            string key = id + "|" + kind;
                             if (!enemies.TryGetValue(key, out fight))
-                                enemies[key] = fight = new EnemyStat { Id = en.Id, Name = en.Name, Kind = kind, Act = run.ActIndex };
+                                enemies[key] = fight = new EnemyStat { Id = id, Name = name, Kind = kind, Act = run.ActIndex };
                             fight.Fights++;
                             fightStart = cb.Sanity;
                         }
@@ -145,6 +146,7 @@ namespace Neokteo.Core
                         break;
                     case CombatEventType.EnemyDefeated:
                     case CombatEventType.PlayerDefeated:
+                        if (e.Type == CombatEventType.EnemyDefeated && e.Remaining > 0) break;   // 아직 남은 넋이 있다
                         if (fight != null && cb != null)
                         {
                             bool won = e.Type == CombatEventType.EnemyDefeated;

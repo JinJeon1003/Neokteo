@@ -9,9 +9,9 @@ using Neokteo.Core;
 namespace Neokteo.Game.UI
 {
     /// <summary>
-    /// 런 전체를 임시 그래픽(UGUI)으로 보여 주는 화면. 빈 씬의 빈 GameObject에 붙이고 Play하면 된다.
-    /// Canvas·EventSystem까지 코드로 만들기 때문에 씬에 따로 준비할 것은 없다.
-    /// 상태가 바뀔 때마다 화면을 통째로 다시 그린다 (프로토타입용 단순 구조).
+    /// 런 전체를 보여 주는 화면. 빈 씬의 빈 GameObject에 붙이고 Play하면 된다.
+    /// 화면 모양은 프리팹(Prefabs/UI, UiLibrary에 연결)에 있고, 여기서는 값을 채우고 입력을 잇는다.
+    /// 상태가 바뀔 때마다 화면 프리팹을 새로 만들어 통째로 다시 그린다 (단순 구조).
     /// </summary>
     public sealed partial class RunView : MonoBehaviour
     {
@@ -26,10 +26,6 @@ namespace Neokteo.Game.UI
         [SerializeField] bool showActSelect = true;    // 시작 화면에 "막 바로 가기" 버튼 (테스트용). 에디터와 Development Build에서만 보인다
         [SerializeField] bool showDebugButtons = true; // 상태 줄 아래 "기록"·"치트" 버튼 (테스트용). 에디터와 Development Build에서만 보인다
 
-        const float LogPopupWidth = 460f;   // 기록 팝업 폭
-        const float TopHeight = 84f;
-        const float DebugButtonsY = -TopHeight - 70f;   // 테스트 버튼 위치: 지도 화면의 "시작 화면으로" 버튼 아래
-
         RunController run;
         ProfileSave profile;
         int savedCheckpoint;       // 마지막으로 파일에 쓴 CheckpointVersion
@@ -41,7 +37,7 @@ namespace Neokteo.Game.UI
         readonly List<Action> afterBuild = new List<Action>();     // 다시 그린 뒤 실행할 효과
         readonly Dictionary<string, Sprite> cardArt = new Dictionary<string, Sprite>();
         readonly Dictionary<string, PoseArt> enemyArt = new Dictionary<string, PoseArt>();
-        readonly Dictionary<string, EnemyLook> enemyLook = new Dictionary<string, EnemyLook>();   // 그림이 없을 때의 임시 모습
+        readonly Dictionary<string, EnemyLookView> enemyLook = new Dictionary<string, EnemyLookView>();   // 그림이 없을 때의 모습 프리팹
         readonly Dictionary<string, RelicDataSO> relicLook = new Dictionary<string, RelicDataSO>();   // 유물 아이콘 (그림·글자)
 
         RectTransform top, screen, overlay, titleLayer, fx;
@@ -57,10 +53,8 @@ namespace Neokteo.Game.UI
         bool dirty, logDirty, showDeck;
 
         // 효과를 띄울 위치 (다시 그릴 때마다 새로 잡힌다)
-        RectTransform enemyRt, playerRt, sanityRt, dongtiRt, goldRt;
+        RectTransform playerRt, sanityRt, dongtiRt, goldRt;
         DallaeFigure dallae;
-        EnemyFigure enemyFigure;
-        RectTransform enemyHanRt;   // 넋의 한 막대 (전투 마무리 때 0으로 고친다)
         DangerVignette danger;     // 정신력이 낮을 때 붉게 맥박 치는 화면 가장자리
         readonly Dictionary<string, RectTransform> relicChips = new Dictionary<string, RectTransform>();   // 위 상태 줄의 유물 (이름 → 칩). 발동 연출용
 
@@ -239,6 +233,7 @@ namespace Neokteo.Game.UI
             combatEvents.Clear();
             var played = events.Find(e => e.Type == CombatEventType.CardPlayed);
             playedIndex = played != null ? played.HandIndex : -1;
+            playedEnemy = played != null ? played.EnemyIndex : -1;
             bool combatEnded = QueueEffects(before, events);
 
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
@@ -287,6 +282,8 @@ namespace Neokteo.Game.UI
                     AddEnemies(act.bosses);
                 }
             }
+            foreach (var g in database.enemyGroups ?? new EnemyGroupDataSO[0])
+                if (g != null) AddEnemies(g.enemies);
             AddEnemies(database.normalEnemies);
             AddEnemies(database.elites);
             AddEnemy(database.boss, 0);
@@ -314,7 +311,7 @@ namespace Neokteo.Game.UI
         void AddEnemy(EnemyDataSO e, int depth)
         {
             if (e == null || depth > 3) return;
-            if (!string.IsNullOrEmpty(e.id)) enemyLook[e.id] = e.look;
+            if (!string.IsNullOrEmpty(e.id)) enemyLook[e.id] = e.lookPrefab;
             if (e.art != null && !string.IsNullOrEmpty(e.id))
                 enemyArt[e.id] = new PoseArt { Idle = e.art, Attack = e.artAttack, Cast = e.artCast, Hit = e.artHit };
             AddEnemy(e.nextPhase, depth + 1);
@@ -325,6 +322,13 @@ namespace Neokteo.Game.UI
         {
             relicLook.TryGetValue(r.Id ?? "", out var so);
             return RelicIcon.Build(parent, r, size, so != null ? so.art : null, so != null ? so.glyph : null);
+        }
+
+        /// <summary>화면 프리팹에 이미 있는 유물 아이콘을 채운다.</summary>
+        void BindRelicIcon(RelicView icon, RelicDef r)
+        {
+            relicLook.TryGetValue(r.Id ?? "", out var so);
+            RelicIcon.Bind(icon, r, so != null ? so.art : null, so != null ? so.glyph : null);
         }
 
         Sprite ArtFor(CardDef c)
@@ -340,11 +344,11 @@ namespace Neokteo.Game.UI
             return e != null && e.Id != null && enemyArt.TryGetValue(e.Id, out a) ? a : default(PoseArt);
         }
 
-        /// <summary>그림이 없을 때 도형으로 그릴 넋의 임시 모습</summary>
-        EnemyLook LookFor(EnemyDef e)
+        /// <summary>그림이 없을 때 쓸 넋의 모습 프리팹 (없으면 null → 기본 넋불)</summary>
+        EnemyLookView LookFor(EnemyDef e)
         {
-            EnemyLook l;
-            return e != null && e.Id != null && enemyLook.TryGetValue(e.Id, out l) ? l : EnemyLook.Default;
+            EnemyLookView l;
+            return e != null && e.Id != null && enemyLook.TryGetValue(e.Id, out l) ? l : null;
         }
 
         // ================================================================ 뼈대 (한 번만 만든다)
@@ -353,72 +357,30 @@ namespace Neokteo.Game.UI
         {
             EnsureEventSystem();
 
-            var canvasGo = new GameObject("RunCanvas", typeof(RectTransform));
-            canvasGo.layer = 5;
-            canvasGo.transform.SetParent(transform, false);
-            var canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = canvasGo.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
-            canvasGo.AddComponent<GraphicRaycaster>();
-            var root = (RectTransform)canvasGo.transform;
+            var f = Instantiate(UiLibrarySO.Instance.frame, transform, false);
+            atmosphere = f.atmosphere;
+            atmosphere.SetTheme(0);
+            screen = f.screen;
+            screenGroup = f.screenGroup;
+            top = f.top;
+            overlay = f.overlay;
+            danger = f.danger;
+            titleLayer = f.titleLayer;
+            fx = f.fx;
+            tooltip = f.tooltip;
+            tooltipText = f.tooltipText;
+            tooltip.gameObject.SetActive(false);
+            BindSoundControls(f.sound);
 
-            var bg = UiKit.Panel(root, Pal.Bg, "Background", false);
-            UiKit.Fill(bg.rectTransform);
-            atmosphere = Atmosphere.Create(bg.transform, 0);   // 막마다 색이 바뀌는 하늘·안개·불티
-
-            screen = UiKit.Fill(UiKit.Rect(root, "Screen"), 0, 0, 0, TopHeight);
-            screenGroup = screen.gameObject.AddComponent<CanvasGroup>();
-
-            // 위 상태 줄
-            var topBar = UiKit.Panel(root, Pal.A(Pal.Panel, 0.88f), "TopBar", false);
-            var tb = topBar.rectTransform;
-            tb.anchorMin = new Vector2(0f, 1f);
-            tb.anchorMax = new Vector2(1f, 1f);
-            tb.pivot = new Vector2(0.5f, 1f);
-            tb.offsetMin = new Vector2(0f, -TopHeight);
-            tb.offsetMax = Vector2.zero;
-            top = UiKit.Fill(UiKit.Rect(topBar.transform, "Content"));
-
-            overlay = UiKit.Fill(UiKit.Rect(root, "Overlay"));
-
-            // 기록 팝업 (테스트용). 오른쪽에 떠서 게임 화면을 덮는다. 처음에는 닫혀 있다.
-            logPopup = UiKit.Panel(root, Pal.A(Pal.Panel, 0.94f), "LogPopup").gameObject;
-            var lrt = (RectTransform)logPopup.transform;
-            lrt.anchorMin = new Vector2(1f, 0f);
-            lrt.anchorMax = new Vector2(1f, 1f);
-            lrt.pivot = new Vector2(1f, 0.5f);
-            lrt.offsetMin = new Vector2(-LogPopupWidth - 16f, 140f);
-            lrt.offsetMax = new Vector2(-16f, DebugButtonsY - 52f);
-            var logTitle = UiKit.Label(logPopup.transform, "기록", 24, Pal.TextDim, TextAnchor.MiddleLeft, FontStyle.Bold);
-            UiKit.Place(logTitle.rectTransform, UiKit.TopLeft, new Vector2(20, -10), new Vector2(300, 40));
-            var logArea = UiKit.Fill(UiKit.Rect(logPopup.transform, "Area"), 20, 16, 16, 56);
-            logArea.gameObject.AddComponent<RectMask2D>();
-            logText = UiKit.FillLabel(logArea, "", 20, Pal.Text, TextAnchor.LowerLeft);
+            // 테스트용 기록 팝업·치트 버튼. 출시 빌드(Development Build 끔)에서는 항상 숨긴다.
+            logText = f.logText;
+            logPopup = f.logPopup;
             logPopup.SetActive(false);
-
-            // 테스트 버튼 (기록·치트). 오른쪽 위, 지도의 "시작 화면으로" 버튼 아래. 출시 빌드(Development Build 끔)에서는 항상 숨긴다.
-            if (showDebugButtons && Debug.isDebugBuild)
-            {
-                var logBtn = UiKit.Btn(root, "기록", Pal.Button, () => logPopup.SetActive(!logPopup.activeSelf), 20);
-                UiKit.Place((RectTransform)logBtn.transform, UiKit.TopRight, new Vector2(-16, DebugButtonsY), new Vector2(96, 44));
-                var cheat = UiKit.Btn(root, "치트", Pal.Button, () => { if (run != null) { cheatOpen = !cheatOpen; dirty = true; } }, 20);
-                UiKit.Place((RectTransform)cheat.transform, UiKit.TopRight, new Vector2(-120, DebugButtonsY), new Vector2(96, 44));
-            }
-            danger = DangerVignette.Create(root);   // 화면·상태 줄 위, 시작 화면 아래
-            titleLayer = UiKit.Fill(UiKit.Rect(root, "Title"));   // 시작 화면 (켜져 있으면 런 화면 전체를 덮는다)
-            BuildSoundControls(root);   // 시작 화면 위에도 보인다
-            fx =UiKit.Fill(UiKit.Rect(root, "Fx"));
-
-            // 툴팁
-            var tip = UiKit.Panel(fx, Pal.A(Color.black, 0.9f), "Tooltip");
-            tooltip = tip.rectTransform;
-            tooltip.sizeDelta = new Vector2(380, 100);
-            tooltipText = UiKit.FillLabel(tip.transform, "", 22, Pal.Text, TextAnchor.UpperLeft, FontStyle.Normal, 14);
-            tip.gameObject.SetActive(false);
+            bool debugButtons = showDebugButtons && Debug.isDebugBuild;
+            f.logButton.gameObject.SetActive(debugButtons);
+            f.cheatButton.gameObject.SetActive(debugButtons);
+            f.logButton.OnClick(() => logPopup.SetActive(!logPopup.activeSelf));
+            f.cheatButton.OnClick(() => { if (run != null) { cheatOpen = !cheatOpen; dirty = true; } });
         }
 
         static void EnsureEventSystem()
@@ -440,10 +402,9 @@ namespace Neokteo.Game.UI
             relicChips.Clear();
             UiKit.Clear(screen);
             UiKit.Clear(overlay);
-            enemyRt = playerRt = sanityRt = dongtiRt = goldRt = null;
+            playerRt = sanityRt = dongtiRt = goldRt = null;
             dallae = null;
-            enemyFigure = null;
-            enemyHanRt = null;
+            enemySlots = new EnemySlotView[0];
 
             if (run == null) { danger.Clear(); return; }
             UpdateBgm();
@@ -481,6 +442,7 @@ namespace Neokteo.Game.UI
             if (showDeck) BuildDeckOverlay();
             if (cheatOpen) BuildCheatOverlay();
 
+            Canvas.ForceUpdateCanvases();   // 연출이 위치를 읽기 전에 LayoutGroup 배치를 끝낸다
             foreach (var a in afterBuild) a();
             afterBuild.Clear();
         }
@@ -493,78 +455,43 @@ namespace Neokteo.Game.UI
             int sanity = inCombat ? run.Combat.Sanity : run.Sanity;
             int maxSanity = inCombat ? run.Combat.MaxSanity : run.MaxSanity;
 
-            var act = UiKit.Label(top, run.CurrentAct.Name, 28, Pal.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
-            UiKit.Brush(act, 1.1f);   // 상태 줄 칸이 좁아서 조금만 키운다
-            UiKit.Place(act.rectTransform, UiKit.TopLeft, new Vector2(24, -18), new Vector2(170, 48));
-            var floor = UiKit.Label(top, $"층 {Math.Min(run.Floor + 1, run.MapRules.MapFloors)}/{run.MapRules.MapFloors}", 24, Pal.TextDim, TextAnchor.MiddleLeft);
-            UiKit.Place(floor.rectTransform, UiKit.TopLeft, new Vector2(196, -18), new Vector2(110, 48));
+            var v = Instantiate(UiLibrarySO.Instance.topBar, top, false);
+            v.act.text = run.CurrentAct.Name;
+            v.floor.text = $"층 {Math.Min(run.Floor + 1, run.MapRules.MapFloors)}/{run.MapRules.MapFloors}";
 
-            var heart = UiArt.Icon(top, UiArt.HeartIcon, "SanityIcon");   // 정신력: 하트 아이콘, 없으면 글자
-            if (heart != null) UiKit.Place(heart.rectTransform, UiKit.TopLeft, new Vector2(344, -22), new Vector2(40, 40));
-            else
-            {
-                var sanLabel = UiKit.Label(top, "정신력", 20, Pal.TextDim, TextAnchor.MiddleRight);
-                UiKit.Place(sanLabel.rectTransform, UiKit.TopLeft, new Vector2(300, -18), new Vector2(80, 48));
-            }
-            sanityRt = UiKit.Bar(top, Pal.Sanity, (float)sanity / Mathf.Max(1, maxSanity), $"{sanity} / {maxSanity}", 22, "Red");
-            UiKit.Place(sanityRt, UiKit.TopLeft, new Vector2(390, -19), new Vector2(240, 46));
+            sanityRt = (RectTransform)v.sanity.transform;
+            v.sanity.Set((float)sanity / Mathf.Max(1, maxSanity), $"{sanity} / {maxSanity}");
 
-            var dLabel = UiKit.Label(top, "동티", 20, Pal.TextDim, TextAnchor.MiddleRight);
-            UiKit.Place(dLabel.rectTransform, UiKit.TopLeft, new Vector2(650, -18), new Vector2(60, 48));
-            var stage = run.Dongti.Stage;
-            dongtiRt = UiKit.Bar(top, Pal.Dongti(stage), (float)run.Dongti.Value / run.Dongti.Max,
-                                 $"{run.Dongti.Value} / {run.Dongti.Max}", 22, stage == DongtiStage.Calm || stage == DongtiStage.Warning ? "Purple" : "Red");
-            UiKit.Place(dongtiRt, UiKit.TopLeft, new Vector2(720, -19), new Vector2(260, 46));
-            AddTick(dongtiRt, (float)run.Dongti.WarningAt / run.Dongti.Max);
-            AddTick(dongtiRt, (float)run.Dongti.AlertAt / run.Dongti.Max);
-            AttachTooltip(dongtiRt, $"동티: 빚(약속 카드)과 금기로 오른다.\n{run.Dongti.WarningAt} 경고 · {run.Dongti.AlertAt} 위험 · {run.Dongti.Max}이 되면 정신력 -" +
+            var d = run.Dongti;
+            dongtiRt = (RectTransform)v.dongti.transform;
+            v.dongti.SetSkin(d.Stage == DongtiStage.Calm || d.Stage == DongtiStage.Warning ? "Purple" : "Red");
+            v.dongti.Set((float)d.Value / d.Max, $"{d.Value} / {d.Max}");
+            v.PlaceTick(v.warningTick, v.dongti, (float)d.WarningAt / d.Max);
+            v.PlaceTick(v.alertTick, v.dongti, (float)d.AlertAt / d.Max);
+            AttachTooltip(dongtiRt, $"동티: 빚(약속 카드)과 금기로 오른다.\n{d.WarningAt} 경고 · {d.AlertAt} 위험 · {d.Max}이 되면 정신력 -" +
                                     run.Rules.DongtiTriggerSanityLoss + " 후 " + run.Rules.DongtiResetTo + "으로 돌아간다.", true);
 
-            var coinArt = UiArt.Icon(top, UiArt.CoinIcon, "Coin");   // 엽전 아이콘, 없으면 금빛 점
-            if (coinArt != null) UiKit.Place(coinArt.rectTransform, UiKit.TopLeft, new Vector2(998, -22), new Vector2(40, 40));
-            else
-            {
-                var coin = UiKit.Dot(top, Pal.Gold, "Coin");
-                UiKit.Place(coin.rectTransform, UiKit.TopLeft, new Vector2(1004, -28), new Vector2(28, 28));
-            }
-            var gold = UiKit.Label(top, $"엽전 {run.Gold}", 24, Pal.Gold, TextAnchor.MiddleLeft, FontStyle.Bold);
-            goldRt = gold.rectTransform;
-            UiKit.Place(goldRt, UiKit.TopLeft, new Vector2(1040, -18), new Vector2(130, 48));
+            goldRt = v.gold.rectTransform;
+            v.gold.text = $"엽전 {run.Gold}";
+            v.deck.Label.text = $"덱 {run.Deck.Count}장";
+            v.deck.OnClick(() => { showDeck = !showDeck; dirty = true; });
 
-            var deckBtn = UiKit.Btn(top, $"덱 {run.Deck.Count}장", Pal.Button, () => { showDeck = !showDeck; dirty = true; }, 22);
-            UiKit.Place((RectTransform)deckBtn.transform, UiKit.TopLeft, new Vector2(1176, -18), new Vector2(140, 48));
+            // 시작 화면으로: 층·칸에 들어설 때 이미 저장했으므로 "이어하기"로 돌아온다. 끝 화면에는 제 버튼이 따로 있다
+            bool ended = run.Phase == RunPhase.Victory || run.Phase == RunPhase.Defeat;
+            v.toTitle.gameObject.SetActive(!ended);
+            v.toTitle.OnClick(() => { if (!holdingScreen) ShowTitle(); });   // 전투 마무리 연출 중에는 받지 않는다
+            if (!useSave) AttachTooltip((RectTransform)v.toTitle.transform, "저장을 끈 상태라 이 런은 이어할 수 없다.", true);
+            else if (run.Phase != RunPhase.Map) AttachTooltip((RectTransform)v.toTitle.transform, "이어하기를 누르면 이 칸을 처음부터 다시 한다.", true);
 
-            // 유물
-            int count = run.Relics.Count;
-            if (count > 0)
+            // 유물: 많아지면 아이콘이 작아지고 여러 줄이 된다
+            float size = v.FitRelics(run.Relics.Count);
+            foreach (var r in run.Relics)
             {
-                float left = 1336f;
-                float space = 1920f - left - 16f - 100f;   // 오른쪽 끝 "소리" 버튼 자리는 비운다
-                float w = Mathf.Min(52f, space / count - 6f);   // 많아지면 아이콘이 작아진다
-                for (int i = 0; i < count; i++)
-                {
-                    var r = run.Relics[i];
-                    var icon = RelicIconFor(top, r, w);
-                    UiKit.Place(icon, UiKit.TopLeft, new Vector2(left + i * (w + 6f), -16 - (52f - w) / 2f), new Vector2(w, w));
-                    AttachTooltip(icon, $"<b>{r.Name}</b>\n{r.Description}", true);
-                    relicChips[r.Name] = icon;
-                }
+                var icon = RelicIconFor(v.relics.transform, r, size);
+                AttachTooltip(icon, $"<b>{r.Name}</b>\n{r.Description}", true);
+                relicChips[r.Name] = icon;
             }
         }
-
-        static void AddTick(RectTransform bar, float at)
-        {
-            var tick = UiKit.Panel(bar, Pal.A(Color.white, 0.5f), "Tick", false);
-            var rt = tick.rectTransform;
-            float x = UiKit.BarAnchor(bar, at);
-            bool art = x != at;   // 그림 게이지면 가운데 홈 높이만
-            rt.anchorMin = new Vector2(x, art ? 0.22f : 0f);
-            rt.anchorMax = new Vector2(x, art ? 0.78f : 1f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(2f, 0f);
-            rt.anchoredPosition = Vector2.zero;
-        }
-
 
         /// <summary>단계가 바뀌면 화면을 살짝 어둡게 시작해 밝힌다.</summary>
         void FadeInScreen()

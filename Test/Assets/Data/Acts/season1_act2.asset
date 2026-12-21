@@ -37,3 +37,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c45eca3cee28c324e8826e0b7e7d87a6, type: 2}
   - {fileID: 11400000, guid: 476f6c88581f4874da7609c6531802d2, type: 2}
   - {fileID: 11400000, guid: 73cdefd7d17d8a441a65062c45345cf8, type: 2}
+  mapFloors: 0
+  mapLanes: 0
+  mapPaths: 0
+  groupPercent: 40

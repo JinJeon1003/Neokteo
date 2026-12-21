@@ -13,13 +13,12 @@ namespace Neokteo.Game.UI
         /// <summary>직전에 그린 손패 (같은 카드는 그 자리에서 이어 움직이고, 사라진 카드는 날아간다)</summary>
         readonly List<KeyValuePair<CardDef, RectTransform>> lastHand = new List<KeyValuePair<CardDef, RectTransform>>();
         int playedIndex = -1;    // 방금 낸 카드의 직전 손패 자리 (넋 쪽으로 날린다. 같은 카드가 여러 장이어도 이 자리 것만)
+        int playedEnemy = -1;    // 그 카드가 향한 넋 (EnemyUnit.Index)
 
-        void BuildHand(CombatEngine e)
+        void BuildHand(CombatEngine e, RectTransform handRt)
         {
             var hand = e.Deck.Hand;
             int n = hand.Count;
-            var handRt = UiKit.Rect(screen, "Hand");
-            UiKit.Place(handRt, UiKit.BottomCenter, new Vector2(0, 20), new Vector2(1300, 300));
 
             var size = CardWidget.HandSize;
             float step = n > 1 ? Mathf.Min(180f, HandSpread / (n - 1)) : 0f;
@@ -112,7 +111,7 @@ namespace Neokteo.Game.UI
                 hits[i] = hit.rectTransform;
                 UiKit.MakeClickable(hit, () =>
                 {
-                    Do(() => e.PlayCard(index));   // 낸 자리는 CardPlayed 이벤트로 안다
+                    Do(() => e.PlayCard(index, CardTarget(e)));   // 낸 자리는 CardPlayed 이벤트로 안다
                 }, playable);
                 if (match < 0) dealtHits.Add(new KeyValuePair<Image, UiMotion>(hit, motions[i]));
                 UiKit.Hover(hit.gameObject,
@@ -228,8 +227,9 @@ namespace Neokteo.Game.UI
 
             // 도착점도 넋 그림의 한가운데 (넋 그림은 위 가운데 기준이다)
             Vector3 to;
+            var target = SlotAt(playedEnemy);
             if (played)
-                to = enemyRt != null ? enemyRt.TransformPoint(enemyRt.rect.center) : screen.TransformPoint(new Vector3(0f, 200f, 0f));
+                to = target != null ? target.enemy.TransformPoint(target.enemy.rect.center) : screen.TransformPoint(new Vector3(0f, 200f, 0f));
             else
                 to = handRt != null ? handRt.TransformPoint(DiscardPilePos) : screen.TransformPoint(new Vector3(700f, -400f, 0f));
             StartCoroutine(played ? PlayedCardRoutine(ghost, group, to) : DiscardRoutine(ghost, group, to, delay));

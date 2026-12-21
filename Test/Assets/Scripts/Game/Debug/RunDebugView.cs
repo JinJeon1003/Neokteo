@@ -21,6 +21,7 @@ namespace Neokteo.Game
         Vector2 logScroll;
         Vector2 listScroll;
         Action pending;
+        int targetIndex;   // 카드를 낼 넋의 자리 (떠났으면 가장 왼쪽 넋)
 
         void Start()
         {
@@ -124,11 +125,22 @@ namespace Neokteo.Game
             var engine = run.Combat;
             if (engine == null) return;
 
-            GUILayout.Label($"턴 {engine.Turn}  |  {engine.Enemy.Name}  한 {engine.Han}/{engine.Enemy.MaxHan}  " +
-                            $"감정: {DebugText.EmotionName(engine.EnemyEmotion)}  격앙 {engine.Agitation}");
-            GUILayout.Label($"예고: {DebugText.IntentText(engine.CurrentIntent)}");
-            string status = engine.EnemyStatusText;
-            if (!string.IsNullOrEmpty(status)) GUILayout.Label("넋의 상태: " + status);
+            var target = targetIndex < engine.Enemies.Count && engine.CanTarget(engine.Enemies[targetIndex]) ? engine.Enemies[targetIndex] : engine.Target;
+            GUILayout.Label($"턴 {engine.Turn}");
+            foreach (var e in engine.Enemies)
+            {
+                GUILayout.BeginHorizontal();
+                if (engine.Enemies.Count > 1)
+                {
+                    GUI.enabled = engine.CanTarget(e);
+                    if (GUILayout.Button(e == target ? "대상" : "고르기", GUILayout.Width(60))) pending = () => targetIndex = e.Index;
+                    GUI.enabled = true;
+                }
+                GUILayout.Label(DebugText.UnitLine(engine, e));
+                if (engine.CanBlock(e) && GUILayout.Button($"공양: 정신력 -{engine.BlockCost(e)}로 막기", GUILayout.Width(220)))
+                    pending = () => engine.PayBlock(e);
+                GUILayout.EndHorizontal();
+            }
             GUILayout.Label($"전투 정신력 {engine.Sanity}/{engine.MaxSanity}  방어 {engine.Ward}  " +
                             $"신력 {engine.Power}  빚 {engine.DebtGained}");
             GUILayout.Label($"뽑을 더미 {engine.Deck.DrawCount} / 버림 {engine.Deck.DiscardCount} / 소멸 {engine.Deck.ExhaustCount}");
@@ -141,7 +153,7 @@ namespace Neokteo.Game
                 int index = i;
                 GUI.enabled = engine.CanPlay(i);
                 if (GUILayout.Button($"{c.Name}\n신력 {c.Cost}\n{DebugText.CardText(c)}", GUILayout.Width(130), GUILayout.Height(90)))
-                    pending = () => engine.PlayCard(index);
+                    pending = () => engine.PlayCard(index, target);
             }
             GUI.enabled = true;
             GUILayout.EndHorizontal();
@@ -149,12 +161,6 @@ namespace Neokteo.Game
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("턴 종료", GUILayout.Width(120), GUILayout.Height(36)))
                 pending = () => engine.EndTurn();
-            if (engine.CanPayBlock)
-            {
-                int cost = engine.CurrentIntent.BlockCost;
-                if (GUILayout.Button($"공양: 정신력 -{cost}로 막기", GUILayout.Width(220), GUILayout.Height(36)))
-                    pending = () => engine.PayBlock();
-            }
             GUILayout.EndHorizontal();
         }
 

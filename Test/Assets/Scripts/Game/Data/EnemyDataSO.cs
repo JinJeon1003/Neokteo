@@ -55,8 +55,8 @@ namespace Neokteo.Game
         public Sprite artCast;
         [Tooltip("넋 그림: 맞을 때 (비우면 기본 그림)")]
         public Sprite artHit;
-        [Tooltip("그림(art)이 없을 때 도형으로 그릴 임시 모습 (Default: 감정 색 넋불)")]
-        public Neokteo.Game.UI.EnemyLook look;
+        [Tooltip("그림(art)이 없을 때 쓸 모습 프리팹 (Prefabs/Figures/Looks, 비우면 감정 색 넋불)")]
+        public Neokteo.Game.UI.EnemyLookView lookPrefab;
         public int maxHan = 40;
         public Emotion startEmotion;
         public IntentEntry[] pattern;

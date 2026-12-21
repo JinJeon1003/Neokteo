@@ -11,7 +11,7 @@ namespace Neokteo.Core
     [Serializable]
     public sealed class RunSave
     {
-        public const int CurrentVersion = 6;   // 6: 캐릭터, 2: 갈림길 지도 (지나온 길 저장), 3: 지도 구간 비율·갈림길 다양성·경로 보장·초반 넋, 4: 모양 후보 고르기·고개, 5: 시작 칸 수 (같은 시드라도 지도가 다르다)
+        public const int CurrentVersion = 7;   // 7: 넋 묶음, 6: 캐릭터, 2: 갈림길 지도 (지나온 길 저장), 3: 지도 구간 비율·갈림길 다양성·경로 보장·초반 넋, 4: 모양 후보 고르기·고개, 5: 시작 칸 수 (같은 시드라도 지도가 다르다)
 
         public int Version = CurrentVersion;
         public string CharacterId;     // 주인공 캐릭터 id (CharacterDef.Id)

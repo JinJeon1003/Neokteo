@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a3f24dce230fde448b04eb4a7590d11, type: 3}
+  m_Name: UiLibrary
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.UI.UiLibrarySO
+  dallaeFigure: {fileID: 4279489552535948896, guid: eb1c0dd61327ed044b98386778ad378b, type: 3}
+  enemyFigure: {fileID: 153695380062836148, guid: db813e1935924b042addb5e6897bcf75, type: 3}
+  defaultEnemyLook: {fileID: 5946636960645376732, guid: bf7e94208f620724491e023e3ee91bcf, type: 3}
+  frame: {fileID: 1240627892279036149, guid: c4f84bd693ef2384f8282e416efe9f35, type: 3}
+  topBar: {fileID: 7692935142451761574, guid: d2da3ba972eef46449eeb8dca88a8bcb, type: 3}
+  title: {fileID: 38313800967252059, guid: d8013a5c7d435b0489a7e9b3603b7b3e, type: 3}
+  characterSelect: {fileID: 510758375072149064, guid: 37e09464ca2d5d740ae94a3b66028350, type: 3}
+  map: {fileID: 6496544091688836440, guid: 053319abf0e92d343a6ff77ea367ab2b, type: 3}
+  combat: {fileID: 1973543119423198765, guid: f6e85a627c67bc9428e082e2a13e4bc8, type: 3}
+  enemySlot: {fileID: 9038110729513634349, guid: 11c33132f4607fe438ddc58c66a868e4, type: 3}
+  enemySlotCompact: {fileID: 2867832026063578491, guid: dbafdc356566c2a4e942a3bb56daec46, type: 3}
+  reward: {fileID: 4432548676512827284, guid: 4a9631f21fe87df45a3165d3982e65ed, type: 3}
+  relicPick: {fileID: 1045990277625969958, guid: d3858c85caca28d40b2fd6284799bf32, type: 3}
+  rest: {fileID: 4883371726248543804, guid: d7769f723c8e3844e956c53844be25b8, type: 3}
+  eventScreen: {fileID: 2524838155137364789, guid: 397097ab3a724254c82b8aecb766469e, type: 3}
+  shop: {fileID: 4764548716986406544, guid: c7043e3d6f276354c885b117ccdd81e0, type: 3}
+  cardPick: {fileID: 1396804607919237074, guid: 7a075d52dc3ef044b88061c0a48a9ff7, type: 3}
+  deck: {fileID: 4312927340637043784, guid: ca54cb0ac03bad74fa793cd8b1fc6452, type: 3}
+  end: {fileID: 7073228853550537994, guid: d6f1593d024d3f84c9c83841d3df82d3, type: 3}
+  cheat: {fileID: 3209787804837466112, guid: 83cc6229dfba0844b9c0a5e1655014fe, type: 3}
+  card: {fileID: 1103050650160774733, guid: d6114b3b5232d0c42af727e9535960f8, type: 3}
+  relic: {fileID: 8789730006444199431, guid: 6955bb689269eda4d8a8550b5cdf4937, type: 3}
+  rounded: {fileID: 21300000, guid: c52191c5bd26a404298f5410e83a61d9, type: 3}
+  circle: {fileID: 21300000, guid: 80d5aeb531525f942bf84b563a9720cc, type: 3}
+  soft: {fileID: 21300000, guid: 49b512f9b5b37f548b6d283b0a1e370b, type: 3}

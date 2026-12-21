@@ -58,6 +58,7 @@ namespace Neokteo.Core
         [Description("[지도] 후반 칸 비율: 엘리트")] public int NodeLateEliteWeight = 30;
         [Description("[지도] 1이면 한 칸에서 갈라진 다음 칸들이 되도록 서로 다른 종류가 되게 한다")] public int MapForkVariety = 1;
         [Description("[지도] 1이면 이벤트·상점을 한 번도 지나지 않는 길이 없게 전투 칸을 이벤트로 바꾼다")] public int MapGuaranteeStop = 1;
+        [Description("[지도] 초반 구간 뒤의 일반 전투 칸이 넋 묶음(groups.csv)이 될 확률(%). 0이면 하나씩만")] public int NodeGroupPercent = 20;
 
         // ---- 지도 모양 조건 (후보를 여러 장 만들어 가장 잘 맞춘 것을 쓴다) ----
         [Description("[지도] 모양 후보 수. 이만큼 만들어 아래 조건을 가장 잘 맞춘 모양을 쓴다 (1이면 첫 후보)")] public int MapCandidates = 16;
@@ -94,6 +95,7 @@ namespace Neokteo.Core
         [Description("런 시작 엽전")] public int StartGold = 50;
         [Description("일반 전투 엽전 최소")] public int GoldNormalMin = 10;
         [Description("일반 전투 엽전 최대")] public int GoldNormalMax = 20;
+        [Description("넋 묶음 전투에서 더 받는 엽전")] public int GoldGroupBonus = 10;
         [Description("엘리트 전투 엽전 최소")] public int GoldEliteMin = 25;
         [Description("엘리트 전투 엽전 최대")] public int GoldEliteMax = 35;
         [Description("상점 카드 진열 수")] public int ShopCards = 3;
@@ -150,6 +152,7 @@ namespace Neokteo.Core
                     h = h * 31 + MapWidthMinPercent;
                     h = h * 31 + MapChokeFloor;
                     h = h * 31 + MapChokeWidth;
+                    if (NodeGroupPercent != 0) h = h * 31 + NodeGroupPercent;
                     if (MapStartNodes != 0) h = h * 31 + MapStartNodes;   // 0(예전 방식)이면 예전 키와 같게
                     return h == 0 ? 1 : h;
                 }
@@ -169,6 +172,7 @@ namespace Neokteo.Core
             if (act.MapFloors > 0) r.MapFloors = act.MapFloors;
             if (act.MapLanes > 0) r.MapLanes = act.MapLanes;
             if (act.MapPaths > 0) r.MapPaths = act.MapPaths;
+            if (act.GroupPercent > 0) r.NodeGroupPercent = act.GroupPercent;
             r.Sanitize();   // 막 값도 같은 범위로 막는다
             return r;
         }
@@ -244,6 +248,8 @@ namespace Neokteo.Core
             NodeLateEliteWeight = Clamp(nameof(NodeLateEliteWeight), NodeLateEliteWeight, 0, 1000);
             MapForkVariety = Clamp(nameof(MapForkVariety), MapForkVariety, 0, 1);
             MapGuaranteeStop = Clamp(nameof(MapGuaranteeStop), MapGuaranteeStop, 0, 1);
+            NodeGroupPercent = Clamp(nameof(NodeGroupPercent), NodeGroupPercent, 0, 100);
+            GoldGroupBonus = Clamp(nameof(GoldGroupBonus), GoldGroupBonus, 0, 9999);
             MapCandidates = Clamp(nameof(MapCandidates), MapCandidates, 1, 200);
             MapFloorNodesMin = Clamp(nameof(MapFloorNodesMin), MapFloorNodesMin, 1, 15);
             MapFloorNodesMax = Clamp(nameof(MapFloorNodesMax), MapFloorNodesMax, MapFloorNodesMin, 15);

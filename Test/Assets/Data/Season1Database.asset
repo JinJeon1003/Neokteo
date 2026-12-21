@@ -40,6 +40,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 299f12f540547364cbddb3e3aa273def, type: 2}
   - {fileID: 11400000, guid: 670b72ff1bb2637468f78ccddf09e9c3, type: 2}
   - {fileID: 11400000, guid: e708e39cf54691848bbb65c5d77ffa13, type: 2}
+  enemyGroups:
+  - {fileID: 11400000, guid: 6592ed260d6d319439c667d6938bb532, type: 2}
+  - {fileID: 11400000, guid: cf318b9eaf188224692683ddcaa7ec61, type: 2}
+  - {fileID: 11400000, guid: e210a7c8179d7b04a826f3117c54efa0, type: 2}
+  - {fileID: 11400000, guid: 939251466e11db040975fc5ce09f45ac, type: 2}
+  - {fileID: 11400000, guid: 1dfb70797f221624f9659730dd126e06, type: 2}
+  - {fileID: 11400000, guid: aa49c4585061a6a49b955df23d1470f4, type: 2}
   normalEnemies: []
   elites: []
   boss: {fileID: 0}

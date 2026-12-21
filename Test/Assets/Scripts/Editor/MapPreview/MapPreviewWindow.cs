@@ -201,6 +201,8 @@ namespace Neokteo.EditorTools
                     {
                         Handles.color = Pal.Emotion(n.Enemy.StartEmotion);
                         Handles.DrawWireDisc(p, Vector3.forward, radius + 4f, 3f);
+                        if (n.Group != null)
+                            GUI.Label(new Rect(p.x + radius - 2, p.y + radius - 4, 24, 14), "×" + n.Enemies.Count, tiny);
                     }
                     Handles.color = TypeColor(n.Type);
                     Handles.DrawSolidDisc(p, Vector3.forward, radius);
@@ -243,8 +245,12 @@ namespace Neokteo.EditorTools
             var lines = new List<string> { $"{n.Floor}층 {n.Index}번 · {UiText.NodeName(n.Type)}" };
             if (n.Enemy != null)
             {
-                lines.Add($"{n.Enemy.Name} ({n.Enemy.Id})");
-                lines.Add($"한 {n.Enemy.MaxHan} · {DebugText.EmotionName(n.Enemy.StartEmotion)}" + (n.Enemy.Early ? " · 초반 넋" : ""));
+                if (n.Group != null) lines.Add($"묶음 {n.Group.Id} · 한 합계 {n.TotalHan}");
+                foreach (var e in n.Enemies)
+                {
+                    lines.Add($"{e.Name} ({e.Id})");
+                    lines.Add($"한 {e.MaxHan} · {DebugText.EmotionName(e.StartEmotion)}" + (e.Early ? " · 초반 넋" : ""));
+                }
             }
             lines.Add($"다음 {n.Next.Count}칸 · 이전 {n.Prev.Count}칸");
             string text = string.Join("\n", lines);

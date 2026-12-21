@@ -9,49 +9,22 @@ namespace Neokteo.Game.UI
     /// </summary>
     public sealed class SpiritShimmer : MonoBehaviour
     {
-        const int WispCount = 7;
+        [SerializeField] RectTransform body;
+        [SerializeField] Image aura;
+        [SerializeField] Image[] wisps;        // 둘레를 도는 넋불
+        [SerializeField] float size = 200f;    // 넋 그림 칸 크기 (넋불이 도는 반지름의 기준)
 
-        RectTransform body;
-        Image aura;
         Image core;
-        readonly Image[] wisps = new Image[WispCount];
-        readonly float[] wispPhase = new float[WispCount];
         Color color;
-        float size;
         float offset;   // 넋마다 박자가 다르게. 시계는 화면을 다시 그려도 이어지도록 실제 시간에 더한다.
 
+        /// <param name="coreImage">숨쉬듯 커졌다 작아질 빛 (없으면 null)</param>
         /// <param name="key">넋 id 등 고정된 값. 같은 넋은 다시 그려도 같은 박자로 이어진다.</param>
-        public static SpiritShimmer Attach(RectTransform root, RectTransform body, Image core, Color color, float size, string key)
+        public void Bind(Image coreImage, Color emotionColor, string key)
         {
-            var s = root.gameObject.AddComponent<SpiritShimmer>();
-            s.body = body;
-            s.core = core;
-            s.color = color;
-            s.size = size;
-            s.offset = StableHash(key) % 1000 * 0.01f;
-            s.Build(root);
-            return s;
-        }
-
-        void Build(RectTransform root)
-        {
-            for (int i = 0; i < WispCount; i++)
-            {
-                var w = UiKit.Panel(root, Color.clear, "Wisp", false);
-                w.sprite = UiKit.Soft;
-                w.type = Image.Type.Simple;
-                float d = size * (0.09f + 0.05f * (i % 3));
-                UiKit.Place(w.rectTransform, UiKit.Center, Vector2.zero, new Vector2(d, d));
-                w.transform.SetAsFirstSibling();
-                wisps[i] = w;
-                wispPhase[i] = i / (float)WispCount;
-            }
-
-            aura = UiKit.Panel(root, Pal.A(color, 0.3f), "Aura", false);
-            aura.sprite = UiKit.Soft;
-            aura.type = Image.Type.Simple;
-            UiKit.Place(aura.rectTransform, UiKit.Center, Vector2.zero, new Vector2(size * 2f, size * 2f));
-            aura.transform.SetAsFirstSibling();   // 맨 뒤
+            core = coreImage;
+            color = emotionColor;
+            offset = StableHash(key) % 1000 * 0.01f;
             Update();   // 첫 프레임부터 제자리에
         }
 
@@ -82,10 +55,11 @@ namespace Neokteo.Game.UI
                 core.rectTransform.localScale = Vector3.one * (1f + 0.06f * Mathf.Sin(time * 2.1f));
 
             // 넋불: 둘레를 돌며 위로 떠오르다 사라지고, 다시 아래에서 나타난다
-            for (int i = 0; i < WispCount; i++)
+            for (int i = 0; i < wisps.Length; i++)
             {
-                float p = Mathf.Repeat(wispPhase[i] + time * 0.12f, 1f);
-                float ang = (wispPhase[i] * 360f + time * 25f) * Mathf.Deg2Rad;
+                float phase = i / (float)wisps.Length;
+                float p = Mathf.Repeat(phase + time * 0.12f, 1f);
+                float ang = (phase * 360f + time * 25f) * Mathf.Deg2Rad;
                 float r = size * (0.48f + 0.08f * Mathf.Sin(time * 0.9f + i));
                 float x = Mathf.Cos(ang) * r;
                 float y = Mathf.Sin(ang) * r * 0.45f + (p - 0.5f) * size * 0.6f;

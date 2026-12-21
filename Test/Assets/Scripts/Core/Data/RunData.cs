@@ -7,6 +7,7 @@ namespace Neokteo.Core
     {
         public string Name;
         public List<EnemyDef> NormalEnemies = new List<EnemyDef>();
+        public List<EnemyGroupDef> Groups = new List<EnemyGroupDef>();   // 일반 전투 칸에 함께 나오는 넋 묶음 (없으면 하나씩만)
         public List<EnemyDef> Elites = new List<EnemyDef>();
         public List<EnemyDef> Bosses = new List<EnemyDef>();   // 후보 목록 (1명이면 고정)
         public int StoryBossIndex = -1;                         // 첫 클리어 런에서 고정으로 나오는 스토리 보스 (-1이면 없음)
@@ -16,6 +17,7 @@ namespace Neokteo.Core
         public int MapFloors;
         public int MapLanes;
         public int MapPaths;
+        public int GroupPercent;   // 넋 묶음 확률(%)
     }
 
     /// <summary>

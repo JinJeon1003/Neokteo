@@ -60,7 +60,7 @@ stateDiagram-v2
 
 ### 캐릭터
 
-[`RunData.ForCharacter`](../../Test/Assets/Scripts/Core/Data/RunData.cs#L55)가 런 데이터를 캐릭터에 맞춰요. `RunController`는 결과만 받아요 (`Character` = `data.CharacterOrDefault`).
+[`RunData.ForCharacter`](../../Test/Assets/Scripts/Core/Data/RunData.cs#L57)가 런 데이터를 캐릭터에 맞춰요. `RunController`는 결과만 받아요 (`Character` = `data.CharacterOrDefault`).
 
 - 시작 덱 = 공용 + 그 캐릭터의 시작 덱, 보상 풀 = 공용 + 그 캐릭터의 카드 풀.
 - 유물: **다른 캐릭터의 시작 유물은 빼요** (보상·상점에 안 나옴). 자기 시작 유물은 항상 들어가요.
@@ -89,19 +89,19 @@ sequenceDiagram
     R->>R: EndNode → Floor++ → EnterMap (새 저장 지점)
 ```
 
-- [`ChooseNode`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L542): 저장 지점에 들어간 칸 번호를 적고, **칸 전용 랜덤**(`MakeRng(RngNode, 막*100+층, 칸)`)을 만든 뒤 칸 종류에 따라 갈라져요.
-- [`EndNode`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L577): 막 보스를 넘었으면 `StartNextAct`, 아니면 다음 층으로.
+- [`ChooseNode`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L558): 저장 지점에 들어간 칸 번호를 적고, **칸 전용 랜덤**(`MakeRng(RngNode, 막*100+층, 칸)`)을 만든 뒤 칸 종류에 따라 갈라져요.
+- [`EndNode`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L606): 막 보스를 넘었으면 `StartNextAct`, 아니면 다음 층으로.
 - [`StartNextAct`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L391): 최대 정신력의 `ActClearHealPercent`%를 회복하고, 이번 막에 쓴 이벤트 기록을 비운 뒤 새 보스·지도를 만들어요.
 
 ## 전투 시작과 끝
 
-[`StartCombat`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L591)이 전투 밖 상태를 전투로 넘겨요.
+[`StartCombat`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L620)이 전투 밖 상태를 전투로 넘겨요.
 
 - **시작 격앙**: 동티가 `DongtiAlertAt`(80) 이상이면 +1, `무거운 짐` 유물이 있으면 +`BurdenStartAgitation`.
 - **첫 턴 방어·신력**: 유물(StartWard/StartPower) + 이벤트 플래그 `lit_shrine`(한 번 쓰면 사라짐), 보스전이면 `last_table_prepared`.
 - 전투의 `OnLog`·`OnEvent`를 런의 `OnLog`·`OnCombatEvent`로 그대로 넘기고, 빚이 생기면 동티를 올려요.
 
-[`Sync`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L639)가 전투 결과를 런에 반영해요.
+[`Sync`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L668)가 전투 결과를 런에 반영해요.
 
 1. 졌으면 `Defeat`.
 2. 이겼으면 정신력을 가져오고, **마지막 막 보스가 아니면** `SettleDongti()`(동티 100이면 발동, 정신력 0이면 패배).
@@ -112,7 +112,7 @@ sequenceDiagram
 
 ## 쉼터
 
-[`RestChoose`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L997)
+[`RestChoose`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1027)
 
 | 선택 | 효과 |
 |---|---|
@@ -122,7 +122,7 @@ sequenceDiagram
 
 ## 상점
 
-[`BeginShop`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1024)
+[`BeginShop`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1054)
 
 - 이벤트 플래그를 먼저 정산해요: `owes_medicine`(외상 갚기), `talisman_discount`(이번 상점 부적 할인).
 - 카드 `ShopCards`장을 **등급을 굴려** 고르고, 값은 등급별(`ShopCardPrice*`)이에요. 유물은 `ShopRelics`개.
@@ -130,9 +130,9 @@ sequenceDiagram
 
 ## 이벤트
 
-[`BeginEvent`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1130) → [`EventChoose`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1184) → [`ApplyEffect`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1264)
+[`BeginEvent`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1160) → [`EventChoose`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1214) → [`ApplyEffect`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1295)
 
-1. **고르기** ([`PickEvent`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1160)): 이번 막의 이벤트 중 `RequireFlag`가 맞고 아직 안 나온 것. 다 나왔으면 나온 것 중에서.
+1. **고르기** ([`PickEvent`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1190)): 이번 막의 이벤트 중 `RequireFlag`가 맞고 아직 안 나온 것. 다 나왔으면 나온 것 중에서.
 2. **선택지 거르기**: `RequireFlag`가 없거나 `HideIfFlag`가 있는 선택지는 숨겨요. 하나도 안 남으면 그냥 지나가요.
 3. **고르면**: 엽전을 치르고, 결과 글이 "화자: 대사" 꼴이면 `OnSpeech`로 내보내요.
 4. **효과 적용**: 효과를 차례로 적용해요.
@@ -145,11 +145,11 @@ sequenceDiagram
 
 ## 카드 고르기 화면 (CardPick)
 
-[`BeginPick`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L919)은 쉼터·상점·이벤트가 같이 써요. 끝났을 때(`onDone`)와 취소했을 때(`onCancel`) 할 일을 넘겨받아요.
+[`BeginPick`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L949)은 쉼터·상점·이벤트가 같이 써요. 끝났을 때(`onDone`)와 취소했을 때(`onCancel`) 할 일을 넘겨받아요.
 
 - 고를 수 있는 카드가 없으면 화면을 열지 않고 바로 다음으로 넘어가요.
 - 용도별 조건 (`IsPickable`): 강화는 강화형이 있는 카드만, 복제는 저주 제외, 제거·변환은 모두.
-- 변환 ([`TransformTarget`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L899)): 같은 등급의 다른 보상 카드. 없으면 아무 보상 카드.
+- 변환 ([`TransformTarget`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L929)): 같은 등급의 다른 보상 카드. 없으면 아무 보상 카드.
 
 ## 고칠 때 주의
 
