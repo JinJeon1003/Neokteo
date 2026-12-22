@@ -45,7 +45,7 @@ sequenceDiagram
 ```
 
 - **모든 입력은 [`Do(...)`](../../Test/Assets/Scripts/Game/UI/RunView/RunView.cs#L205)를 거쳐요.** 버튼에서 `run`을 바로 부르지 마세요. 저장·연출이 빠져요. 전투 입력은 `run.PlayCard`·`run.EndTurn`·`run.PayBlock`을 쓰고, 엔진(`run.Combat`)은 읽기만 해요.
-- [`Rebuild`](../../Test/Assets/Scripts/Game/UI/RunView/RunView.cs#L398)는 위 상태 줄·화면·오버레이를 지우고, `run.Phase`에 따라 `BuildMap`·`BuildCombat`·`BuildReward`… 중 하나를 불러요. 다시 그리기는 `LateUpdate`에서 한 프레임에 한 번만 해요.
+- [`Rebuild`](../../Test/Assets/Scripts/Game/UI/RunView/RunView.cs#L397)는 위 상태 줄·화면·오버레이를 지우고, `run.Phase`에 따라 `BuildMap`·`BuildCombat`·`BuildReward`… 중 하나를 불러요. 다시 그리기는 `LateUpdate`에서 한 프레임에 한 번만 해요.
 - 단계(`Phase`)가 바뀌면 `FadeInScreen`이 화면을 0.3초 동안 밝혀요. 그동안은 `screenGroup.blocksRaycasts`를 꺼서 호버·클릭을 받지 않아요 (전환 중 잘못 누르기 방지).
 - 화면 사이 상태(호버, 손패 위치 등)는 다시 그려도 이어지게 `RunView` 필드에 둬요 (`lastHand`, `showDeck`, `cheatOpen` 등).
 

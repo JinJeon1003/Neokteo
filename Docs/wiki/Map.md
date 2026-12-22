@@ -2,7 +2,7 @@
 
 [← 홈](Home.md)
 
-**파일**: [MapGenerator.cs](../../Test/Assets/Scripts/Core/Run/MapGenerator.cs) (Core), 화면은 [MapScreen.cs](../../Test/Assets/Scripts/Game/UI/RunView/MapScreen.cs#L90)
+**파일**: [MapGenerator.cs](../../Test/Assets/Scripts/Core/Run/MapGenerator.cs) (Core), 화면은 [MapScreen.cs](../../Test/Assets/Scripts/Game/UI/RunView/MapScreen.cs#L91)
 
 막마다 갈림길 지도를 하나 만들어요. **같은 랜덤이면 항상 같은 지도**라서 저장에는 지도를 넣지 않고, 시드로 다시 만들어요.
 

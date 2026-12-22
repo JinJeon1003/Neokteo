@@ -2,7 +2,7 @@
 
 [← 홈](Home.md)
 
-**파일**: [EnemyDefs.cs](../../Test/Assets/Scripts/Core/Data/EnemyDefs.cs#L38) (정의), [PatternText.cs](../../Test/Assets/Scripts/Core/Combat/PatternText.cs#L17) (행동 패턴 글), [CombatEngine.Gimmicks.cs](../../Test/Assets/Scripts/Core/Combat/CombatEngine.Gimmicks.cs) (쌓임·소환수·단계 전환), [CombatEngine.Enemy.cs](../../Test/Assets/Scripts/Core/Combat/CombatEngine.Enemy.cs) (행동·호소·공양)
+**파일**: [EnemyDefs.cs](../../Test/Assets/Scripts/Core/Data/EnemyDefs.cs#L41) (정의), [PatternText.cs](../../Test/Assets/Scripts/Core/Combat/PatternText.cs#L17) (행동 패턴 글), [CombatEngine.Gimmicks.cs](../../Test/Assets/Scripts/Core/Combat/CombatEngine.Gimmicks.cs) (쌓임·소환수·단계 전환), [CombatEngine.Enemy.cs](../../Test/Assets/Scripts/Core/Combat/CombatEngine.Enemy.cs) (행동·호소·공양)
 
 넋은 **데이터로만** 달라져요. 특정 넋 id로 분기하는 코드는 없고, `EnemyDef`의 기능 칸을 채우면 그 기믹이 켜져요.
 

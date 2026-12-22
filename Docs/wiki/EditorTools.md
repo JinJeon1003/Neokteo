@@ -66,8 +66,8 @@ flowchart LR
 
 | 단계 | 규칙 |
 |---|---|
-| 전투 [`CombatTurn`](../../Test/Assets/Scripts/Core/Sim/AutoPlayer.cs#L239) | 낼 수 있는 카드와 남은 넋의 짝마다 [`PlayScore`](../../Test/Assets/Scripts/Core/Sim/AutoPlayer.cs#L301)를 매겨 가장 높은 것을 내요. 들어올 호소에 맞춘 방어, 감정 맞춤, 막타, 공명·폭주·탈진·부적 같은 상태 효과(`StateEffectScore`)를 따져요. 점수가 0.5 이하면 턴을 끝내요. 넋이 여럿이면 하나를 보내서 덜 맞는 피해(`DownValue`)도 더하고, 점수가 같으면 왼쪽 넋에게 내요. 공양(`PayBlocks`)은 막지 않으면 위험할 때만, 가장 이득인 넋부터 |
-| 지도 [`NodeScore`](../../Test/Assets/Scripts/Core/Sim/AutoPlayer.cs#L548) | 정신력·동티·엽전 상태에 따라 칸 종류 점수 (정신력 낮으면 쉼터, 높으면 엘리트 등). 덱에 가장 많은 감정과 넋의 감정이 맞으면 +1 (`MainDeckEmotion`, 묶음은 모두 맞을 때만) |
+| 전투 [`CombatTurn`](../../Test/Assets/Scripts/Core/Sim/AutoPlayer.cs#L239) | 낼 수 있는 카드와 남은 넋의 짝마다 [`PlayScore`](../../Test/Assets/Scripts/Core/Sim/AutoPlayer.cs#L300)를 매겨 가장 높은 것을 내요. 들어올 호소에 맞춘 방어, 감정 맞춤, 막타, 공명·폭주·탈진·부적 같은 상태 효과(`StateEffectScore`)를 따져요. 점수가 0.5 이하면 턴을 끝내요. 넋이 여럿이면 하나를 보내서 덜 맞는 피해(`DownValue`)도 더하고, 점수가 같으면 왼쪽 넋에게 내요. 공양(`PayBlocks`)은 막지 않으면 위험할 때만, 가장 이득인 넋부터 |
+| 지도 [`NodeScore`](../../Test/Assets/Scripts/Core/Sim/AutoPlayer.cs#L547) | 정신력·동티·엽전 상태에 따라 칸 종류 점수 (정신력 낮으면 쉼터, 높으면 엘리트 등). 덱에 가장 많은 감정과 넋의 감정이 맞으면 +1 (`MainDeckEmotion`, 묶음은 모두 맞을 때만) |
 | 보상·상점 | [`Profile`](../../Test/Assets/Scripts/Core/Sim/AutoPlayer.cs#L128)로 덱의 계열·감정·방어 비중을 읽고, [`ValueInDeck`](../../Test/Assets/Scripts/Core/Sim/AutoPlayer.cs#L180)이 덱 평균보다 충분히 좋은 카드만 집어요. `TargetFamily`가 있으면 그 계열에 가산점. `전체` 카드는 이번 막 지도에서 평균적으로 함께 나오는 넋 수(`ExtraTargets`)만큼 더 쳐요 |
 | 상점 | 동티 60 이상이면 정화, 저주가 있으면 제거, 유물은 살 수 있으면 사기, 카드는 덱 평균×1.2보다 좋을 때만 |
 | 쉼터 | 정신력이 낮으면 쉬기, 아니면 강화 |
