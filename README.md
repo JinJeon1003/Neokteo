@@ -32,6 +32,7 @@
 | **지속 부적** | 판에 붙여 두면 턴마다 방어하거나 한을 깎는 부적입니다. |
 
 - **갈림길 지도**: 막마다 시드로 지도를 만듭니다. 전투·엘리트·이벤트·쉼터(굿판)·상점(장꾼)·보스 칸이 있습니다.
+- **여러 넋**: 한 칸에 넋이 2~3명 함께 나오기도 합니다. 카드마다 대상을 고르고, **전체** 카드는 남은 넋 모두의 한을 깎습니다. 넋은 왼쪽부터 차례로 호소하고, 모두 떠나야 이깁니다.
 - **카드 등급과 계열**: 일반·고급·희귀 등급이 있고, 계열(공명·쏟아내기·부적 진 등)로 빌드 방향을 잡습니다.
 - **보스 기믹**: 쌓임, 소환, 공양, 2단계 보스 등. 플래그에 따라 대사가 달라집니다.
 - **유물**: 시작 보너스형과 전투 발동형이 있습니다.
@@ -46,6 +47,7 @@
 | **엔진과 분리된 규칙** | 전투·런·지도 규칙은 순수 C#으로 짭니다. asmdef에 `noEngineReferences: true`를 켜서 UnityEngine 참조를 컴파일 단계에서 막습니다. 화면·에셋은 `Neokteo.Game` 어셈블리가 맡습니다. | [Neokteo.Core.asmdef](Test/Assets/Scripts/Core/Neokteo.Core.asmdef) |
 | **시드 재현 저장** | 시드 하나에서 용도(지도·보스·칸)와 막·층·칸 번호를 해시해 랜덤을 따로 만듭니다. 저장 파일에는 id와 지나온 길만 남기고, 불러올 때 지도를 다시 만들어 같은 칸을 같은 결과로 펼칩니다. 저장 형식이 바뀌면 버전을 올립니다. | [RunController.cs](Test/Assets/Scripts/Core/Run/RunController.cs) (`SeedRandom`) · [SaveData.cs](Test/Assets/Scripts/Core/Data/SaveData.cs) |
 | **이벤트 기반 연출** | 전투 엔진은 상태를 바꾸면서 `CombatEvent`(카드 냄·피해·막음·대사 등)를 순서대로 냅니다. 화면은 입력 한 번에 모인 이벤트를 차례로 재생합니다. 상태를 비교해 짐작하지 않습니다. | [CombatEvents.cs](Test/Assets/Scripts/Core/Combat/CombatEvents.cs) · [CombatPlayback.cs](Test/Assets/Scripts/Game/UI/RunView/CombatPlayback.cs) |
+| **넋 여럿으로 넓힌 전투** | 엔진 필드로 박혀 있던 넋 하나의 상태를 `EnemyUnit`으로 꺼내 목록으로 바꿨습니다. 구조를 바꿀 때마다 같은 시드 런 수백 개의 로그·전투 이벤트를 전후로 비교해 동작이 같은지 확인한 뒤 규칙을 넓혔습니다. 이벤트에는 어느 넋의 일인지 담고, 봇은 카드와 넋의 짝마다 점수를 매깁니다. | [EnemyUnit.cs](Test/Assets/Scripts/Core/Combat/EnemyUnit.cs) · [CombatEngine.cs](Test/Assets/Scripts/Core/Combat/CombatEngine.cs) |
 | **데이터 파이프라인** | 카드·넋·유물·캐릭터·규칙 수치를 CSV 시트로 관리합니다. 구글 시트에서 탭별 CSV를 받아 올 수도 있습니다. 가져오기는 모든 시트를 먼저 검사하고, 한 칸이라도 틀리면 아무것도 바꾸지 않은 채 줄과 칸을 알려 줍니다. | [DataSheets.cs](Test/Assets/Scripts/Editor/DataSheets/DataSheets.cs) · [GoogleSheetLink.cs](Test/Assets/Scripts/Editor/DataSheets/GoogleSheetLink.cs) |
 | **카드 효과 글(DSL)** | 조건·비례·지속 효과를 `공명당한2 맞춤:뽑기1 부적[호소-3,3턴]`처럼 시트 한 칸에 적습니다. 파서가 효과 목록으로 바꾸고, 같은 데이터로 카드 설명 글도 만듭니다. | [CardEffectText.cs](Test/Assets/Scripts/Core/Combat/CardEffectText.cs) |
 | **밸런스 시뮬레이션** | 규칙 기반 자동 플레이 봇이 시드를 바꿔 가며 런을 200번 돌립니다. 승률·사망 원인·층별 정신력·카드 집기/내기를 JSON 보고서로 냅니다. 계열별 빌드를 노리게 해서 빌드끼리 비교할 수도 있습니다. | [AutoPlayer.cs](Test/Assets/Scripts/Core/Sim/AutoPlayer.cs) · [BalanceSim.cs](Test/Assets/Scripts/Core/Sim/BalanceSim.cs) |
@@ -90,7 +92,7 @@ Test/Assets/Scripts/
     Sim/       자동 플레이 봇과 밸런스 통계
   Game/      Unity 쪽 코드 (ScriptableObject, 저장, 소리, 화면)
   Editor/    에디터 도구 (데이터 시트, 카드 에디터, 지도 미리보기, 빌드)
-Test/DataSheets/   수치 시트 (cards / enemies / relics / rules / characters .csv)
+Test/DataSheets/   수치 시트 (cards / enemies / groups / relics / rules / characters .csv)
 Docs/wiki/         설계 문서
 ```
 
@@ -126,6 +128,7 @@ Docs/wiki/         설계 문서
 - [x] 데이터 시트(CSV·구글 시트)와 밸런스 시뮬레이션
 - [x] 카드 효과 글, 공명·탈진·지속 부적, 카드 등급
 - [x] 캐릭터 구조, 공용 UI 그림 적용
+- [x] 한 전투에 넋 여럿 (대상 고르기, 넋 묶음, 전체 카드)
 - [ ] 플레이 테스트와 밸런스 조정
 - [ ] 엔딩 분기와 진엔딩
 - [ ] Ink 대사 연동
