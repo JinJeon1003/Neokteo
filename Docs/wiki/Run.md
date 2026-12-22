@@ -2,7 +2,11 @@
 
 [← 홈](Home.md)
 
-**파일**: [RunController.cs](../../Test/Assets/Scripts/Core/Run/RunController.cs) (Core)
+**파일** (Core, `partial class RunController`):
+- [RunController.cs](../../Test/Assets/Scripts/Core/Run/RunController.cs): 상태, 생성, 랜덤, 저장·불러오기, 유물·엽전 도우미
+- [RunController.Nodes.cs](../../Test/Assets/Scripts/Core/Run/RunController.Nodes.cs): 막 이동, 지도와 칸 고르기·들어가기, 쉼터·상점·이벤트
+- [RunController.Combat.cs](../../Test/Assets/Scripts/Core/Run/RunController.Combat.cs): 전투 시작·끝(`Sync`), 전투 입력, 테스트용 치트
+- [RunController.Reward.cs](../../Test/Assets/Scripts/Core/Run/RunController.Reward.cs): 전투 보상, 보스 유물 고르기, 덱에서 카드 고르기
 
 한 판(런)의 모든 상태를 들고 있는 순수 C# 클래스예요. 덱·정신력·엽전·동티·유물·플래그가 칸 사이에 이어지고, 화면과 봇은 **공개 입력 메서드만** 불러 런을 진행해요.
 
@@ -39,7 +43,7 @@ stateDiagram-v2
 | 단계 | 입력 메서드 |
 |---|---|
 | Map | `ChooseNode(index)` — index는 `Choices` 기준 |
-| Combat | `Combat.PlayCard` / `Combat.EndTurn` / `Combat.PayBlock` 뒤 **반드시 `Sync()`** |
+| Combat | `PlayCard(손패, 넋)`, `EndTurn()`, `PayBlock(넋)` — 엔진에 넘긴 뒤 안에서 `Sync()`까지 부른다 (엔진을 직접 부르지 않는다) |
 | Reward | `PickReward`, `SkipReward` |
 | RelicPick | `PickRelic`, `SkipRelic` |
 | Rest | `RestChoose(0 숨 돌리기 / 1 정화 / 2 단련)` |
@@ -80,8 +84,9 @@ sequenceDiagram
     R->>R: checkpoint.EnteredNode = i, rng = 칸별 랜덤
     R->>C: StartCombat → new CombatEngine, Begin()
     loop 내 턴
-        V->>C: PlayCard / EndTurn / PayBlock
-        V->>R: Sync()
+        V->>R: PlayCard / EndTurn / PayBlock
+        R->>C: 같은 입력
+        R->>R: Sync()
     end
     R->>R: Sync: 이김 → 동티 정산 → 플래그 → 엽전·유물 → 푸른 불
     R-->>V: Phase = Reward (또는 RelicPick)
@@ -89,19 +94,19 @@ sequenceDiagram
     R->>R: EndNode → Floor++ → EnterMap (새 저장 지점)
 ```
 
-- [`ChooseNode`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L558): 저장 지점에 들어간 칸 번호를 적고, **칸 전용 랜덤**(`MakeRng(RngNode, 막*100+층, 칸)`)을 만든 뒤 칸 종류에 따라 갈라져요.
-- [`EndNode`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L606): 막 보스를 넘었으면 `StartNextAct`, 아니면 다음 층으로.
-- [`StartNextAct`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L391): 최대 정신력의 `ActClearHealPercent`%를 회복하고, 이번 막에 쓴 이벤트 기록을 비운 뒤 새 보스·지도를 만들어요.
+- [`ChooseNode`](../../Test/Assets/Scripts/Core/Run/RunController.Nodes.cs#L85): 저장 지점에 들어간 칸 번호를 적고, **칸 전용 랜덤**(`MakeRng(RngNode, 막*100+층, 칸)`)을 만든 뒤 칸 종류에 따라 갈라져요.
+- [`EndNode`](../../Test/Assets/Scripts/Core/Run/RunController.Nodes.cs#L133): 막 보스를 넘었으면 `StartNextAct`, 아니면 다음 층으로.
+- [`StartNextAct`](../../Test/Assets/Scripts/Core/Run/RunController.Nodes.cs#L28): 최대 정신력의 `ActClearHealPercent`%를 회복하고, 이번 막에 쓴 이벤트 기록을 비운 뒤 새 보스·지도를 만들어요.
 
 ## 전투 시작과 끝
 
-[`StartCombat`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L620)이 전투 밖 상태를 전투로 넘겨요.
+[`StartCombat`](../../Test/Assets/Scripts/Core/Run/RunController.Combat.cs#L12)이 전투 밖 상태를 전투로 넘겨요.
 
 - **시작 격앙**: 동티가 `DongtiAlertAt`(80) 이상이면 +1, `무거운 짐` 유물이 있으면 +`BurdenStartAgitation`.
 - **첫 턴 방어·신력**: 유물(StartWard/StartPower) + 이벤트 플래그 `lit_shrine`(한 번 쓰면 사라짐), 보스전이면 `last_table_prepared`.
 - 전투의 `OnLog`·`OnEvent`를 런의 `OnLog`·`OnCombatEvent`로 그대로 넘기고, 빚이 생기면 동티를 올려요.
 
-[`Sync`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L668)가 전투 결과를 런에 반영해요.
+[`Sync`](../../Test/Assets/Scripts/Core/Run/RunController.Combat.cs#L89)가 전투 결과를 런에 반영해요. `private`이라 밖에서 부를 수 없고, [전투 입력 함수](../../Test/Assets/Scripts/Core/Run/RunController.Combat.cs#L59)가 입력마다 불러요.
 
 1. 졌으면 `Defeat`.
 2. 이겼으면 정신력을 가져오고, **마지막 막 보스가 아니면** `SettleDongti()`(동티 100이면 발동, 정신력 0이면 패배).
@@ -112,7 +117,7 @@ sequenceDiagram
 
 ## 쉼터
 
-[`RestChoose`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1027)
+[`RestChoose`](../../Test/Assets/Scripts/Core/Run/RunController.Nodes.cs#L147)
 
 | 선택 | 효과 |
 |---|---|
@@ -122,7 +127,7 @@ sequenceDiagram
 
 ## 상점
 
-[`BeginShop`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1054)
+[`BeginShop`](../../Test/Assets/Scripts/Core/Run/RunController.Nodes.cs#L174)
 
 - 이벤트 플래그를 먼저 정산해요: `owes_medicine`(외상 갚기), `talisman_discount`(이번 상점 부적 할인).
 - 카드 `ShopCards`장을 **등급을 굴려** 고르고, 값은 등급별(`ShopCardPrice*`)이에요. 유물은 `ShopRelics`개.
@@ -130,9 +135,9 @@ sequenceDiagram
 
 ## 이벤트
 
-[`BeginEvent`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1160) → [`EventChoose`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1214) → [`ApplyEffect`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1295)
+[`BeginEvent`](../../Test/Assets/Scripts/Core/Run/RunController.Nodes.cs#L280) → [`EventChoose`](../../Test/Assets/Scripts/Core/Run/RunController.Nodes.cs#L334) → [`ApplyEffect`](../../Test/Assets/Scripts/Core/Run/RunController.Nodes.cs#L415)
 
-1. **고르기** ([`PickEvent`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L1190)): 이번 막의 이벤트 중 `RequireFlag`가 맞고 아직 안 나온 것. 다 나왔으면 나온 것 중에서.
+1. **고르기** ([`PickEvent`](../../Test/Assets/Scripts/Core/Run/RunController.Nodes.cs#L310)): 이번 막의 이벤트 중 `RequireFlag`가 맞고 아직 안 나온 것. 다 나왔으면 나온 것 중에서.
 2. **선택지 거르기**: `RequireFlag`가 없거나 `HideIfFlag`가 있는 선택지는 숨겨요. 하나도 안 남으면 그냥 지나가요.
 3. **고르면**: 엽전을 치르고, 결과 글이 "화자: 대사" 꼴이면 `OnSpeech`로 내보내요.
 4. **효과 적용**: 효과를 차례로 적용해요.
@@ -145,11 +150,11 @@ sequenceDiagram
 
 ## 카드 고르기 화면 (CardPick)
 
-[`BeginPick`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L949)은 쉼터·상점·이벤트가 같이 써요. 끝났을 때(`onDone`)와 취소했을 때(`onCancel`) 할 일을 넘겨받아요.
+[`BeginPick`](../../Test/Assets/Scripts/Core/Run/RunController.Reward.cs#L248)은 쉼터·상점·이벤트가 같이 써요. 끝났을 때(`onDone`)와 취소했을 때(`onCancel`) 할 일을 넘겨받아요.
 
 - 고를 수 있는 카드가 없으면 화면을 열지 않고 바로 다음으로 넘어가요.
 - 용도별 조건 (`IsPickable`): 강화는 강화형이 있는 카드만, 복제는 저주 제외, 제거·변환은 모두.
-- 변환 ([`TransformTarget`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L929)): 같은 등급의 다른 보상 카드. 없으면 아무 보상 카드.
+- 변환 ([`TransformTarget`](../../Test/Assets/Scripts/Core/Run/RunController.Reward.cs#L228)): 같은 등급의 다른 보상 카드. 없으면 아무 보상 카드.
 
 ## 고칠 때 주의
 

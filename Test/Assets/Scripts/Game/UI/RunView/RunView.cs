@@ -212,7 +212,6 @@ namespace Neokteo.Game.UI
             try
             {
                 action();
-                run.Sync();
             }
             catch (Exception e)
             {

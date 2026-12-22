@@ -31,9 +31,8 @@ sequenceDiagram
     participant L as LateUpdate
     U->>V: Do(() => run.ChooseNode(i))
     V->>V: 전 상태 스냅숏, 이벤트·대사 목록 비우기
-    V->>R: action()
+    V->>R: action() (전투 입력이면 안에서 Sync)
     R-->>V: OnCombatEvent / OnSpeech / OnLog (쌓임)
-    V->>R: run.Sync()
     V->>V: PersistRun (저장)
     V->>V: QueueEffects: 연출을 afterBuild에 예약
     alt 전투가 끝남
@@ -45,7 +44,7 @@ sequenceDiagram
     L->>L: afterBuild 실행 (연출 재생)
 ```
 
-- **모든 입력은 [`Do(...)`](../../Test/Assets/Scripts/Game/UI/RunView/RunView.cs#L205)를 거쳐요.** 버튼에서 `run`이나 `Combat`을 바로 부르지 마세요. 저장·연출·`Sync()`가 빠져요.
+- **모든 입력은 [`Do(...)`](../../Test/Assets/Scripts/Game/UI/RunView/RunView.cs#L205)를 거쳐요.** 버튼에서 `run`을 바로 부르지 마세요. 저장·연출이 빠져요. 전투 입력은 `run.PlayCard`·`run.EndTurn`·`run.PayBlock`을 쓰고, 엔진(`run.Combat`)은 읽기만 해요.
 - [`Rebuild`](../../Test/Assets/Scripts/Game/UI/RunView/RunView.cs#L398)는 위 상태 줄·화면·오버레이를 지우고, `run.Phase`에 따라 `BuildMap`·`BuildCombat`·`BuildReward`… 중 하나를 불러요. 다시 그리기는 `LateUpdate`에서 한 프레임에 한 번만 해요.
 - 단계(`Phase`)가 바뀌면 `FadeInScreen`이 화면을 0.3초 동안 밝혀요. 그동안은 `screenGroup.blocksRaycasts`를 꺼서 호버·클릭을 받지 않아요 (전환 중 잘못 누르기 방지).
 - 화면 사이 상태(호버, 손패 위치 등)는 다시 그려도 이어지게 `RunView` 필드에 둬요 (`lastHand`, `showDeck`, `cheatOpen` 등).
@@ -122,8 +121,9 @@ sequenceDiagram
 
 ## 소리
 
-- [`AudioService`](../../Test/Assets/Scripts/Game/Audio/AudioService.cs): 배경 음악은 소스 두 개로 겹쳐 바꾸고(페이드), 효과음은 소스 10개를 돌려 써요. 같은 소리가 너무 빨리 겹치면 건너뛰고 음높이를 살짝 흔들어요. 볼륨은 PlayerPrefs에 남아요.
-- 효과음: `Sfx(SoundId, delay)`를 전투 연출과 같은 자리에서 불러요. `SoundBankSO` 칸이 비면 `SynthSounds` 임시 합성음.
+- [`AudioService`](../../Test/Assets/Scripts/Game/Audio/AudioService.cs): 배경 음악은 두 줄로 겹쳐 바꾸고(곡별 페이드), 곡마다 반복 구간·한 번 재생·음량 보정을 따라요 ([배경 음악](Bgm.md)). 효과음은 소스 10개를 돌려 써요. 같은 소리가 너무 빨리 겹치면 건너뛰고 음높이를 살짝 흔들어요. 볼륨은 PlayerPrefs에 남아요.
+- 효과음: `Sfx(SfxId, delay)`를 전투 연출과 같은 자리에서 불러요. `SoundBankSO`의 `sfx○○` 칸이 비면 `SynthSfx` 임시 합성음.
+  소리 파일은 `Assets/Audio/Sfx/`에 `SfxId`를 snake_case로 쓴 이름(click, node_choose, han_hit…)으로 넣으면 Create Sound Bank가 연결해요 (출처는 `Sources.txt`).
 - 배경 음악: [`UpdateBgm`](../../Test/Assets/Scripts/Game/UI/RunView/RunAudio.cs#L37)이 다시 그릴 때마다 단계·칸 종류로 골라요 (같은 곡이면 이어져요).
 
 ## 입력 방식

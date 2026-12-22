@@ -111,7 +111,7 @@ namespace Neokteo.Game.UI
                 hits[i] = hit.rectTransform;
                 UiKit.MakeClickable(hit, () =>
                 {
-                    Do(() => e.PlayCard(index, CardTarget(e)));   // 낸 자리는 CardPlayed 이벤트로 안다
+                    Do(() => run.PlayCard(index, CardTarget(e)));   // 낸 자리는 CardPlayed 이벤트로 안다
                 }, playable);
                 if (match < 0) dealtHits.Add(new KeyValuePair<Image, UiMotion>(hit, motions[i]));
                 UiKit.Hover(hit.gameObject,

@@ -65,6 +65,15 @@ flowchart LR
 6. **실행기 1개**: Manage Jenkins → Nodes → Built-In Node → Configure → Number of executors = 1.
 7. **첫 실행**: 매개변수는 첫 실행 뒤에 생겨요. 처음엔 *Build Now*로 한 번 돌려요 (`Neokteo`는 기본값 Windows). 그다음부터는 *Build with Parameters*.
 
+## 소리 파일과 빌드
+
+- 배경 음악은 `Test/Assets/Audio/Bgm`, 효과음은 `Test/Assets/Audio/Sfx`에 쓰임새 이름으로 넣어요 ([배경 음악](Bgm.md)). 연결은 메뉴 Neokteo → Create Sound Bank.
+- 가져오기 설정은 **`.meta` 파일에 남아요**. [`AudioImportSettings`](../../Test/Assets/Scripts/Editor/AudioImportSettings.cs)는 처음 가져올 때만 설정을 정하고(배경 음악 Vorbis·CompressedInMemory·품질 0.6, 효과음 ADPCM·DecompressOnLoad), Jenkins 작업 폴더는 커밋된 `.meta`를 그대로 읽어요.
+  그래서 소리 파일은 **`.meta`와 함께 커밋**해요. `.meta` 없이 올리면 Jenkins 쪽에서 새로 가져오면서 GUID가 달라지고 `SoundBank.asset`의 연결이 끊겨요.
+- 빌드 크기는 원본 형식이 아니라 가져오기 설정(Vorbis 품질)으로 정해져요. 다만 저장소에는 원본이 그대로 올라가요.
+  ACE-Step이 내는 wav는 3분 스테레오면 약 30MB라 **ogg로 바꿔서** 넣어요 (GitHub은 파일 하나 100MB 제한, 저장소가 금방 커져요).
+- 플랫폼별 덮어쓰기는 없어요. Android에서 용량을 줄이려면 곡의 인스펙터에서 Android 탭 품질을 낮춰요 (그 값도 `.meta`에 남아요).
+
 ## 문제가 생기면
 
 - **라이선스 오류**(`No valid Unity Editor license`): 서비스 계정이 내 계정인지, 그 계정으로 Unity Hub에 로그인돼 있는지 확인해요.

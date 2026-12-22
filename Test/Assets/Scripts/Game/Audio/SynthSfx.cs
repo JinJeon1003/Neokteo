@@ -7,27 +7,27 @@ namespace Neokteo.Game
     /// 소리 파일이 없을 때 쓰는 임시 효과음. 북·방울·목탁 느낌을 코드로 합성한다 (임시 그래픽과 같은 역할).
     /// 무늬가 매번 같도록 잡음도 고정 시드로 만든다.
     /// </summary>
-    public static class SynthSounds
+    public static class SynthSfx
     {
         const int Rate = 44100;
         const float TwoPi = Mathf.PI * 2f;
 
-        public static AudioClip Make(SoundId id)
+        public static AudioClip Make(SfxId id)
         {
             switch (id)
             {
-                case SoundId.Click: return Clip("click", 0.07f, 1, Click);
-                case SoundId.NodeChoose: return Clip("node", 0.4f, 2, WoodBlock);
-                case SoundId.CardPlay: return Clip("card", 0.2f, 3, PaperSwish);
-                case SoundId.HanHit: return Clip("hanHit", 0.45f, 4, Drum);
-                case SoundId.MatchHit: return Clip("matchHit", 0.9f, 5, DrumAndBell);
-                case SoundId.PlayerHit: return Clip("playerHit", 0.45f, 6, Thud);
-                case SoundId.Ward: return Clip("ward", 0.55f, 7, Shimmer);
-                case SoundId.Enraged: return Clip("enraged", 0.9f, 8, Growl);
-                case SoundId.Relic: return Clip("relic", 0.8f, 9, Chime);
-                case SoundId.Coin: return Clip("coin", 0.4f, 10, Coin);
-                case SoundId.Victory: return Clip("victory", 1.7f, 11, Release);
-                case SoundId.Defeat: return Clip("defeat", 2.2f, 12, Gong);
+                case SfxId.Click: return Clip("click", 0.07f, 1, Click);
+                case SfxId.NodeChoose: return Clip("node", 0.4f, 2, WoodBlock);
+                case SfxId.CardPlay: return Clip("card", 0.2f, 3, PaperSwish);
+                case SfxId.HanHit: return Clip("hanHit", 0.45f, 4, Drum);
+                case SfxId.MatchHit: return Clip("matchHit", 0.9f, 5, DrumAndBell);
+                case SfxId.PlayerHit: return Clip("playerHit", 0.45f, 6, Thud);
+                case SfxId.Ward: return Clip("ward", 0.55f, 7, Shimmer);
+                case SfxId.Enraged: return Clip("enraged", 0.9f, 8, Growl);
+                case SfxId.Relic: return Clip("relic", 0.8f, 9, Chime);
+                case SfxId.Coin: return Clip("coin", 0.4f, 10, Coin);
+                case SfxId.Victory: return Clip("victory", 1.7f, 11, Release);
+                case SfxId.Defeat: return Clip("defeat", 2.2f, 12, Gong);
                 default: return null;
             }
         }

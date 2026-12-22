@@ -7,25 +7,25 @@ using Neokteo.Game;
 namespace Neokteo.EditorTools
 {
     /// <summary>
-    /// 메뉴 Neokteo → Create Sound Bank: Assets/Data/SoundBank.asset을 만들고 빈 효과음 칸에
-    /// Assets/Audio/Kenney의 추천 소리를 넣은 뒤, Sounds 칸이 빈 GameDatabase에 연결한다.
-    /// 이미 채운 칸은 건드리지 않으므로 몇 번 눌러도 안전하다. 추천이 없는 칸은 비워 둔다 (임시 합성음).
+    /// 메뉴 Neokteo → Create Sound Bank: Assets/Data/SoundBank.asset을 만들고, 빈 칸에 소리 파일을 이름으로 넣은 뒤
+    /// Sounds 칸이 빈 GameDatabase에 연결한다. 이름 규칙은 AudioImportSettings에 있다.
+    /// - 효과음: Assets/Audio/Sfx의 SfxId snake_case 이름 (click, node_choose, han_hit…) → sfx○○ 칸
+    /// - 배경 음악: Assets/Audio/Bgm의 title, map1·map2…, combat, elite, boss, victory, defeat → bgm○○ 칸
+    /// 이미 채운 칸은 건드리지 않으므로 몇 번 눌러도 안전하다. 파일이 없는 효과음 칸은 비워 둔다 (임시 합성음).
     /// </summary>
     public static class SoundBankCreator
     {
         const string BankPath = "Assets/Data/SoundBank.asset";
-        const string Kenney = "Assets/Audio/Kenney";
 
-        /// <summary>칸 이름(SoundBankSO 필드) → 추천 소리 경로. 바꾸고 싶으면 에셋에서 직접 바꾼다.</summary>
-        static readonly Dictionary<string, string> Defaults = new Dictionary<string, string>
+        /// <summary>배경 음악 칸 이름 → 곡 파일 이름 (확장자 빼고, 대소문자 무시). 막별 지도는 map1, map2…</summary>
+        static readonly Dictionary<string, string> BgmNames = new Dictionary<string, string>
         {
-            { "click", Kenney + "/interface-sounds/click_002.ogg" },
-            { "nodeChoose", Kenney + "/impact-sounds/impactWood_light_002.ogg" },
-            { "cardPlay", Kenney + "/rpg-audio/bookFlip2.ogg" },
-            { "hanHit", Kenney + "/impact-sounds/impactSoft_heavy_000.ogg" },
-            { "matchHit", Kenney + "/impact-sounds/impactBell_heavy_000.ogg" },
-            { "playerHit", Kenney + "/impact-sounds/impactPunch_heavy_000.ogg" },
-            { "coin", Kenney + "/rpg-audio/handleCoins.ogg" },
+            { "bgmTitle", "title" },
+            { "bgmCombat", "combat" },
+            { "bgmElite", "elite" },
+            { "bgmBoss", "boss" },
+            { "bgmVictory", "victory" },
+            { "bgmDefeat", "defeat" },
         };
 
         [MenuItem("Neokteo/Create Sound Bank")]
@@ -42,18 +42,11 @@ namespace Neokteo.EditorTools
             }
 
             // 빈 칸만 채운다
+            EnsureFolders();
             var so = new SerializedObject(bank);
-            int filled = 0;
             var missing = new List<string>();
-            foreach (var kv in Defaults)
-            {
-                var prop = so.FindProperty(kv.Key);
-                if (prop == null || prop.objectReferenceValue != null) continue;
-                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(kv.Value);
-                if (clip == null) { missing.Add(kv.Value); continue; }
-                prop.objectReferenceValue = clip;
-                filled++;
-            }
+            int filled = FillSfx(so, missing);
+            int bgmFilled = FillBgm(so);
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(bank);
 
@@ -72,8 +65,83 @@ namespace Neokteo.EditorTools
             Selection.activeObject = bank;
             EditorGUIUtility.PingObject(bank);
 
-            Debug.Log($"[Neokteo] {BankPath} {(created ? "만듦" : "있음")} · 효과음 {filled}칸 채움 · GameDatabase {linked}개에 연결");
-            foreach (var m in missing) Debug.LogWarning("[Neokteo] 추천 소리를 찾지 못해 칸을 비워 둠: " + m);
+            Debug.Log($"[Neokteo] {BankPath} {(created ? "만듦" : "있음")} · 효과음 {filled}칸 · 배경 음악 {bgmFilled}칸 채움 · GameDatabase {linked}개에 연결");
+            if (missing.Count > 0)
+                Debug.Log($"[Neokteo] {AudioImportSettings.SfxFolder}에 없어 임시 합성음을 쓰는 효과음: {string.Join(", ", missing)}");
+        }
+
+        /// <summary>빈 배경 음악 칸에 Assets/Audio/Bgm의 곡을 이름으로 넣는다. 막별 지도는 칸이 비어 있을 때만 map1부터 이어진 만큼 채운다.</summary>
+        static void EnsureFolders()
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/Audio")) AssetDatabase.CreateFolder("Assets", "Audio");
+            if (!AssetDatabase.IsValidFolder(AudioImportSettings.BgmFolder)) AssetDatabase.CreateFolder("Assets/Audio", "Bgm");
+            if (!AssetDatabase.IsValidFolder(AudioImportSettings.SfxFolder)) AssetDatabase.CreateFolder("Assets/Audio", "Sfx");
+        }
+
+        /// <summary>폴더 안 소리 파일: 이름(확장자 빼고, 소문자) → 클립</summary>
+        static Dictionary<string, AudioClip> ClipsIn(string folder)
+        {
+            var clips = new Dictionary<string, AudioClip>();
+            foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { folder }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                if (clip != null) clips[System.IO.Path.GetFileNameWithoutExtension(path).ToLowerInvariant()] = clip;
+            }
+            return clips;
+        }
+
+        /// <summary>빈 효과음 칸(sfx + SfxId 이름)에 Assets/Audio/Sfx의 같은 이름(snake_case) 파일을 넣는다.</summary>
+        static int FillSfx(SerializedObject so, List<string> missing)
+        {
+            var clips = ClipsIn(AudioImportSettings.SfxFolder);
+            int filled = 0;
+            foreach (SfxId id in System.Enum.GetValues(typeof(SfxId)))
+            {
+                var prop = so.FindProperty("sfx" + id);
+                if (prop == null) { Debug.LogWarning("[Neokteo] SoundBankSO에 효과음 칸이 없음: sfx" + id); continue; }
+                if (prop.objectReferenceValue != null) continue;
+                string file = AudioImportSettings.FileName(id.ToString());
+                if (!clips.TryGetValue(file, out var clip)) { missing.Add(file); continue; }
+                prop.objectReferenceValue = clip;
+                filled++;
+            }
+            return filled;
+        }
+
+        static int FillBgm(SerializedObject so)
+        {
+            var clips = ClipsIn(AudioImportSettings.BgmFolder);
+
+            int filled = 0;
+            foreach (var kv in BgmNames)
+            {
+                var clipProp = so.FindProperty(kv.Key + ".clip");
+                if (clipProp == null || clipProp.objectReferenceValue != null) continue;
+                if (!clips.TryGetValue(kv.Value, out var clip)) continue;
+                clipProp.objectReferenceValue = clip;
+                if (kv.Value == "victory" || kv.Value == "defeat")   // 짧은 끝 곡은 한 번만
+                    so.FindProperty(kv.Key + ".playOnce").boolValue = true;
+                filled++;
+            }
+
+            var maps = so.FindProperty("bgmMapByAct");
+            if (maps != null && maps.arraySize == 0)
+            {
+                for (int act = 1; clips.TryGetValue("map" + act, out var clip); act++)
+                {
+                    maps.arraySize = act;
+                    var t = maps.GetArrayElementAtIndex(act - 1);
+                    t.FindPropertyRelative("clip").objectReferenceValue = clip;
+                    t.FindPropertyRelative("playOnce").boolValue = false;
+                    t.FindPropertyRelative("loopStart").floatValue = 0f;
+                    t.FindPropertyRelative("loopEnd").floatValue = 0f;
+                    t.FindPropertyRelative("gainDb").floatValue = 0f;
+                    t.FindPropertyRelative("fade").floatValue = 0f;
+                    filled++;
+                }
+            }
+            return filled;
         }
     }
 }

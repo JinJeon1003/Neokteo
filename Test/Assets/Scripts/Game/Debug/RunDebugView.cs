@@ -35,7 +35,6 @@ namespace Neokteo.Game
             var action = pending;
             pending = null;
             action();
-            if (run != null) run.Sync();
         }
 
         void NewRun()
@@ -138,7 +137,7 @@ namespace Neokteo.Game
                 }
                 GUILayout.Label(DebugText.UnitLine(engine, e));
                 if (engine.CanBlock(e) && GUILayout.Button($"공양: 정신력 -{engine.BlockCost(e)}로 막기", GUILayout.Width(220)))
-                    pending = () => engine.PayBlock(e);
+                    pending = () => run.PayBlock(e);
                 GUILayout.EndHorizontal();
             }
             GUILayout.Label($"전투 정신력 {engine.Sanity}/{engine.MaxSanity}  방어 {engine.Ward}  " +
@@ -153,14 +152,14 @@ namespace Neokteo.Game
                 int index = i;
                 GUI.enabled = engine.CanPlay(i);
                 if (GUILayout.Button($"{c.Name}\n신력 {c.Cost}\n{DebugText.CardText(c)}", GUILayout.Width(130), GUILayout.Height(90)))
-                    pending = () => engine.PlayCard(index, target);
+                    pending = () => run.PlayCard(index, target);
             }
             GUI.enabled = true;
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("턴 종료", GUILayout.Width(120), GUILayout.Height(36)))
-                pending = () => engine.EndTurn();
+                pending = () => run.EndTurn();
             GUILayout.EndHorizontal();
         }
 

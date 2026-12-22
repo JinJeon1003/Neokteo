@@ -34,7 +34,7 @@ namespace Neokteo.Game.UI
             v.drawPile.text = $"뽑을 카드 {e.Deck.DrawCount}";
             v.discardPile.text = $"버린 카드 {e.Deck.DiscardCount} · 소멸 {e.Deck.ExhaustCount}";
 
-            v.endTurn.OnClick(() => Do(e.EndTurn));
+            v.endTurn.OnClick(() => Do(run.EndTurn));
             BuildHand(e, v.hand);
         }
 
@@ -135,7 +135,7 @@ namespace Neokteo.Game.UI
             button.gameObject.SetActive(can);
             if (!can) return;
             button.Label.text = $"공양: 정신력 -{e.BlockCost(unit)}로 막기";
-            button.OnClick(() => Do(() => e.PayBlock(unit)));
+            button.OnClick(() => Do(() => run.PayBlock(unit)));
         }
 
         /// <summary>넋의 다음 행동 예고</summary>

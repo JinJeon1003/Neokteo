@@ -146,7 +146,7 @@ namespace Neokteo.Game.UI
                     if (choice >= 0)
                     {
                         int index = choice;
-                        UiKit.MakeClickable(node.disc, () => { Sfx(SoundId.NodeChoose); Do(() => run.ChooseNode(index)); });
+                        UiKit.MakeClickable(node.disc, () => { Sfx(SfxId.NodeChoose); Do(() => run.ChooseNode(index)); });
                         UiKit.HoverGrow(node.disc.rectTransform, 1.18f);
                         tip += "\n<color=#d9b45a>눌러서 이 길로 간다</color>";
                     }

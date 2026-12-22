@@ -239,7 +239,7 @@ namespace Neokteo.Core
         void CombatTurn()
         {
             var cb = run.Combat;
-            if (cb == null || cb.Phase != CombatPhase.PlayerTurn) { run.Sync(); return; }
+            if (cb == null || cb.Phase != CombatPhase.PlayerTurn) return;
 
             // 한 턴에 낼 수 있는 만큼 낸다
             for (int guard = 0; guard < 40 && cb.Phase == CombatPhase.PlayerTurn; guard++)
@@ -259,17 +259,16 @@ namespace Neokteo.Core
                     }
                 }
                 if (best < 0) break;
-                cb.PlayCard(best, bestEnemy);
+                run.PlayCard(best, bestEnemy);
             }
-            if (cb.Phase != CombatPhase.PlayerTurn) { run.Sync(); return; }
+            if (cb.Phase != CombatPhase.PlayerTurn) return;
 
-            PayBlocks(cb);
-            cb.EndTurn();
-            run.Sync();
+            PayBlocks(run, cb);
+            run.EndTurn();
         }
 
         /// <summary>공양: 막을 수 있는 호소가 아프면 정신력을 치르고 막는다. 가장 이득인 넋부터 본다.</summary>
-        static void PayBlocks(CombatEngine cb)
+        static void PayBlocks(RunController run, CombatEngine cb)
         {
             for (int guard = 0; guard < CombatEngine.MaxEnemies; guard++)
             {
@@ -285,7 +284,7 @@ namespace Neokteo.Core
                     if (saved - cost > bestGain) { bestGain = saved - cost; best = enemy; }
                 }
                 if (best == null) return;
-                cb.PayBlock(best);
+                run.PayBlock(best);
             }
         }
 

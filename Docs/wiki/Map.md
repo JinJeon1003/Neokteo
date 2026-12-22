@@ -47,9 +47,9 @@ flowchart TD
 
 ### 0. 언제, 무엇으로 만드나
 
-- 막에 들어설 때 `RunController`가 [`BuildActMap`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L539)으로 `MapGenerator.Generate`를 불러요. 지도 미리보기 창도 같은 함수를 써요.
+- 막에 들어설 때 `RunController`가 [`BuildActMap`](../../Test/Assets/Scripts/Core/Run/RunController.Nodes.cs#L66)으로 `MapGenerator.Generate`를 불러요. 지도 미리보기 창도 같은 함수를 써요.
 - 랜덤은 `SeedRandom(시드, RngMap, 막 번호, 0)`. **시드와 막이 같으면 지도도 항상 같아요.**
-- 보스는 그보다 먼저 [`PlanBoss()`](../../Test/Assets/Scripts/Core/Run/RunController.cs#L376)로 정해 넘겨요. 첫 클리어 전에는 막의 `StoryBossIndex` 보스로 고정, 그 뒤에는 막별 랜덤으로 후보 중 하나예요.
+- 보스는 그보다 먼저 [`PlanBoss()`](../../Test/Assets/Scripts/Core/Run/RunController.Nodes.cs#L13)로 정해 넘겨요. 첫 클리어 전에는 막의 `StoryBossIndex` 보스로 고정, 그 뒤에는 막별 랜덤으로 후보 중 하나예요.
 - 규칙은 `RuleSet.ForAct(막)`. 막 에셋에 층·가로 칸·길 수가 있으면 그 막만 모양이 달라져요.
 
 층의 역할 (0부터 셈, 구간은 [`BandOf`](../../Test/Assets/Scripts/Core/Run/MapGenerator.cs#L284)):

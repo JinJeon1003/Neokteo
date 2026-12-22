@@ -43,14 +43,14 @@ namespace Neokteo.Game.UI
             }
             bool defeat = run.Phase == RunPhase.Defeat;
             yield return new WaitForSeconds(defeat ? end : Mathf.Max(end, 0.45f));
-            if (defeat) { Banner("정신을 잃었다…", Pal.Danger); Sfx(SoundId.Defeat); }
+            if (defeat) { Banner("정신을 잃었다…", Pal.Danger); Sfx(SfxId.Defeat); }
             else
             {
                 var last = events.FindLast(x => x.Type == CombatEventType.EnemyDefeated);
                 var slot = last != null ? SlotAt(last.EnemyIndex) : null;
                 if (slot != null) StartCoroutine(DissolveRoutine(slot.enemy, 0.8f));
                 Banner("한이 풀렸다", Pal.Gold);
-                Sfx(SoundId.Victory);
+                Sfx(SfxId.Victory);
             }
 
             yield return new WaitForSeconds(CombatEndHold);
@@ -128,7 +128,7 @@ namespace Neokteo.Game.UI
             {
                 string text = dGold > 0 ? $"엽전 +{dGold}" : $"엽전 {dGold}";
                 afterBuild.Add(() => Float(goldRt, text, Pal.Gold, 34));
-                if (dGold > 0) Sfx(SoundId.Coin);
+                if (dGold > 0) Sfx(SfxId.Coin);
             }
 
             if (!s.InCombat && !inCombat)
@@ -183,7 +183,7 @@ namespace Neokteo.Game.UI
                 {
                     case CombatEventType.CardPlayed:
                         if (held) SendPlayedCard(e.HandIndex);
-                        Sfx(SoundId.CardPlay);
+                        Sfx(SfxId.CardPlay);
                         if (cardHits)
                         {
                             Lunge(playerRt, 1f, 70f);   // 한을 깎는 카드: 방울을 흔들며 달려든다
@@ -210,7 +210,7 @@ namespace Neokteo.Game.UI
                         Burst(enemyRt, Pal.Agitation, ImpactDelay + 0.25f);
                         Shake(enemyRt, ImpactDelay + 0.25f, 12f);
                         StartCoroutine(Delayed(ImpactDelay + 0.3f, () => Banner("넋이 폭주한다", Pal.Agitation)));
-                        Sfx(SoundId.Enraged, ImpactDelay + 0.15f);
+                        Sfx(SfxId.Enraged, ImpactDelay + 0.15f);
                         break;
 
                     case CombatEventType.RelicTriggered:   // 위 상태 줄의 유물이 번쩍이고 달래 위에 이름이 뜬다
@@ -221,7 +221,7 @@ namespace Neokteo.Game.UI
                             Shake(chip, 0f, 6f);
                         }
                         FloatLater(playerRt, $"[{e.Text}]", Pal.Gold, 28, 0.15f);
-                        Sfx(SoundId.Relic, 0.1f);
+                        Sfx(SfxId.Relic, 0.1f);
                         break;
                     }
 
@@ -240,7 +240,7 @@ namespace Neokteo.Game.UI
                         bool big = matched;
                         bool updateBar = e.Type == CombatEventType.EnemyDamaged && !phaseChanged.Contains(e.EnemyIndex);
                         Slash(enemyRt, Pal.Gold, ImpactDelay);
-                        Sfx(big ? SoundId.MatchHit : SoundId.HanHit, ImpactDelay);
+                        Sfx(big ? SfxId.MatchHit : SfxId.HanHit, ImpactDelay);
                         if (enemyFigure != null && e.Type == CombatEventType.EnemyDamaged) enemyFigure.Play(FigurePose.Hit, ImpactDelay);
                         HitTint(enemyRt, Color.white, ImpactDelay);
                         Shake(enemyRt, ImpactDelay);
@@ -256,7 +256,7 @@ namespace Neokteo.Game.UI
 
                     case CombatEventType.WardGained:
                         Burst(playerRt, Pal.Ward, 0f);
-                        Sfx(SoundId.Ward);
+                        Sfx(SfxId.Ward);
                         Float(sanityRt, $"방어 +{e.Amount}", Pal.Ward, 36);
                         break;
 
@@ -285,7 +285,7 @@ namespace Neokteo.Game.UI
                         var hit = e;
                         float at = ImpactDelay + hitCount++ * HitInterval;   // 여러 번 맞으면 한 대씩 차례로
                         PlayerHitFx(hit.Amount, hit.Absorbed, at);
-                        Sfx(SoundId.PlayerHit, at);
+                        Sfx(SfxId.PlayerHit, at);
                         StartCoroutine(Delayed(at, () => SetSanityBar(hit.Remaining, hit.Max)));
                         end = Mathf.Max(end, at + 0.3f);
                         break;
@@ -305,7 +305,7 @@ namespace Neokteo.Game.UI
                         Burst(enemyRt, Pal.Exhausted, turnAt + ImpactDelay + 0.5f);
                         StartCoroutine(Delayed(turnAt + ImpactDelay + 0.5f, () => { if (enemyFigure != null) enemyFigure.Play(FigurePose.Hit); }));
                         StartCoroutine(Delayed(turnAt + ImpactDelay + 0.6f, () => Banner("넋이 탈진했다", Pal.Exhausted)));
-                        Sfx(SoundId.MatchHit, turnAt + ImpactDelay + 0.5f);
+                        Sfx(SfxId.MatchHit, turnAt + ImpactDelay + 0.5f);
                         end = Mathf.Max(end, turnAt + ImpactDelay + 0.8f);
                         break;
 
@@ -320,7 +320,7 @@ namespace Neokteo.Game.UI
                     case CombatEventType.TalismanPlaced:
                         Burst(playerRt, Pal.CardTalisman, 0.1f);
                         FloatLater(playerRt, $"부적: {e.Text}", Pal.CardTalisman, 28, 0.15f);
-                        Sfx(SoundId.Ward, 0.1f);
+                        Sfx(SfxId.Ward, 0.1f);
                         if (!held)
                         {
                             var placed = TalismanSlot(e);
@@ -336,7 +336,7 @@ namespace Neokteo.Game.UI
                             Burst(talisman, Pal.Gold, 0f);
                             Shake(talisman, 0f, 5f);
                         }
-                        Sfx(SoundId.Relic);
+                        Sfx(SfxId.Relic);
                         break;
                     }
 

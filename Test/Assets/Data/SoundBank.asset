@@ -12,22 +12,58 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08fa94894596f2140b71918425a50fd8, type: 3}
   m_Name: SoundBank
   m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.SoundBankSO
-  bgmTitle: {fileID: 0}
+  bgmTitle:
+    clip: {fileID: 0}
+    playOnce: 0
+    loopStart: 0
+    loopEnd: 0
+    gainDb: 0
+    fade: 0
   bgmMapByAct: []
-  bgmCombat: {fileID: 0}
-  bgmElite: {fileID: 0}
-  bgmBoss: {fileID: 0}
-  bgmVictory: {fileID: 0}
-  bgmDefeat: {fileID: 0}
-  click: {fileID: 8300000, guid: 32af2f82601809941ac4d14ccac4dcc6, type: 3}
-  nodeChoose: {fileID: 8300000, guid: b56068ec90853ef49a74745e87a41031, type: 3}
-  cardPlay: {fileID: 8300000, guid: 094d6e54c20daa3478807b8e41a1ef6e, type: 3}
-  hanHit: {fileID: 8300000, guid: 6a05c10585bce324bbb9be7c9b9e1523, type: 3}
-  matchHit: {fileID: 8300000, guid: c09304266f2b3d94e81b3cac3e8ce1f2, type: 3}
-  playerHit: {fileID: 8300000, guid: 1b34a2a22112ebb46ad4f7242ec117eb, type: 3}
-  ward: {fileID: 0}
-  enraged: {fileID: 0}
-  relic: {fileID: 0}
-  coin: {fileID: 8300000, guid: 02f8293429e6593419f52da9e11bac9f, type: 3}
-  victory: {fileID: 0}
-  defeat: {fileID: 0}
+  bgmCombat:
+    clip: {fileID: 0}
+    playOnce: 0
+    loopStart: 0
+    loopEnd: 0
+    gainDb: 0
+    fade: 0
+  bgmElite:
+    clip: {fileID: 0}
+    playOnce: 0
+    loopStart: 0
+    loopEnd: 0
+    gainDb: 0
+    fade: 0
+  bgmBoss:
+    clip: {fileID: 0}
+    playOnce: 0
+    loopStart: 0
+    loopEnd: 0
+    gainDb: 0
+    fade: 0
+  bgmVictory:
+    clip: {fileID: 0}
+    playOnce: 1
+    loopStart: 0
+    loopEnd: 0
+    gainDb: 0
+    fade: 0
+  bgmDefeat:
+    clip: {fileID: 0}
+    playOnce: 1
+    loopStart: 0
+    loopEnd: 0
+    gainDb: 0
+    fade: 0
+  sfxClick: {fileID: 8300000, guid: a39661cd114631a4b80a8e389b9b5b78, type: 3}
+  sfxNodeChoose: {fileID: 8300000, guid: f07d16ea18c48b84580053a30801fba1, type: 3}
+  sfxCardPlay: {fileID: 8300000, guid: aed550bc64ccbf94393053ce4d9a34d3, type: 3}
+  sfxHanHit: {fileID: 8300000, guid: abca313f36888ae45ae8ad56a86969bf, type: 3}
+  sfxMatchHit: {fileID: 8300000, guid: f5cbe8f2e4723da4ab40e582f6cb7d8c, type: 3}
+  sfxPlayerHit: {fileID: 8300000, guid: 691e5ff228782be4994900330d4614e6, type: 3}
+  sfxWard: {fileID: 0}
+  sfxEnraged: {fileID: 0}
+  sfxRelic: {fileID: 0}
+  sfxCoin: {fileID: 8300000, guid: ca87c194cdace354f98816493d5ef0e8, type: 3}
+  sfxVictory: {fileID: 0}
+  sfxDefeat: {fileID: 0}

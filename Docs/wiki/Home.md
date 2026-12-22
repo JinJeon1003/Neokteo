@@ -61,6 +61,7 @@ flowchart LR
 | [저장과 시드](Save.md) | 체크포인트, 막·층·칸별 랜덤, 불러오기 |
 | [데이터 파이프라인](Data.md) | CSV·구글 시트 → 에셋 → Core Def, `RuleSet` |
 | [화면](Screen.md) | `RunView` 다시 그리기, `Do()`, 전투 이벤트 → 연출, 소리 |
+| [배경 음악](Bgm.md) | 곡 넣는 법, 반복 구간·한 번 재생·음량 칸, ACE-Step 프롬프트 |
 | [에디터 도구](EditorTools.md) | 카드 에디터, 밸런스 시뮬레이션, 봇의 판단 방식 |
 | [빌드와 Jenkins](Build.md) | 빌드 메뉴, 배치모드 명령, Jenkins 설치·작업 설정 |
 

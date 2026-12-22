@@ -14,7 +14,7 @@ namespace Neokteo.Game.UI
         void InitAudio()
         {
             sound = AudioService.Create(gameObject, database != null ? database.sounds : null);
-            UiButton.Clicked = () => Sfx(SoundId.Click);
+            UiButton.Clicked = () => Sfx(SfxId.Click);
         }
 
         void OnDestroy()
@@ -23,9 +23,9 @@ namespace Neokteo.Game.UI
             CoreLog.OnWarning -= LogCoreWarning;
         }
 
-        void Sfx(SoundId id, float delay = 0f, float volume = 1f)
+        void Sfx(SfxId id, float delay = 0f, float volume = 1f)
         {
-            if (sound != null) sound.Play(id, delay, volume);
+            if (sound != null) sound.PlaySfx(id, delay, volume);
         }
 
         void Bgm(BgmId id)

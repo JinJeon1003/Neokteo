@@ -29,7 +29,7 @@ Assets/Scripts/
   Game/          Unity 쪽 코드 (asmdef: Neokteo.Game → Core, UnityEngine.UI 참조)
     Data/        ScriptableObject 정의 (*DataSO, GameDatabaseSO, RulesSO)
     Save/        SaveService
-    Audio/       AudioService(배경 음악 페이드·효과음·볼륨), SynthSounds(빈 칸용 임시 합성음)
+    Audio/       AudioService(배경 음악 페이드·반복 구간·효과음·볼륨), SynthSfx(빈 칸용 임시 합성음)
     Debug/       예전 글자 화면 (RunDebugView, CombatDebugView, DebugText)
     UI/RunView/  런 화면 (RunView partial: ○○Screen, HandView, CombatPlayback, ScreenFx)
     UI/Widgets/  화면 조각 (CardWidget, UiText, DallaeFigure, EnemyFigure, EnemyLookView, RelicIcon, PoseArt, Sway, Drip, SpiritShimmer, 프리팹 조각 CardView·RelicView·UiButton·GaugeView·UiChip·EmotionBadgeView, Atmosphere, DangerVignette)
@@ -66,8 +66,9 @@ DataSheets/     엑셀로 고치는 수치 시트 (cards / enemies / groups / re
 ## 핵심 구조
 - `RunController` (Core): 런 상태 머신.
   `RunPhase` = Map / Combat / Reward / Rest / Event / Shop / CardPick / Victory / Defeat / RelicPick (1·2막 보스 승리 뒤 유물 `BossRelicChoices`개 중 하나 → 카드 보상).
-  입력 메서드: `ChooseNode`, `PickReward`, `SkipReward`, `PickRelic`, `SkipRelic`, `RestChoose`, `EventChoose`, `BuyItem`, `BuyRemove`, `BuyPurify`, `LeaveShop`, `PickDeckCard`, `CancelPick`.
-  **전투 입력 뒤에는 반드시 `Sync()`를 호출**해야 전투 종료가 반영된다.
+  입력 메서드: `ChooseNode`, `PlayCard`, `EndTurn`, `PayBlock`, `PickReward`, `SkipReward`, `PickRelic`, `SkipRelic`, `RestChoose`, `EventChoose`, `BuyItem`, `BuyRemove`, `BuyPurify`, `LeaveShop`, `PickDeckCard`, `CancelPick`.
+  **전투 입력은 `RunController`의 `PlayCard`·`EndTurn`·`PayBlock`으로** 한다 (안에서 `Sync()`로 전투 종료를 반영, `Sync`는 private). 화면·봇은 `run.Combat`을 읽기만 한다 (런 없는 `CombatDebugView`만 엔진을 직접 부른다).
+  기능별 partial 파일: `RunController.cs`(상태·생성·랜덤·저장·유물/엽전 도우미), `.Nodes`(막·지도·칸 들어가기·쉼터·상점·이벤트), `.Combat`(전투 시작·끝·입력·치트), `.Reward`(보상·보스 유물·덱 카드 고르기).
 - `CombatEngine` (Core): 덱 전투. `PlayCard`, `EndTurn`, `PayBlock`, `CanPlay`.
   기능별 partial 파일: `CombatEngine.cs`(상태·턴 흐름), `.PlayCard`(카드 사용 단계·내 피해), `.Enemy`(넋 행동·호소·공양), `.States`(공명·격앙·탈진·부적), `.Gimmicks`(쌓임·소환·단계 전환). 카드 처리 순서는 모든 카드가 같고 `PlayCard`에 단계로 적혀 있다.
   넋 하나의 상태는 `EnemyUnit`(한·감정·격앙·탈진·기믹·예고), 엔진은 `Enemies` 목록(최대 `MaxEnemies` 3)과 `Target`(남은 넋 중 가장 왼쪽)을 갖는다. `PlayCard(손패, 넋)`·`PayBlock(넋)`은 대상을 비우면 `Target`. 넋은 왼쪽부터 행동하고 모두 떠나야(`Down`) 승리, 이벤트의 `EnemyIndex`가 어느 넋인지 알려 준다. 지도의 일반 전투 칸 일부가 넋 묶음(`MapNode.Group`)이 되고 이벤트 전투는 아직 하나만 나온다(치트 창 "넋 2명/3명과 싸우기"로도 시험), 넋의 상태는 `EnemyUnit`에서 읽는다. 봇(`AutoPlayer`)은 카드와 넋의 짝마다 점수를 매겨 고른다.
@@ -132,7 +133,8 @@ DataSheets/     엑셀로 고치는 수치 시트 (cards / enemies / groups / re
   탭마다 CSV로 받아 `DataSheets/*.csv`에 쓰고 바로 가져오기를 한다. 하나라도 받기에 실패하면 아무것도 쓰지 않는다.
   시트 주소·탭 gid는 **구글 시트 연결 설정…** 창에서 넣고, 이 PC의 EditorPrefs에만 저장한다 (git에 올리지 않는다).
   구글 시트가 기준이면 로컬 CSV는 직접 고치지 않는다 (다음 받기 때 덮인다). 에셋 → 구글 시트 방향은 없다 (내보낸 CSV를 수동 업로드).
-- **Neokteo → Create Sound Bank**: `Assets/Data/SoundBank.asset`을 만들고 빈 효과음 칸에 `Assets/Audio/Kenney`(CC0)의 추천 소리를 넣은 뒤 Sounds 칸이 빈 GameDatabase에 연결한다. 채운 칸은 덮어쓰지 않는다.
+- **Neokteo → Create Sound Bank**: `Assets/Data/SoundBank.asset`을 만들고 빈 칸에 소리 파일을 **파일 이름으로** 넣은 뒤 Sounds 칸이 빈 GameDatabase에 연결한다. 채운 칸은 덮어쓰지 않는다.
+  효과음 `Assets/Audio/Sfx/<SfxId를 snake_case>`(click, node_choose…, 출처는 같은 폴더 `Sources.txt`) → `sfx○○` 칸, 배경 음악 `Assets/Audio/Bgm/`(title, map1·map2…, combat, elite, boss, victory, defeat) → `bgm○○` 칸. 이름 규칙과 처음 가져올 때 설정은 `Editor/AudioImportSettings`.
 - **Neokteo → 카드 에디터**: 카드를 게임과 같은 모양(`CardWidget`을 미리보기 씬에 그림)으로 기본형·강화형을 나란히 보고, 시트 값·효과 해석·시뮬레이션 통계(BalanceReport)를 본다.
   설명이 넘치면 경고. 수치는 읽기 전용이고 그림(Art)만 여기서 바꾼다. "새 카드 줄 만들기" 탭은 칸을 채우면 cards.csv 줄과 구글 시트 줄(탭 구분)을 만들어 복사만 한다 (파일에 쓰지 않음).
 - **Neokteo → 지도 미리보기**: 시드·막으로 게임과 같은 지도(`RunController.BuildActMap`·`PickBoss`)를 그려 보고, 지표(`Core/Run/MapMetrics`: 층별 칸 수·가로 폭·길 수·갈림길·고를 것 없는 최장 구간·길별 칸 종류 수·이벤트/상점 없는 길·넋 한 합)를 본다.
@@ -141,8 +143,10 @@ DataSheets/     엑셀로 고치는 수치 시트 (cards / enemies / groups / re
 - **Neokteo → 밸런스 시뮬레이션 (200런)**: 지금 에셋 데이터로 자동 플레이 봇(`Core/Sim/AutoPlayer`)을 시드 1000부터 200번 돌려 `Test/BalanceReport/report.json`(git 제외)에 통계(승률·사망 원인·층별 정신력/동티·넋별 피해·카드 집기/내기·유물)를 쓴다. 집계는 `Core/Sim/BalanceSim`. 봇은 단순 규칙이라 상대 비교용이다.
 - **Neokteo → Create Rules Asset**: `Assets/Data/Rules.asset`(밸런스 수치)을 만들고 Rules 칸이 빈 GameDatabase에 연결한다. 데이터 생성 메뉴도 함께 연결한다.
   지도 항목(`MapFloors`·`MapLanes`·`MapPaths`·칸 종류 비율·`EliteMinFloor`)을 바꾸면 진행 중인 저장은 이어할 수 없다 (안내 후 거부).
-- 소리: `SoundBankSO`(Create → Neokteo → Sound Bank)를 GameDatabase의 Sounds 칸에 연결한다. 효과음 칸이 비면 `SynthSounds` 임시 합성음, 음악 칸이 비면 조용하다.
-  효과음은 `SoundId`(끝에 추가), RunView에서 `Sfx(id, delay)`로 전투 이벤트 연출과 같은 자리에서 낸다. 배경 음악은 `UpdateBgm`이 단계·칸 종류로 고른다.
+- 소리: `SoundBankSO`(Create → Neokteo → Sound Bank)를 GameDatabase의 Sounds 칸에 연결한다. 효과음 칸이 비면 `SynthSfx` 임시 합성음, 음악 칸이 비면 조용하다.
+  이름: 시스템은 Audio(`AudioService`, `Assets/Audio`), 칸 모음·조절 창은 Sound(`SoundBankSO`, `SoundPanelView`), 종류는 Bgm/Sfx(`BgmId`·`BgmTrack`·`PlayBgm`, `SfxId`·`PlaySfx`).
+  배경 음악 칸(`BgmTrack`)은 한 번 재생·반복 구간·음량 보정·페이드를 가진다 (곡 넣는 법·ACE-Step 프롬프트는 `Docs/wiki/Bgm.md`).
+  효과음은 `SfxId`(끝에 추가, `SoundBankSO`의 `sfx○○` 칸·`SynthSfx`도 함께), RunView에서 `Sfx(id, delay)`로 전투 이벤트 연출과 같은 자리에서 낸다. 배경 음악은 `UpdateBgm`이 단계·칸 종류로 고른다.
 - `CardDataSO`와 `EnemyDataSO`의 **Art** 칸에 스프라이트를 넣으면 그 그림이 나오고, 비우면 임시 그림이 나온다.
 - 유물 아이콘(`RelicIcon`): `RelicDataSO`의 **Art**가 있으면 그 그림, 없으면 **Glyph**(한자 한 글자, 비면 효과 종류별 기본 글자)를 동그란 패에 넣는다. 테두리 색은 시작 보너스형 금빛·전투 발동형 붉은빛·이벤트 전용 푸른 불. 둘 다 시트에 없고 에셋에서 관리한다.
 - 전투 무대의 인물은 자세(`FigurePose`: 기본·공격·기운·맞음)마다 그림을 바꾼다 (`PoseArt`, 빈 자세는 기본 그림).
