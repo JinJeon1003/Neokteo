@@ -105,6 +105,7 @@ namespace Neokteo.Core
 
         // ================================================================ 턴 흐름
 
+        /// <summary>넋 하나와 마주하는 전투. 아래 생성자에 넋 하나짜리 목록으로 넘긴다.</summary>
         public CombatEngine(IEnumerable<CardDef> deckCards, EnemyDef enemy, int sanity, int maxSanity, Random rng,
                             int startAgitation = 0, RuleSet rules = null)
             : this(deckCards, new[] { enemy }, sanity, maxSanity, rng, startAgitation, rules) { }
@@ -151,6 +152,10 @@ namespace Neokteo.Core
             }
         }
 
+        /// <summary>
+        /// 내 턴 시작: 신력을 채우고(남은 신력은 이월되지 않는다) 손패를 뽑은 뒤, 푸른 불의 방어와 지속 부적이 차례로 발동한다.
+        /// 매달림(drawPenalty)으로 줄어든 장수는 이번 한 번만 적용된다. 부적이 마지막 넋을 보내면 여기서 승리할 수도 있다.
+        /// </summary>
         void StartTurn()
         {
             Power = PowerPerTurn;
@@ -202,13 +207,13 @@ namespace Neokteo.Core
         /// <summary>넋 하나의 차례: 예고한 행동 → 소환수 → 쌓임 → 소환 → 방어 쌓기. 도중에 내가 쓰러지면 멈춘다.</summary>
         void EnemyAct(EnemyUnit enemy)
         {
-            if (enemy.ExhaustedTurnsLeft > 0)
+            if (enemy.StaggeredTurnsLeft > 0)
             {
                 // 탈진한 넋은 이번 차례에 아무것도 하지 않는다 (예고된 행동은 지나간다)
                 Say(enemy, "넋이 탈진해 아무것도 하지 못한다.");
                 Emit(CombatEventType.EnemyIdle, enemy: enemy);
-                enemy.ExhaustedTurnsLeft--;
-                if (enemy.ExhaustedTurnsLeft == 0)
+                enemy.StaggeredTurnsLeft--;
+                if (enemy.StaggeredTurnsLeft == 0)
                 {
                     Say(enemy, "넋이 기운을 되찾는다.");
                     Emit(CombatEventType.EnemyRecovered, enemy: enemy);
@@ -235,12 +240,13 @@ namespace Neokteo.Core
             }
             if (enemy.ExposedTurnsLeft > 0) enemy.ExposedTurnsLeft--;
 
-            enemy.intentBlocked = false;
+            enemy.intentAppeased = false;
             enemy.intentIndex++;
         }
 
         // ================================================================ 유물
 
+        /// <summary>가진 유물 중 이 효과의 양을 모두 더한다 (같은 효과는 겹친다). 없으면 0.</summary>
         int RelicSum(RelicEffectType type)
         {
             int sum = 0;
@@ -293,6 +299,7 @@ namespace Neokteo.Core
             return normal;
         }
 
+        /// <summary>넋의 대사를 차례로 내보낸다: 기록에는 글 그대로, 화면에는 화자를 나눈 Speech 이벤트로.</summary>
         void SayLines(EnemyUnit enemy, string[] lines)
         {
             if (lines == null) return;
@@ -303,6 +310,7 @@ namespace Neokteo.Core
             }
         }
 
+        /// <summary>전투 기록에 한 줄 적는다 (OnLog). 연출에는 쓰지 않는다. 연출은 Emit으로 알린다.</summary>
         void Say(string message)
         {
             OnLog?.Invoke(message);
@@ -314,6 +322,10 @@ namespace Neokteo.Core
             Say(enemies.Count > 1 ? $"({enemy.Index + 1}번 {enemy.Def.Name}) {message}" : message);
         }
 
+        /// <summary>
+        /// 일어난 일을 화면에 알린다 (OnEvent). 종류마다 채우는 칸은 CombatEventType 주석을 따른다.
+        /// enemy를 비우면 넋과 상관없는 일(EnemyIndex = -1)이 된다.
+        /// </summary>
         void Emit(CombatEventType type, int amount = 0, int absorbed = 0, int remaining = 0, int max = 0,
                   HitSource source = HitSource.Enemy, int index = 0, string text = null, int before = 0, EnemyUnit enemy = null)
         {

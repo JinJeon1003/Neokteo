@@ -19,7 +19,7 @@
 | `공명+1` `공명-1` `격앙+1` | 공명·격앙 바꾸기 (부호 필수) | `Gain` |
 | `공명당한2` `격앙당한6` `부적당방어3` | 낸 순간의 공명·격앙·부적 수 1당 | `Gain` + `Per` |
 | `폭주시키기` | 넋을 바로 폭주 | `ForceEnrage` |
-| `탈진시키기` | 넋을 탈진 | `ExhaustEnemy` |
+| `탈진시키기` | 넋을 탈진 | `StaggerEnemy` |
 | `전체` | 이 카드의 한 피해를 남은 넋 모두에게. 감정 판정·격앙·나머지 효과는 고른 넋에게만 | `HitAll` |
 | `감정=원망` | 넋의 감정 바꾸기 | `SetEmotion` |
 | `부적[방어3]` | 내 턴마다 방어 3 | `Talisman` |
@@ -34,7 +34,7 @@
 
 ## 계산 방식
 
-카드를 내는 순서는 [전투 › 카드 한 장을 내면](Combat.md#카드-한-장을-내면)에 있어요. 조건과 비례는 [`PlayContext`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L45)가 판단해요.
+카드를 내는 순서는 [전투 › 카드 한 장을 내면](Combat.md#카드-한-장을-내면)에 있어요. 조건과 비례는 [`PlayContext`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L49)가 판단해요.
 
 - **조건** (`Active`): 맞춤/어긋남은 이 카드의 감정 판정, 폭주/탈진은 **낸 순간** 넋의 상태.
 - **비례** (`Scaled`, 합은 `Sum`): `Amount × 낸 순간의 값`. 카드가 바꾸는 공명·격앙은 계산 **뒤에** 반영돼요.
@@ -44,7 +44,7 @@
 
 ## 지속 부적
 
-[`PlaceTalisman`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.States.cs#L87), [`TriggerTalismans`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.States.cs#L103), [`TickTalismans`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.States.cs#L127)
+[`PlaceTalisman`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.States.cs#L89), [`TriggerTalismans`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.States.cs#L105), [`TickTalismans`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.States.cs#L129)
 
 | 종류 | 언제 | 효과 |
 |---|---|---|
@@ -60,7 +60,7 @@
 ## 카드 설명
 
 - `CardDef.Description`이 비어 있으면 화면이 고정 칸과 효과로 설명을 만들어요.
-- 효과 부분은 [`CardEffectText.Describe`](../../Test/Assets/Scripts/Core/Combat/CardEffectText.cs#L183)가 써요 (예: "감정이 맞으면 카드 1장 뽑기").
+- 효과 부분은 [`CardEffectText.Describe`](../../Test/Assets/Scripts/Core/Combat/CardEffectText.cs#L189)가 써요 (예: "감정이 맞으면 카드 1장 뽑기").
 
 ## 계열
 
@@ -74,8 +74,8 @@
 1. `CardEffectKind` / `EffectStat` / `EffectScale` / `EffectCondition` / `TalismanKind` 중 맞는 곳에 값을 늘려요.
 2. `CardEffectText`의 파서(`ParseBody`·`ParseTalisman`), `Format`, `Describe`를 고쳐요.
 3. 전투에 처리를 넣고, 필요하면 전투 이벤트를 늘려요.
-   - 조건·비례 기준: [`PlayContext`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L45)의 `Active`·`Scaled` (낸 순간의 값이 더 필요하면 생성자에서 기억)
-   - 더하는 값: [`DealCardDamage`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L161) 또는 [`GainFromCard`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L182)
+   - 조건·비례 기준: [`PlayContext`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L49)의 `Active`·`Scaled` (낸 순간의 값이 더 필요하면 생성자에서 기억)
+   - 더하는 값: [`DealCardDamage`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L166) 또는 [`GainFromCard`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L187)
    - 상태 바꾸기: [`ApplyStateEffects`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.States.cs#L9)
    - 부적 종류: 발동하는 자리 (`TriggerTalismans`, 호소 감소는 `WailDamage`)
 4. 봇(`AutoPlayer`)의 `EffectValueInDeck`·`StateEffectScore`가 새 효과의 값을 알게 해요. 안 그러면 봇이 그 카드를 무시해요.

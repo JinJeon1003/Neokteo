@@ -48,7 +48,7 @@ namespace Neokteo.Game.UI
                 case RelicEffectType.MatchWard: return "鏡";
                 case RelicEffectType.MissGuard: return "結";
                 case RelicEffectType.LowSanityDamage: return "血";
-                case RelicEffectType.OfferingDiscount: return "器";
+                case RelicEffectType.AppeaseDiscount: return "器";
                 case RelicEffectType.TurnPowerBurden: return "負";
                 default: return "寶";
             }

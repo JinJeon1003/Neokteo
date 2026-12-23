@@ -18,15 +18,15 @@ namespace Neokteo.Core
         [Description("런 시작 정신력(최대)")] public int StartSanity = 30;
         [Description("감정이 맞을 때 한 감소 배율")] public double MatchMultiplier = 1.5;
         [Description("격앙 1단계당 호소 피해 증가")] public int AgitationAttackBonus = 2;
-        [Description("격앙이 이 값에 닿으면 넋이 폭주한다 (다음 호소에 배율을 곱하고 격앙 0). 0이면 폭주 없음")] public int AgitationBurstAt = 3;
-        [Description("폭주한 넋의 호소 피해 배율")] public double AgitationBurstMultiplier = 2.0;
+        [Description("격앙이 이 값에 닿으면 넋이 폭주한다 (다음 호소에 배율을 곱하고 격앙 0). 0이면 폭주 없음")] public int EnrageAt = 3;
+        [Description("폭주한 넋의 호소 피해 배율")] public double EnrageMultiplier = 2.0;
         [Description("정신력이 최대의 이 % 이하이면 위기 (위기 유물 발동, 화면 가장자리 경고)")] public int LowSanityPercent = 30;
         [Description("무거운 짐 유물(턴마다 신력+)을 가지면 넋이 이 격앙으로 시작한다")] public int BurdenStartAgitation = 1;
         [Description("빚 1당 동티 증가량")] public int DongtiPerDebt = 10;
         [Description("공명 최대치 (감정이 맞으면 +1, 전투마다 0에서 시작)")] public int ResonanceMax = 10;
         [Description("감정이 어긋나면 줄어드는 공명")] public int ResonanceMissLoss = 1;
-        [Description("폭주한 호소를 방어로 다 막으면 넋이 탈진하는 턴 수 (탈진: 행동하지 않고 받는 한 피해 배율). 0이면 탈진 없음")] public int ExhaustTurns = 1;
-        [Description("탈진한 넋이 받는 한 피해 배율")] public double ExhaustDamageMultiplier = 2.0;
+        [Description("폭주한 호소를 방어로 다 막으면 넋이 탈진하는 턴 수 (탈진: 행동하지 않고 받는 한 피해 배율). 0이면 탈진 없음")] public int StaggerTurns = 1;
+        [Description("탈진한 넋이 받는 한 피해 배율")] public double StaggerDamageMultiplier = 2.0;
         [Description("한 번에 놓을 수 있는 지속 부적 수 (넘치면 가장 오래된 부적이 사라진다)")] public int TalismanMax = 3;
 
         // ---- 지도 (바꾸면 지도 모양이 달라져 진행 중인 저장은 이어할 수 없다) ----
@@ -193,10 +193,10 @@ namespace Neokteo.Core
             PowerPerTurn = Clamp(nameof(PowerPerTurn), PowerPerTurn, 0, 99);
             StartSanity = Clamp(nameof(StartSanity), StartSanity, 1, 999);
             if (MatchMultiplier < 0) { fixes.Add($"{nameof(MatchMultiplier)} {MatchMultiplier}→0"); MatchMultiplier = 0; }
-            AgitationBurstAt = Clamp(nameof(AgitationBurstAt), AgitationBurstAt, 0, 99);
+            EnrageAt = Clamp(nameof(EnrageAt), EnrageAt, 0, 99);
             LowSanityPercent = Clamp(nameof(LowSanityPercent), LowSanityPercent, 0, 100);
             BurdenStartAgitation = Clamp(nameof(BurdenStartAgitation), BurdenStartAgitation, 0, 99);
-            if (AgitationBurstMultiplier < 1) { fixes.Add($"{nameof(AgitationBurstMultiplier)} {AgitationBurstMultiplier}→1"); AgitationBurstMultiplier = 1; }
+            if (EnrageMultiplier < 1) { fixes.Add($"{nameof(EnrageMultiplier)} {EnrageMultiplier}→1"); EnrageMultiplier = 1; }
             MapFloors = Clamp(nameof(MapFloors), MapFloors, 4, 30);   // 첫 층 전투 + 쉼터 층 + 보스 + 최소 1층
             MapLanes = Clamp(nameof(MapLanes), MapLanes, 2, 15);
             MapPaths = Clamp(nameof(MapPaths), MapPaths, 2, 20);
@@ -204,7 +204,7 @@ namespace Neokteo.Core
             BossRelicChoices = Clamp(nameof(BossRelicChoices), BossRelicChoices, 0, 10);
             FamilyRewardBonusPercent = Clamp(nameof(FamilyRewardBonusPercent), FamilyRewardBonusPercent, 0, 1000);
             EliteGuaranteedUncommon = Clamp(nameof(EliteGuaranteedUncommon), EliteGuaranteedUncommon, 0, 10);
-            if (ExhaustDamageMultiplier < 1) { fixes.Add($"{nameof(ExhaustDamageMultiplier)} {ExhaustDamageMultiplier}→1"); ExhaustDamageMultiplier = 1; }
+            if (StaggerDamageMultiplier < 1) { fixes.Add($"{nameof(StaggerDamageMultiplier)} {StaggerDamageMultiplier}→1"); StaggerDamageMultiplier = 1; }
             BossRewardMinGrade = Clamp(nameof(BossRewardMinGrade), BossRewardMinGrade, 0, (int)CardGrade.Rare);
             RewardGradeWeightCommon = Clamp(nameof(RewardGradeWeightCommon), RewardGradeWeightCommon, 0, 10000);
             RewardGradeWeightUncommon = Clamp(nameof(RewardGradeWeightUncommon), RewardGradeWeightUncommon, 0, 10000);
@@ -214,7 +214,7 @@ namespace Neokteo.Core
             EliteGradeWeightRare = Clamp(nameof(EliteGradeWeightRare), EliteGradeWeightRare, 0, 10000);
             ResonanceMax = Clamp(nameof(ResonanceMax), ResonanceMax, 0, 99);
             ResonanceMissLoss = Clamp(nameof(ResonanceMissLoss), ResonanceMissLoss, 0, 99);
-            ExhaustTurns = Clamp(nameof(ExhaustTurns), ExhaustTurns, 0, 9);
+            StaggerTurns = Clamp(nameof(StaggerTurns), StaggerTurns, 0, 9);
             TalismanMax = Clamp(nameof(TalismanMax), TalismanMax, 0, 10);
             GoldNormalMax = Clamp(nameof(GoldNormalMax), GoldNormalMax, GoldNormalMin, int.MaxValue);
             GoldEliteMax = Clamp(nameof(GoldEliteMax), GoldEliteMax, GoldEliteMin, int.MaxValue);

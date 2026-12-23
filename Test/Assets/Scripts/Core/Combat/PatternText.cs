@@ -33,7 +33,7 @@ namespace Neokteo.Core
                         {
                             var parts = rest.Split('/');
                             if (parts.Length != 2) throw new FormatException();
-                            list.Add(new IntentDef { Type = IntentType.Wail, Value = int.Parse(parts[0]), BlockCost = int.Parse(parts[1]) });
+                            list.Add(new IntentDef { Type = IntentType.Wail, Value = int.Parse(parts[0]), AppeaseCost = int.Parse(parts[1]) });
                             break;
                         }
                         case 'C':
@@ -55,21 +55,24 @@ namespace Neokteo.Core
             return list.ToArray();
         }
 
+        /// <summary>패턴을 글로 되돌린다 (Parse의 반대. 시트 내보내기용)</summary>
         public static string Format(IEnumerable<IntentDef> pattern)
         {
             return string.Join(" ", (pattern ?? Enumerable.Empty<IntentDef>()).Select(Format));
         }
 
+        /// <summary>행동 하나를 글 한 칸으로 (예: W6, H18/6)</summary>
         public static string Format(IntentDef i)
         {
             switch (i.Type)
             {
-                case IntentType.Wail: return i.BlockCost > 0 ? $"H{i.Value}/{i.BlockCost}" : $"W{i.Value}";
+                case IntentType.Wail: return i.AppeaseCost > 0 ? $"H{i.Value}/{i.AppeaseCost}" : $"W{i.Value}";
                 case IntentType.Cling: return $"C{i.Value}";
                 default: return "S" + EmotionLetter(i.NewEmotion ?? Emotion.Longing);
             }
         }
 
+        /// <summary>감정 글자(L/F/R, 대소문자 무관)를 감정으로. 다른 글자면 FormatException</summary>
         public static Emotion EmotionFromLetter(char c)
         {
             switch (char.ToUpperInvariant(c))
@@ -81,6 +84,7 @@ namespace Neokteo.Core
             }
         }
 
+        /// <summary>감정을 글자로 (그리움 L, 두려움 F, 원망 R)</summary>
         public static char EmotionLetter(Emotion e)
         {
             switch (e)

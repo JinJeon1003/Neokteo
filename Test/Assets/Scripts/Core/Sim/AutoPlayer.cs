@@ -99,7 +99,7 @@ namespace Neokteo.Core
                         case EffectStat.Resonance: return e.Amount * 1.5f * k;
                         default: return -e.Amount * 2f * k;
                     }
-                case CardEffectKind.ExhaustEnemy: return 8f * k;
+                case CardEffectKind.StaggerEnemy: return 8f * k;
                 case CardEffectKind.Talisman: return e.Amount * (e.Turns > 0 ? Math.Min(e.Turns, 4) : 4) * 0.8f * k;
                 default: return 1f * k;
             }
@@ -117,7 +117,7 @@ namespace Neokteo.Core
             public float Talismans;        // 기대 부적 수
             public float Agitation;        // 기대 격앙
             public float EnragedChance;    // 폭주 조건이 켜질 확률
-            public float ExhaustedChance;  // 탈진 조건이 켜질 확률
+            public float StaggeredChance;  // 탈진 조건이 켜질 확률
             public int Payoffs;            // 폭주·탈진·격앙에서 이득을 보는 카드 수
             public int ResonancePayoffs;   // 공명에 비례하는 카드 수
             public int Blockers;           // 폭주한 호소를 막아 낼 만한 큰 방어 카드 수
@@ -129,7 +129,7 @@ namespace Neokteo.Core
         {
             var r = run.Rules;
             var p = new DeckProfile();
-            int matchCards = 0, resonanceGain = 0, talismanCards = 0, enragers = 0, exhausters = 0, blockers = 0;
+            int matchCards = 0, resonanceGain = 0, talismanCards = 0, enragers = 0, staggerers = 0, blockers = 0;
             foreach (var c in run.Deck)
             {
                 if (c.Type == CardType.Curse) continue;
@@ -146,8 +146,8 @@ namespace Neokteo.Core
                     if (e.Kind == CardEffectKind.Gain && e.Stat == EffectStat.Resonance && e.Amount > 0) resonanceGain += e.Amount;
                     if (e.Kind == CardEffectKind.Talisman) talismanCards++;
                     if (e.Kind == CardEffectKind.ForceEnrage) enragers++;
-                    if (e.Kind == CardEffectKind.ExhaustEnemy) exhausters++;
-                    if (e.Condition == EffectCondition.Enraged || e.Condition == EffectCondition.Exhausted || e.Per == EffectScale.Agitation) payoff = true;
+                    if (e.Kind == CardEffectKind.StaggerEnemy) staggerers++;
+                    if (e.Condition == EffectCondition.Enraged || e.Condition == EffectCondition.Staggered || e.Per == EffectScale.Agitation) payoff = true;
                     if (e.Per == EffectScale.Resonance) resPayoff = true;
                 }
                 if (payoff) p.Payoffs++;
@@ -156,9 +156,9 @@ namespace Neokteo.Core
             // 아직 계열 카드가 없어도 0으로 보지 않는다 (첫 장을 집어야 빌드가 시작된다)
             p.Resonance = Math.Max(1f, Math.Min(r.ResonanceMax, 1f + 0.5f * matchCards + 0.7f * resonanceGain));
             p.Talismans = Math.Min(r.TalismanMax, 0.6f + 0.4f * talismanCards);
-            p.Agitation = enragers > 0 ? r.AgitationBurstAt * 0.8f : 1.5f;
+            p.Agitation = enragers > 0 ? r.EnrageAt * 0.8f : 1.5f;
             p.EnragedChance = Math.Min(0.8f, 0.2f + 0.2f * enragers);
-            p.ExhaustedChance = Math.Min(0.7f, 0.1f + 0.15f * enragers + 0.2f * exhausters + 0.05f * blockers);
+            p.StaggeredChance = Math.Min(0.7f, 0.1f + 0.15f * enragers + 0.2f * staggerers + 0.05f * blockers);
             p.Blockers = blockers;
             var fights = run.Map.SelectMany(row => row).Where(n => n.Enemy != null).ToList();
             p.ExtraTargets = fights.Count == 0 ? 0f : (float)fights.Average(n => n.Enemies.Count - 1);
@@ -197,7 +197,7 @@ namespace Neokteo.Core
                 case EffectCondition.Matched: k = 0.6f; break;
                 case EffectCondition.Missed: k = 0.3f; break;
                 case EffectCondition.Enraged: k = p.EnragedChance; break;
-                case EffectCondition.Exhausted: k = p.ExhaustedChance; break;
+                case EffectCondition.Staggered: k = p.StaggeredChance; break;
                 default: k = 1f; break;
             }
             float per;
@@ -225,7 +225,7 @@ namespace Neokteo.Core
                 case CardEffectKind.SetEmotion:
                     p.EmotionCards.TryGetValue(e.Emotion, out int same);
                     return Math.Min(8f, 1.2f * same) * k;
-                case CardEffectKind.ExhaustEnemy: return 8f * k;
+                case CardEffectKind.StaggerEnemy: return 8f * k;
                 case CardEffectKind.Talisman: return e.Amount * (e.Turns > 0 ? Math.Min(e.Turns, 4) : 4) * 0.8f * k;
                 case CardEffectKind.HitAll: return c.HanDamage * p.ExtraTargets * k;   // 함께 맞는 넋만큼 더 푼다
                 default: return 1f * k;
@@ -263,12 +263,12 @@ namespace Neokteo.Core
             }
             if (cb.Phase != CombatPhase.PlayerTurn) return;
 
-            PayBlocks(run, cb);
+            AppeaseAll(run, cb);
             run.EndTurn();
         }
 
         /// <summary>공양: 막을 수 있는 호소가 아프면 정신력을 치르고 막는다. 가장 이득인 넋부터 본다.</summary>
-        static void PayBlocks(RunController run, CombatEngine cb)
+        static void AppeaseAll(RunController run, CombatEngine cb)
         {
             for (int guard = 0; guard < CombatEngine.MaxEnemies; guard++)
             {
@@ -277,14 +277,14 @@ namespace Neokteo.Core
                 int bestGain = 0;
                 foreach (var enemy in cb.Enemies)
                 {
-                    if (!cb.CanBlock(enemy)) continue;
-                    int cost = cb.BlockCost(enemy);
+                    if (!cb.CanAppease(enemy)) continue;
+                    int cost = cb.AppeaseCost(enemy);
                     int saved = incoming - cb.IncomingSanityLoss(enemy);
                     if (incoming < cb.Sanity && (saved <= cost + 3 || saved * 4 < cb.Sanity)) continue;
                     if (saved - cost > bestGain) { bestGain = saved - cost; best = enemy; }
                 }
                 if (best == null) return;
-                run.PayBlock(best);
+                run.Appease(best);
             }
         }
 
@@ -292,7 +292,7 @@ namespace Neokteo.Core
         static int WardToBlock(CombatEngine cb, EnemyUnit enemy, int wail)
         {
             foreach (var other in cb.Enemies)
-                if (other.Index < enemy.Index && !other.Down && other.ExhaustedTurnsLeft == 0) wail += cb.WailDamage(other);
+                if (other.Index < enemy.Index && !other.Down && other.StaggeredTurnsLeft == 0) wail += cb.WailDamage(other);
             return wail;
         }
 
@@ -310,7 +310,7 @@ namespace Neokteo.Core
 
             float dmg = c.HanDamage + Sum(EffectStat.Han);
             float plain = matched ? (float)Math.Ceiling(dmg * cb.Rules.MatchMultiplier) : dmg;   // 전체 카드로 다른 넋이 받는 값
-            if (enemy.ExhaustedTurnsLeft > 0) dmg *= (float)cb.Rules.ExhaustDamageMultiplier;
+            if (enemy.StaggeredTurnsLeft > 0) dmg *= (float)cb.Rules.StaggerDamageMultiplier;
             float penalty = 0f;
             float extra = StateEffectScore(cb, c, enemy, matched, missed, incoming);
             if (c.MatchEmotion.HasValue && (c.HanDamage > 0 || c.Effects.Length > 0))
@@ -319,8 +319,8 @@ namespace Neokteo.Core
                 else
                 {
                     // 어긋나면 격앙: 폭주 직전이면 크게 꺼린다
-                    bool burst = cb.Rules.AgitationBurstAt > 0 && enemy.Agitation + 1 >= cb.Rules.AgitationBurstAt;
-                    penalty += burst ? 12f : 3f + cb.Rules.AgitationAttackBonus * 2f;
+                    bool enrages = cb.Rules.EnrageAt > 0 && enemy.Agitation + 1 >= cb.Rules.EnrageAt;
+                    penalty += enrages ? 12f : 3f + cb.Rules.AgitationAttackBonus * 2f;
                 }
             }
             float hanValue = Math.Min(dmg, Math.Max(0, targetHan));
@@ -335,7 +335,7 @@ namespace Neokteo.Core
                     foreach (var other in cb.Enemies)
                     {
                         if (other.Down || other == enemy) continue;
-                        float hit = other.ExhaustedTurnsLeft > 0 ? plain * (float)cb.Rules.ExhaustDamageMultiplier : plain;
+                        float hit = other.StaggeredTurnsLeft > 0 ? plain * (float)cb.Rules.StaggerDamageMultiplier : plain;
                         int left = other.Han + other.Ward;
                         hanValue += Math.Min(hit, left);
                         if (hit > 0 && hit >= left) { downs++; hanValue += DownValue(cb, other, incoming); }
@@ -349,7 +349,7 @@ namespace Neokteo.Core
             if (ward > 0)
                 foreach (var foe in cb.Enemies)
                 {
-                    if (foe.Down || !foe.Enraged || foe.ExhaustedTurnsLeft > 0 || foe.CurrentIntent.Type != IntentType.Wail) continue;
+                    if (foe.Down || !foe.Enraged || foe.StaggeredTurnsLeft > 0 || foe.CurrentIntent.Type != IntentType.Wail) continue;
                     int need = WardToBlock(cb, foe, cb.WailDamage(foe));
                     if (cb.Ward < need && cb.Ward + ward >= need) wardValue += 12f;
                 }
@@ -415,11 +415,11 @@ namespace Neokteo.Core
         static int EnragedWailDamage(CombatEngine cb, EnemyUnit enemy)
         {
             var intent = enemy.CurrentIntent;
-            if (intent.Type != IntentType.Wail || enemy.ExhaustedTurnsLeft > 0) return -1;
+            if (intent.Type != IntentType.Wail || enemy.StaggeredTurnsLeft > 0) return -1;
             var r = cb.Rules;
-            int agitation = Math.Max(enemy.Agitation, r.AgitationBurstAt);
+            int agitation = Math.Max(enemy.Agitation, r.EnrageAt);
             int stack = enemy.Def.Stack != null ? enemy.Stacks * enemy.Def.Stack.DamagePerStack : 0;
-            int dmg = (int)Math.Ceiling((intent.Value + agitation * r.AgitationAttackBonus + stack) * r.AgitationBurstMultiplier);
+            int dmg = (int)Math.Ceiling((intent.Value + agitation * r.AgitationAttackBonus + stack) * r.EnrageMultiplier);
             int reduce = cb.Talismans.Where(t => t.Kind == TalismanKind.WailReduce).Sum(t => t.Amount);
             return Math.Max(0, dmg - reduce);
         }
@@ -463,7 +463,7 @@ namespace Neokteo.Core
                 case EffectCondition.Matched: return matched;
                 case EffectCondition.Missed: return missed;
                 case EffectCondition.Enraged: return enemy.Enraged;
-                case EffectCondition.Exhausted: return enemy.ExhaustedTurnsLeft > 0;
+                case EffectCondition.Staggered: return enemy.StaggeredTurnsLeft > 0;
                 default: return true;
             }
         }
@@ -511,8 +511,8 @@ namespace Neokteo.Core
                         if (e.Emotion != enemy.Emotion)
                             s += 2.5f * cb.Deck.Hand.Count(h => h != c && h.MatchEmotion == e.Emotion);
                         break;
-                    case CardEffectKind.ExhaustEnemy:
-                        s += enemy.ExhaustedTurnsLeft > 0 ? 0f : Math.Max(4f, (incoming - cb.IncomingSanityLoss(enemy)) * 1.2f);
+                    case CardEffectKind.StaggerEnemy:
+                        s += enemy.StaggeredTurnsLeft > 0 ? 0f : Math.Max(4f, (incoming - cb.IncomingSanityLoss(enemy)) * 1.2f);
                         break;
                     case CardEffectKind.Talisman:
                     {
@@ -614,7 +614,7 @@ namespace Neokteo.Core
                 case RelicEffectType.LowSanityDamage: return 5;
                 case RelicEffectType.MissGuard: return 4;
                 case RelicEffectType.DebtDongtiReduction: return 3;
-                case RelicEffectType.OfferingDiscount: return 2;
+                case RelicEffectType.AppeaseDiscount: return 2;
                 case RelicEffectType.GoldPercent: return 1;
                 default: return 0;   // TurnPowerBurden 등
             }

@@ -13,7 +13,7 @@ namespace Neokteo.Core
         MatchWard,            // 감정을 맞출 때마다 방어 +Amount
         MissGuard,            // 전투마다 처음 Amount번은 감정이 어긋나도 격앙이 오르지 않는다
         LowSanityDamage,      // 정신력이 위기(RuleSet.LowSanityPercent 이하)일 때 카드의 한 피해 +Amount
-        OfferingDiscount,     // 공양 비용 -Amount (0 아래로는 안 내려감)
+        AppeaseDiscount,     // 공양 비용 -Amount (0 아래로는 안 내려감)
         TurnPowerBurden       // 턴마다 신력 +Amount, 대신 넋이 격앙 RuleSet.BurdenStartAgitation으로 시작한다
     }
 

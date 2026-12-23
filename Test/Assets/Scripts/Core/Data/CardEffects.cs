@@ -6,7 +6,7 @@ namespace Neokteo.Core
         Gain,          // Stat을 Amount만큼 (Per가 있으면 그 값 1당 Amount)
         ForceEnrage,   // 넋을 바로 폭주시킨다
         SetEmotion,    // 넋의 감정을 Emotion으로 바꾼다
-        ExhaustEnemy,  // 넋을 탈진시킨다
+        StaggerEnemy,  // 넋을 탈진시킨다
         Talisman,      // 지속 부적을 놓는다 (Talisman, Amount, Turns)
         HitAll,        // 이 카드의 한 피해를 남은 넋 모두에게 준다
     }
@@ -24,7 +24,7 @@ namespace Neokteo.Core
         Matched,    // 이 카드의 감정이 맞았을 때
         Missed,     // 이 카드의 감정이 어긋났을 때
         Enraged,    // 카드를 낸 순간 넋이 폭주 중일 때
-        Exhausted,  // 카드를 낸 순간 넋이 탈진 중일 때
+        Staggered,  // 카드를 낸 순간 넋이 탈진 중일 때
     }
 
     /// <summary>지속 부적의 종류</summary>

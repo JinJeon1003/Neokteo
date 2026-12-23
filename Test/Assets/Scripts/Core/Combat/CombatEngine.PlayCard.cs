@@ -6,6 +6,10 @@ namespace Neokteo.Core
     // 카드 사용: 비용 → 감정 판정 → 한 피해 → 방어·신력·뽑기 → 상태 효과 → 쌓임·빚 → 승패
     public sealed partial class CombatEngine
     {
+        /// <summary>
+        /// 손패의 이 카드를 지금 낼 수 있는가: 내 턴이고, 낼 수 있는 종류이고, 신력이 충분하고, 대가를 치러도 정신력이 1 이상 남는다.
+        /// 대상은 보지 않는다 (PlayCard가 CanTarget으로 확인한다).
+        /// </summary>
         public bool CanPlay(int handIndex)
         {
             if (Phase != CombatPhase.PlayerTurn) return false;
@@ -49,11 +53,12 @@ namespace Neokteo.Core
             /// <summary>이 카드의 한 피해를 받는 넋 (왼쪽부터). 보통은 Enemy 하나, 전체 카드면 남은 넋 모두</summary>
             public readonly List<EnemyUnit> Hit = new List<EnemyUnit>();
             readonly int resonance, agitation, talismans;
-            readonly bool enraged, exhausted;
+            readonly bool enraged, staggered;
 
             /// <summary>감정이 맞았나 / 어긋났나 (JudgeEmotion이 정한다. 감정이 없는 카드는 둘 다 false)</summary>
             public bool Matched, Missed;
 
+            /// <summary>카드를 낸 순간의 공명·격앙·부적 수와 폭주·탈진 여부를 찍어 둔다. 감정 판정(JudgeEmotion)보다 먼저 만들어야 한다.</summary>
             public PlayContext(CombatEngine c, EnemyUnit enemy)
             {
                 Enemy = enemy;
@@ -61,7 +66,7 @@ namespace Neokteo.Core
                 agitation = enemy.Agitation;
                 talismans = c.talismans.Count;
                 enraged = enemy.Enraged;
-                exhausted = enemy.ExhaustedTurnsLeft > 0;
+                staggered = enemy.StaggeredTurnsLeft > 0;
             }
 
             /// <summary>효과의 조건이 맞는가</summary>
@@ -72,7 +77,7 @@ namespace Neokteo.Core
                     case EffectCondition.Matched: return Matched;
                     case EffectCondition.Missed: return Missed;
                     case EffectCondition.Enraged: return enraged;
-                    case EffectCondition.Exhausted: return exhausted;
+                    case EffectCondition.Staggered: return staggered;
                     default: return true;
                 }
             }
@@ -149,7 +154,7 @@ namespace Neokteo.Core
                 enemy.Agitation++;
                 Say(enemy, "감정이 어긋났다. 넋이 격앙된다.");
                 Emit(CombatEventType.EmotionMissed, remaining: enemy.Agitation, enemy: enemy);
-                if (Rules.AgitationBurstAt > 0 && enemy.Agitation == Rules.AgitationBurstAt)
+                if (Rules.EnrageAt > 0 && enemy.Agitation == Rules.EnrageAt)
                 {
                     Say(enemy, "넋이 폭주한다! 다음 호소가 거세진다.");
                     Emit(CombatEventType.EnemyEnraged, remaining: enemy.Agitation, enemy: enemy);
@@ -246,9 +251,9 @@ namespace Neokteo.Core
                 damage = damage * s.ExposedPercent / 100;
                 Say(enemy, "약점을 찔렀다!");
             }
-            if (enemy.ExhaustedTurnsLeft > 0 && Rules.ExhaustDamageMultiplier != 1.0)
+            if (enemy.StaggeredTurnsLeft > 0 && Rules.StaggerDamageMultiplier != 1.0)
             {
-                damage = (int)Math.Ceiling(damage * Rules.ExhaustDamageMultiplier);
+                damage = (int)Math.Ceiling(damage * Rules.StaggerDamageMultiplier);
                 Say(enemy, "탈진한 넋에게 깊이 닿는다!");
             }
 

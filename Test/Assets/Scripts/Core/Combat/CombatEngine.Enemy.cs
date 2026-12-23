@@ -11,11 +11,15 @@ namespace Neokteo.Core
         public int WailDamage(EnemyUnit enemy) =>
             enemy.CurrentIntent.Type == IntentType.Wail ? WailDamage(enemy, enemy.Stacks) : 0;
 
+        /// <summary>
+        /// 쌓임이 stacks라고 치고 계산한 호소 피해 (IncomingSanityLoss가 앞으로 늘어날 쌓임을 넣어 본다).
+        /// (기본 + 격앙 + 쌓임) × 폭주 배율 - 부적의 호소 감소. 0보다 작아지지 않는다.
+        /// </summary>
         int WailDamage(EnemyUnit enemy, int stacks)
         {
             int stackBonus = enemy.Def.Stack != null ? stacks * enemy.Def.Stack.DamagePerStack : 0;
             int damage = enemy.CurrentIntent.Value + enemy.Agitation * Rules.AgitationAttackBonus + stackBonus;
-            if (enemy.Enraged) damage = (int)Math.Ceiling(damage * Rules.AgitationBurstMultiplier);
+            if (enemy.Enraged) damage = (int)Math.Ceiling(damage * Rules.EnrageMultiplier);
             return Math.Max(0, damage - TalismanSum(TalismanKind.WailReduce));
         }
 
@@ -30,6 +34,7 @@ namespace Neokteo.Core
             if (Phase != CombatPhase.PlayerTurn) return 0;
             int ward = Ward, loss = 0;
 
+            // HitPlayer를 흉내 낸다: 남은 방어로 막고, 뚫린 만큼 잃을 정신력에 더한다
             int Hit(int damage)
             {
                 int absorbed = Math.Min(ward, damage);
@@ -43,7 +48,7 @@ namespace Neokteo.Core
                 if (enemy.Down || enemy == without) continue;
                 int stacks = enemy.Stacks;
                 var st = enemy.Def.Stack;
-                if (enemy.CurrentIntent.Type == IntentType.Wail && !enemy.intentBlocked && enemy.ExhaustedTurnsLeft == 0)
+                if (enemy.CurrentIntent.Type == IntentType.Wail && !enemy.intentAppeased && enemy.StaggeredTurnsLeft == 0)
                 {
                     int through = Hit(WailDamage(enemy, stacks));
                     if (through > 0 && st != null) stacks += st.GainOnDamage;
@@ -63,6 +68,10 @@ namespace Neokteo.Core
 
         // ================================================================ 행동하기
 
+        /// <summary>
+        /// 예고한 행동을 한다: 호소(정신력 피해), 매달림(다음 턴 손패 감소), 감정 변화.
+        /// 폭주한 호소는 공양으로 막혀도 격앙이 0으로 돌아가고, 방어로 다 막아 내면 넋이 탈진한다.
+        /// </summary>
         void ExecuteIntent(EnemyUnit enemy)
         {
             var intent = enemy.CurrentIntent;
@@ -71,9 +80,9 @@ namespace Neokteo.Core
                 case IntentType.Wail:
                 {
                     bool enraged = enemy.Enraged;
-                    if (enemy.intentBlocked)
+                    if (enemy.intentAppeased)
                     {
-                        Say(enemy, "공양을 받은 넋이 호소를 거둔다.");   // 공양 때 IntentBlocked를 이미 냈다
+                        Say(enemy, "공양을 받은 넋이 호소를 거둔다.");   // 공양 때 IntentAppeased를 이미 냈다
                         if (enraged) Calm(enemy);
                         break;
                     }
@@ -89,7 +98,7 @@ namespace Neokteo.Core
                     int through = HitPlayer(damage, enraged ? "폭주한 넋의 호소" : "넋의 호소", HitSource.Enemy, enemy);
                     if (enraged) Calm(enemy);
                     // 폭주한 호소를 방어로 다 막아 내면 넋이 지쳐 쓰러진다
-                    if (enraged && through == 0 && Phase == CombatPhase.PlayerTurn) Exhaust(enemy);
+                    if (enraged && through == 0 && Phase == CombatPhase.PlayerTurn) Stagger(enemy);
                     if (through > 0 && enemy.Def.Stack != null && enemy.Def.Stack.GainOnDamage > 0)
                     {
                         enemy.Stacks += enemy.Def.Stack.GainOnDamage;
@@ -143,29 +152,29 @@ namespace Neokteo.Core
         // ================================================================ 공양
 
         /// <summary>예고된 강한 호소를 막는 공양 비용 (유물 반영)</summary>
-        public int BlockCost(EnemyUnit enemy) => Math.Max(0, enemy.CurrentIntent.BlockCost - RelicSum(RelicEffectType.OfferingDiscount));
+        public int AppeaseCost(EnemyUnit enemy) => Math.Max(0, enemy.CurrentIntent.AppeaseCost - RelicSum(RelicEffectType.AppeaseDiscount));
 
         /// <summary>정신력을 치르고 이 넋의 이번 강한 호소를 막을 수 있는가 (공양)</summary>
-        public bool CanBlock(EnemyUnit enemy)
+        public bool CanAppease(EnemyUnit enemy)
         {
-            if (Phase != CombatPhase.PlayerTurn || !CanTarget(enemy) || enemy.intentBlocked || enemy.ExhaustedTurnsLeft > 0) return false;
+            if (Phase != CombatPhase.PlayerTurn || !CanTarget(enemy) || enemy.intentAppeased || enemy.StaggeredTurnsLeft > 0) return false;
             var intent = enemy.CurrentIntent;
-            return intent.Type == IntentType.Wail && intent.BlockCost > 0 && Sanity > BlockCost(enemy);
+            return intent.Type == IntentType.Wail && intent.AppeaseCost > 0 && Sanity > AppeaseCost(enemy);
         }
 
         /// <summary>공양: 고른 넋의 이번 호소만 막는다. 대상을 비우면 가장 왼쪽 넋(Target).</summary>
-        public bool PayBlock(EnemyUnit enemy = null)
+        public bool Appease(EnemyUnit enemy = null)
         {
             enemy = enemy ?? Target;
-            if (!CanBlock(enemy)) return false;
-            int cost = BlockCost(enemy);
+            if (!CanAppease(enemy)) return false;
+            int cost = AppeaseCost(enemy);
             Sanity -= cost;
-            enemy.intentBlocked = true;
-            if (cost < enemy.CurrentIntent.BlockCost)
-                RelicTriggered(RelicEffectType.OfferingDiscount, $"공양 비용 -{enemy.CurrentIntent.BlockCost - cost}");
+            enemy.intentAppeased = true;
+            if (cost < enemy.CurrentIntent.AppeaseCost)
+                RelicTriggered(RelicEffectType.AppeaseDiscount, $"공양 비용 -{enemy.CurrentIntent.AppeaseCost - cost}");
             Say(enemy, $"공양: 정신력 -{cost}. 강한 호소를 막는다.");
             if (cost > 0) Emit(CombatEventType.SanityPaid, amount: cost, remaining: Sanity, max: MaxSanity);
-            Emit(CombatEventType.IntentBlocked, enemy: enemy);
+            Emit(CombatEventType.IntentAppeased, enemy: enemy);
             return true;
         }
     }

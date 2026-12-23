@@ -154,7 +154,7 @@ namespace Neokteo.EditorTools
             { "첫턴신력", RelicEffectType.StartPower }, { "빚동티감소", RelicEffectType.DebtDongtiReduction },
             { "엽전보너스", RelicEffectType.GoldPercent },
             { "감정맞춤방어", RelicEffectType.MatchWard }, { "격앙막기", RelicEffectType.MissGuard },
-            { "위기피해", RelicEffectType.LowSanityDamage }, { "공양할인", RelicEffectType.OfferingDiscount },
+            { "위기피해", RelicEffectType.LowSanityDamage }, { "공양할인", RelicEffectType.AppeaseDiscount },
             { "무거운짐신력", RelicEffectType.TurnPowerBurden },
         };
 
@@ -319,7 +319,7 @@ namespace Neokteo.EditorTools
         {
             return new IntentDef
             {
-                Type = p.type, Value = p.value, BlockCost = p.blockCost,
+                Type = p.type, Value = p.value, AppeaseCost = p.appeaseCost,
                 NewEmotion = p.hasNewEmotion ? (Emotion?)p.newEmotion : null,
             };
         }
@@ -328,7 +328,7 @@ namespace Neokteo.EditorTools
         {
             return new EnemyDataSO.IntentEntry
             {
-                type = d.Type, value = d.Value, blockCost = d.BlockCost,
+                type = d.Type, value = d.Value, appeaseCost = d.AppeaseCost,
                 hasNewEmotion = d.NewEmotion.HasValue, newEmotion = d.NewEmotion ?? Emotion.Longing,
             };
         }

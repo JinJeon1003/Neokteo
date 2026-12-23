@@ -5,6 +5,10 @@ namespace Neokteo.Core
     // 넋의 기믹: 쌓임, 소환수와 약점 노출, 단계 전환(NextPhase)
     public sealed partial class CombatEngine
     {
+        /// <summary>
+        /// 넋의 기믹 상태(쌓임·방어·약점·탈진·공양·소환수)를 Def에 맞게 처음으로 되돌린다. 전투 시작과 단계 전환 때 부른다.
+        /// 한·감정·격앙은 건드리지 않는다.
+        /// </summary>
         void SetupTraits(EnemyUnit enemy)
         {
             if (enemy.Def.Pattern == null || enemy.Def.Pattern.Length == 0)
@@ -12,8 +16,8 @@ namespace Neokteo.Core
             enemy.Stacks = 0;
             enemy.Ward = 0;
             enemy.ExposedTurnsLeft = 0;
-            enemy.ExhaustedTurnsLeft = 0;
-            enemy.intentBlocked = false;
+            enemy.StaggeredTurnsLeft = 0;
+            enemy.intentAppeased = false;
             enemy.minions.Clear();
 
             var s = enemy.Def.Summon;
@@ -53,6 +57,7 @@ namespace Neokteo.Core
 
         // ================================================================ 소환수
 
+        /// <summary>남은 소환수가 한꺼번에 공격한다. 본체가 탈진했거나 공양으로 막혔어도 공격한다.</summary>
         void MinionsAct(EnemyUnit enemy)
         {
             var s = enemy.Def.Summon;
@@ -61,6 +66,7 @@ namespace Neokteo.Core
             CheckDefeat();
         }
 
+        /// <summary>SummonEvery턴마다 소환수를 부른다 (MaxMinions까지). 새로 나타나면 드러난 약점이 다시 가려진다.</summary>
         void TickSummon(EnemyUnit enemy)
         {
             var s = enemy.Def.Summon;
@@ -76,6 +82,7 @@ namespace Neokteo.Core
 
         // ================================================================ 쌓임
 
+        /// <summary>넋의 차례마다 쌓임을 늘리고, 한계(Threshold)에 닿으면 터뜨려 피해를 준 뒤 0으로 되돌린다.</summary>
         void TickStacks(EnemyUnit enemy)
         {
             var st = enemy.Def.Stack;
@@ -99,6 +106,7 @@ namespace Neokteo.Core
             }
         }
 
+        /// <summary>카드로 넋의 쌓임을 덜어 낸다 (0까지). 쌓임이 없는 넋이면 아무 일도 없다.</summary>
         void ReduceEnemyStacks(EnemyUnit enemy, int amount)
         {
             var st = enemy.Def.Stack;

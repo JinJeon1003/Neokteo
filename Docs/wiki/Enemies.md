@@ -31,16 +31,16 @@ enemies.csv `패턴` 칸에 공백으로 적어요. 넋은 이 순서를 끝까�
 | **2단계** (`NextPhase`) | 다음단계 (넋 id) | 한이 0이 되면 그 넋으로 바뀌어 이어 싸워요 |
 | **초반 넋** (`Early`) | 초반 (O / 빈칸) | 일반 넋 전용. 지도의 첫 층·초반 구간(`MapEarlyFloors`) 전투에만 나오고, 그 뒤 층에는 나오지 않아요. 지금은 막마다 한이 가장 낮은 2마리 ([지도](Map.md#만드는-순서)) |
 
-- 쌓임 처리: [`TickStacks`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.Gimmicks.cs#L79), [`ReduceEnemyStacks`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.Gimmicks.cs#L102)
-- 소환 처리: [`MinionsAct`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.Gimmicks.cs#L56), [`TickSummon`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.Gimmicks.cs#L64), [`DealHanDamage`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L219)
+- 쌓임 처리: [`TickStacks`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.Gimmicks.cs#L86), [`ReduceEnemyStacks`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.Gimmicks.cs#L110)
+- 소환 처리: [`MinionsAct`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.Gimmicks.cs#L61), [`TickSummon`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.Gimmicks.cs#L70), [`DealHanDamage`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L224)
 
 ## 2단계 보스
 
-[`ResolveEnemyDown`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.Gimmicks.cs#L28)
+[`ResolveEnemyDown`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.Gimmicks.cs#L32)
 
 1. 1단계의 끝 대사(`OutroLines`)를 말해요.
 2. 같은 `EnemyUnit`의 `Def`를 다음 단계로 바꾸고 한·감정·행동 순서·절반 대사 여부를 새로 시작해요. `EnemyPhaseChanged` 이벤트.
-3. [`SetupTraits`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.Gimmicks.cs#L8)로 쌓임·넋 방어·약점·탈진·공양·소환수를 초기화해요.
+3. [`SetupTraits`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.Gimmicks.cs#L12)로 쌓임·넋 방어·약점·탈진·공양·소환수를 초기화해요.
 4. **격앙이 있으면 0으로 가라앉혀요** (`EnemyCalmed`).
 5. 2단계 시작 대사.
 

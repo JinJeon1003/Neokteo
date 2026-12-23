@@ -508,7 +508,7 @@ PrefabInstance:
       value: -172
       objectReference: {fileID: 0}
     - target: {fileID: 9038110729513634349, guid: 11c33132f4607fe438ddc58c66a868e4, type: 3}
-      propertyPath: payBlock
+      propertyPath: appease
       value: 
       objectReference: {fileID: 2383481615833991429}
     m_RemovedComponents:

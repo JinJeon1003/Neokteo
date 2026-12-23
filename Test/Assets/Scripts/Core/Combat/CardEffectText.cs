@@ -30,7 +30,7 @@ namespace Neokteo.Core
         static readonly (string word, EffectCondition cond)[] Conditions =
         {
             ("맞춤", EffectCondition.Matched), ("어긋남", EffectCondition.Missed),
-            ("폭주", EffectCondition.Enraged), ("탈진", EffectCondition.Exhausted),
+            ("폭주", EffectCondition.Enraged), ("탈진", EffectCondition.Staggered),
         };
 
         static readonly (string word, Emotion emotion)[] Emotions =
@@ -55,6 +55,7 @@ namespace Neokteo.Core
             return list.ToArray();
         }
 
+        /// <summary>효과 한 칸을 읽는다: 앞의 "조건:"을 떼어 내고 나머지는 ParseBody에 맡긴다.</summary>
         static CardEffect ParseOne(string token)
         {
             var cond = EffectCondition.None;
@@ -73,10 +74,11 @@ namespace Neokteo.Core
             return e;
         }
 
+        /// <summary>조건을 뗀 효과를 읽는다. 정해진 낱말 → 감정= → 부적[ ] → (○○당)수치 순으로 맞춰 보고, 없으면 FormatException.</summary>
         static CardEffect ParseBody(string t)
         {
             if (t == "폭주시키기") return new CardEffect { Kind = CardEffectKind.ForceEnrage };
-            if (t == "탈진시키기") return new CardEffect { Kind = CardEffectKind.ExhaustEnemy };
+            if (t == "탈진시키기") return new CardEffect { Kind = CardEffectKind.StaggerEnemy };
 
             if (t == "전체") return new CardEffect { Kind = CardEffectKind.HitAll };
 
@@ -118,6 +120,7 @@ namespace Neokteo.Core
             throw new FormatException();
         }
 
+        /// <summary>부적[ ] 안쪽을 읽는다: "방어3", "호소-3,3턴", "한2". 턴 수가 없으면 Turns = 0 (전투 내내).</summary>
         static CardEffect ParseTalisman(string inner)
         {
             var parts = inner.Split(',');
@@ -142,23 +145,26 @@ namespace Neokteo.Core
 
         // ---------------- 글로 되돌리기 ----------------
 
+        /// <summary>효과 목록을 시트에 적는 글로 되돌린다 (Parse의 반대)</summary>
         public static string Format(IEnumerable<CardEffect> effects)
         {
             return string.Join(" ", (effects ?? Enumerable.Empty<CardEffect>()).Select(Format));
         }
 
+        /// <summary>효과 하나를 시트에 적는 글로 (조건 포함)</summary>
         public static string Format(CardEffect e)
         {
             string head = e.Condition == EffectCondition.None ? "" : Conditions.First(c => c.cond == e.Condition).word + ":";
             return head + FormatBody(e);
         }
 
+        /// <summary>조건을 뺀 효과 부분만 시트 글로</summary>
         static string FormatBody(CardEffect e)
         {
             switch (e.Kind)
             {
                 case CardEffectKind.ForceEnrage: return "폭주시키기";
-                case CardEffectKind.ExhaustEnemy: return "탈진시키기";
+                case CardEffectKind.StaggerEnemy: return "탈진시키기";
                 case CardEffectKind.HitAll: return "전체";
                 case CardEffectKind.SetEmotion: return "감정=" + Emotions.First(x => x.emotion == e.Emotion).word;
                 case CardEffectKind.Talisman:
@@ -188,18 +194,19 @@ namespace Neokteo.Core
                 case EffectCondition.Matched: head = "감정이 맞으면 "; break;
                 case EffectCondition.Missed: head = "감정이 어긋나면 "; break;
                 case EffectCondition.Enraged: head = "폭주 중이면 "; break;
-                case EffectCondition.Exhausted: head = "탈진 중이면 "; break;
+                case EffectCondition.Staggered: head = "탈진 중이면 "; break;
                 default: head = ""; break;
             }
             return head + DescribeBody(e);
         }
 
+        /// <summary>조건을 뺀 효과 부분만 읽는 글로</summary>
         static string DescribeBody(CardEffect e)
         {
             switch (e.Kind)
             {
                 case CardEffectKind.ForceEnrage: return "넋을 폭주시킨다";
-                case CardEffectKind.ExhaustEnemy: return "넋을 탈진시킨다";
+                case CardEffectKind.StaggerEnemy: return "넋을 탈진시킨다";
                 case CardEffectKind.HitAll: return "모든 넋의 한을 함께 푼다";
                 case CardEffectKind.SetEmotion: return $"넋의 감정을 {Emotions.First(x => x.emotion == e.Emotion).word}(으)로";
                 case CardEffectKind.Talisman:

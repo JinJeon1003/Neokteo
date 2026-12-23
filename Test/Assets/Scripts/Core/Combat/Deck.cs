@@ -17,6 +17,7 @@ namespace Neokteo.Core
         public int DiscardCount => discardPile.Count;
         public int ExhaustCount => exhaustPile.Count;
 
+        /// <summary>카드를 모두 뽑을 더미에 넣고 섞는다. 받은 목록은 바꾸지 않는다.</summary>
         public Deck(IEnumerable<CardDef> cards, Random rng)
         {
             this.rng = rng;
@@ -62,12 +63,14 @@ namespace Neokteo.Core
             hand.Add(card);
         }
 
+        /// <summary>남은 손패를 모두 버림 더미로 보낸다 (턴 끝).</summary>
         public void DiscardHand()
         {
             discardPile.AddRange(hand);
             hand.Clear();
         }
 
+        /// <summary>고르게 섞는다 (피셔-예이츠). 주입받은 rng를 써서 같은 시드면 같은 순서가 나온다.</summary>
         void Shuffle(List<CardDef> list)
         {
             for (int i = list.Count - 1; i > 0; i--)

@@ -211,7 +211,7 @@ namespace Neokteo.EditorTools
                     value = p.Value,
                     hasNewEmotion = p.NewEmotion.HasValue,
                     newEmotion = p.NewEmotion ?? Emotion.Longing,
-                    blockCost = p.BlockCost
+                    appeaseCost = p.AppeaseCost
                 }).ToArray();
                 if (def.Stack != null)
                 {

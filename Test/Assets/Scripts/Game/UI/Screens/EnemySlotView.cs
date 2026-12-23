@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Neokteo.Game.UI
@@ -29,7 +30,7 @@ namespace Neokteo.Game.UI
         [Header("대상 고르기 (넋이 여럿일 때)")]
         public Image hit;                    // 누르는 칸 (자리 전체)
         public GameObject targetMark;        // 고른 넋 표시
-        [Tooltip("이 넋의 호소를 막는 공양 버튼. 비우면 화면의 공양 버튼을 쓴다")] public UiButton payBlock;
+        [Tooltip("이 넋의 호소를 막는 공양 버튼. 비우면 화면의 공양 버튼을 쓴다")] [FormerlySerializedAs("payBlock")] public UiButton appease;
 
         /// <summary>자리에 세운 모습 (RunView가 만든다)</summary>
         public EnemyFigure Figure { get; set; }

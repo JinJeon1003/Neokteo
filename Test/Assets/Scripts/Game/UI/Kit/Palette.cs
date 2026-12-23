@@ -50,7 +50,7 @@ namespace Neokteo.Game.UI
         public static readonly Color Exposed = Hex("3a7d5a");
         public static readonly Color Debt = Hex("8a6a2a");
         public static readonly Color Resonance = Hex("b48ad6");   // 공명: 마음이 이어진 보랏빛
-        public static readonly Color Exhausted = Hex("5f6f80");   // 탈진한 넋
+        public static readonly Color Staggered = Hex("5f6f80");   // 탈진한 넋
         public static readonly Color GradeUncommon = Hex("cfd8e3"); // 고급 카드: 은빛
         public static readonly Color GradeRare = Hex("f0c75a");     // 희귀 카드: 금빛
         public static readonly Color Minion = Hex("2c283c");

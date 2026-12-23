@@ -9,7 +9,7 @@ namespace Neokteo.Core
         public IntentType Type;
         public int Value;
         public Emotion? NewEmotion;      // Shift 전용
-        public int BlockCost;            // 호소 전용: 0보다 크면 정신력을 이만큼 치르고 이 호소를 막을 수 있음 (공양)
+        public int AppeaseCost;            // 호소 전용: 0보다 크면 정신력을 이만큼 치르고 이 호소를 막을 수 있음 (공양)
     }
 
     /// <summary>쌓이는 기믹 (길 잃음, 한 쌓임, 곡 소리 등)</summary>
@@ -79,7 +79,7 @@ namespace Neokteo.Core
             if (Pattern != null)
                 d.Pattern = Array.ConvertAll(Pattern, p => new IntentDef
                 {
-                    Type = p.Type, NewEmotion = p.NewEmotion, BlockCost = p.BlockCost,
+                    Type = p.Type, NewEmotion = p.NewEmotion, AppeaseCost = p.AppeaseCost,
                     Value = p.Type == IntentType.Wail ? By(p.Value, wailPercent) : p.Value,
                 });
             if (Stack != null)

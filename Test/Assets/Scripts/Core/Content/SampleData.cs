@@ -298,7 +298,7 @@ namespace Neokteo.Core
                 new RelicDef { Id = "cracked_mirror", Name = "깨진 거울", Description = "감정을 맞출 때마다 방어 +2", Effect = RelicEffectType.MatchWard, Amount = 2 },
                 new RelicDef { Id = "rotten_knot", Name = "삭은 매듭", Description = "전투마다 처음 감정이 어긋날 때 격앙이 오르지 않는다", Effect = RelicEffectType.MissGuard, Amount = 1 },
                 new RelicDef { Id = "bloody_bell", Name = "피 묻은 방울", Description = "정신력이 위기일 때 카드의 한 피해 +3", Effect = RelicEffectType.LowSanityDamage, Amount = 3 },
-                new RelicDef { Id = "offering_bowl", Name = "공양 그릇", Description = "공양 비용 -2", Effect = RelicEffectType.OfferingDiscount, Amount = 2 },
+                new RelicDef { Id = "offering_bowl", Name = "공양 그릇", Description = "공양 비용 -2", Effect = RelicEffectType.AppeaseDiscount, Amount = 2 },
                 new RelicDef { Id = "heavy_burden", Name = "무거운 짐", Description = "턴마다 신력 +1. 대신 넋이 격앙된 채로 나온다", Effect = RelicEffectType.TurnPowerBurden, Amount = 1 },
             };
         }

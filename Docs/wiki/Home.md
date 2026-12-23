@@ -77,7 +77,7 @@ flowchart LR
 | 매달림 | `IntentType.Cling` | 다음 턴 손패 감소 |
 | 방어 | `Ward` | 이번 턴 호소를 막는 값 (턴이 끝나면 0) |
 | 격앙 / 폭주 | `Agitation` / `Enraged` | 감정이 어긋나면 쌓이고, 3에 닿으면 폭주 |
-| 탈진 | `ExhaustedTurnsLeft` | 폭주한 호소를 다 막으면 넋이 한 턴 쉼 |
+| 탈진 | `StaggeredTurnsLeft` | 폭주한 호소를 다 막으면 넋이 한 턴 쉼 |
 | 공명 | `Resonance` | 감정을 맞출수록 쌓이는 값 |
 | 동티 | `DongtiGauge` | 빚으로 차는 런 단위 재앙 게이지 |
 | 엽전 | `Gold` | 돈 |

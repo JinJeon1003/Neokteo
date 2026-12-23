@@ -56,7 +56,7 @@ namespace Neokteo.Game.UI
             bool group = count > 1;
             var prefab = group ? UiLibrarySO.Instance.enemySlotCompact : UiLibrarySO.Instance.enemySlot;
             enemySlots = new EnemySlotView[count];
-            v.payBlock.gameObject.SetActive(false);   // 막을 수 있는 넋이 있으면 BindPayBlock이 켠다
+            v.appease.gameObject.SetActive(false);   // 막을 수 있는 넋이 있으면 BindAppease가 켠다
 
             foreach (var unit in e.Enemies)
             {
@@ -109,7 +109,7 @@ namespace Neokteo.Game.UI
             AddChip(s.chip, "감정: " + DebugText.EmotionName(unit.Emotion), Pal.Emotion(unit.Emotion));
             if (unit.Ward > 0) AddChip(s.chip, $"넋의 방어 {unit.Ward}", Pal.Ward);
             if (unit.ExposedTurnsLeft > 0) AddChip(s.chip, $"약점 노출 {unit.ExposedTurnsLeft}턴", Pal.Exposed);
-            if (unit.ExhaustedTurnsLeft > 0) AddChip(s.chip, $"탈진 {unit.ExhaustedTurnsLeft}턴", Pal.Exhausted);
+            if (unit.StaggeredTurnsLeft > 0) AddChip(s.chip, $"탈진 {unit.StaggeredTurnsLeft}턴", Pal.Staggered);
 
             s.stack.gameObject.SetActive(def.Stack != null);
             if (def.Stack != null)
@@ -125,36 +125,36 @@ namespace Neokteo.Game.UI
 
             s.intent.gameObject.SetActive(!unit.Down);
             if (!unit.Down) BindIntent(s, e, unit);
-            BindPayBlock(s.payBlock != null ? s.payBlock : v.payBlock, e, unit);
+            BindAppease(s.appease != null ? s.appease : v.appease, e, unit);
         }
 
         /// <summary>이 넋의 호소를 막는 공양 버튼 (막을 수 있을 때만 보인다)</summary>
-        void BindPayBlock(UiButton button, CombatEngine e, EnemyUnit unit)
+        void BindAppease(UiButton button, CombatEngine e, EnemyUnit unit)
         {
-            bool can = e.CanBlock(unit);
+            bool can = e.CanAppease(unit);
             button.gameObject.SetActive(can);
             if (!can) return;
-            button.Label.text = $"공양: 정신력 -{e.BlockCost(unit)}로 막기";
-            button.OnClick(() => Do(() => run.PayBlock(unit)));
+            button.Label.text = $"공양: 정신력 -{e.AppeaseCost(unit)}로 막기";
+            button.OnClick(() => Do(() => run.Appease(unit)));
         }
 
         /// <summary>넋의 다음 행동 예고</summary>
         void BindIntent(EnemySlotView s, CombatEngine e, EnemyUnit unit)
         {
             var intent = unit.CurrentIntent;
-            bool exhausted = unit.ExhaustedTurnsLeft > 0;
-            bool enragedWail = unit.Enraged && intent.Type == IntentType.Wail && !exhausted;
-            s.intent.color = exhausted ? Pal.Exhausted : enragedWail ? Pal.Agitation : UiText.IntentColor(intent);
-            s.intentTitle.text = exhausted ? "탈진: 쉰다" : UiText.IntentTitle(intent, e.WailDamage(unit), enragedWail);
+            bool staggered = unit.StaggeredTurnsLeft > 0;
+            bool enragedWail = unit.Enraged && intent.Type == IntentType.Wail && !staggered;
+            s.intent.color = staggered ? Pal.Staggered : enragedWail ? Pal.Agitation : UiText.IntentColor(intent);
+            s.intentTitle.text = staggered ? "탈진: 쉰다" : UiText.IntentTitle(intent, e.WailDamage(unit), enragedWail);
 
-            string tip = exhausted
-                ? $"넋이 탈진했다. 이번 차례에는 아무것도 하지 않고, 한을 {e.Rules.ExhaustDamageMultiplier:0.##}배로 받는다."
-                : DebugText.IntentText(intent, e.BlockCost(unit));
-            if (exhausted) { }   // 탈진 설명만
+            string tip = staggered
+                ? $"넋이 탈진했다. 이번 차례에는 아무것도 하지 않고, 한을 {e.Rules.StaggerDamageMultiplier:0.##}배로 받는다."
+                : DebugText.IntentText(intent, e.AppeaseCost(unit));
+            if (staggered) { }   // 탈진 설명만
             else if (unit.Enraged)
-                tip += $"\n\n폭주: 다음 호소 피해 x{e.Rules.AgitationBurstMultiplier:0.##}. 호소를 하고 나면 격앙이 0으로 가라앉는다.";
-            else if (e.Rules.AgitationBurstAt > 0)
-                tip += $"\n\n격앙이 {e.Rules.AgitationBurstAt}에 닿으면 넋이 폭주한다 (지금 {unit.Agitation}).";
+                tip += $"\n\n폭주: 다음 호소 피해 x{e.Rules.EnrageMultiplier:0.##}. 호소를 하고 나면 격앙이 0으로 가라앉는다.";
+            else if (e.Rules.EnrageAt > 0)
+                tip += $"\n\n격앙이 {e.Rules.EnrageAt}에 닿으면 넋이 폭주한다 (지금 {unit.Agitation}).";
             AttachTooltip(s.intent.rectTransform, tip, false);
         }
 
@@ -170,7 +170,7 @@ namespace Neokteo.Game.UI
             {
                 var s = SlotAt(unit.Index);
                 if (s == null || unit.Down) continue;
-                bool attacks = unit.CurrentIntent.Type == IntentType.Wail && unit.ExhaustedTurnsLeft == 0;
+                bool attacks = unit.CurrentIntent.Type == IntentType.Wail && unit.StaggeredTurnsLeft == 0;
                 if (e.Enemies.Count > 1 && !attacks) continue;   // 여럿이면 공격할 넋의 예고만 떨린다
                 var tremble = Sway.Add(s.intent.rectTransform, 2.2f, 21f);
                 tremble.ScaleAmp = 0.03f;
@@ -246,22 +246,22 @@ namespace Neokteo.Game.UI
         }
 
         /// <summary>
-        /// 넋의 한 막대 오른쪽에 격앙 눈금을 늘 보여 준다. 폭주 기준(AgitationBurstAt)만큼 칸이 있고 격앙만큼 찬다.
+        /// 넋의 한 막대 오른쪽에 격앙 눈금을 늘 보여 준다. 폭주 기준(EnrageAt)만큼 칸이 있고 격앙만큼 찬다.
         /// 다 차면 붉게 바뀌어 맥박 친다 (폭주). 폭주가 꺼져 있으면 숫자만.
         /// </summary>
         void BindAgitation(EnemySlotView s, CombatEngine e, EnemyUnit unit)
         {
-            int burstAt = e.Rules.AgitationBurstAt;
+            int enrageAt = e.Rules.EnrageAt;
             bool enraged = unit.Enraged;
             Color on = enraged ? Pal.Danger : Pal.Agitation;
 
             s.agitationLabel.text = enraged ? "폭주" : "격앙";
             s.agitationLabel.color = on;
-            int pips = burstAt <= 6 ? burstAt : 0;   // 칸이 너무 많으면 칸 없이 숫자로
+            int pips = enrageAt <= 6 ? enrageAt : 0;   // 칸이 너무 많으면 칸 없이 숫자로
             for (int i = 0; i < pips; i++)
                 UiKit.Clone(s.agitationPip).color = i < unit.Agitation ? on : Pal.A(Pal.Agitation, 0.22f);
             s.agitationNumber.gameObject.SetActive(pips <= 0);
-            s.agitationNumber.text = burstAt > 0 ? $"{unit.Agitation}/{burstAt}" : unit.Agitation.ToString();
+            s.agitationNumber.text = enrageAt > 0 ? $"{unit.Agitation}/{enrageAt}" : unit.Agitation.ToString();
             s.agitationNumber.color = on;
 
             if (enraged)
@@ -272,10 +272,10 @@ namespace Neokteo.Game.UI
             }
 
             string tip = $"격앙 {unit.Agitation}: 감정이 어긋난 카드를 내면 오른다. 1당 호소 피해 +{e.Rules.AgitationAttackBonus}.";
-            if (burstAt > 0)
+            if (enrageAt > 0)
                 tip += enraged
-                    ? $"\n폭주 중: 다음 호소 피해 x{e.Rules.AgitationBurstMultiplier:0.##}. 호소 뒤 격앙 0."
-                    : $"\n{burstAt}에 닿으면 폭주한다 (다음 호소 피해 x{e.Rules.AgitationBurstMultiplier:0.##}).";
+                    ? $"\n폭주 중: 다음 호소 피해 x{e.Rules.EnrageMultiplier:0.##}. 호소 뒤 격앙 0."
+                    : $"\n{enrageAt}에 닿으면 폭주한다 (다음 호소 피해 x{e.Rules.EnrageMultiplier:0.##}).";
             AttachTooltip(s.agitation, tip, true);
         }
 

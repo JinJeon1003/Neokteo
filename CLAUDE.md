@@ -66,12 +66,12 @@ DataSheets/     엑셀로 고치는 수치 시트 (cards / enemies / groups / re
 ## 핵심 구조
 - `RunController` (Core): 런 상태 머신.
   `RunPhase` = Map / Combat / Reward / Rest / Event / Shop / CardPick / Victory / Defeat / RelicPick (1·2막 보스 승리 뒤 유물 `BossRelicChoices`개 중 하나 → 카드 보상).
-  입력 메서드: `ChooseNode`, `PlayCard`, `EndTurn`, `PayBlock`, `PickReward`, `SkipReward`, `PickRelic`, `SkipRelic`, `RestChoose`, `EventChoose`, `BuyItem`, `BuyRemove`, `BuyPurify`, `LeaveShop`, `PickDeckCard`, `CancelPick`.
-  **전투 입력은 `RunController`의 `PlayCard`·`EndTurn`·`PayBlock`으로** 한다 (안에서 `Sync()`로 전투 종료를 반영, `Sync`는 private). 화면·봇은 `run.Combat`을 읽기만 한다 (런 없는 `CombatDebugView`만 엔진을 직접 부른다).
+  입력 메서드: `ChooseNode`, `PlayCard`, `EndTurn`, `Appease`, `PickReward`, `SkipReward`, `PickRelic`, `SkipRelic`, `RestChoose`, `EventChoose`, `BuyItem`, `BuyRemove`, `BuyPurify`, `LeaveShop`, `PickDeckCard`, `CancelPick`.
+  **전투 입력은 `RunController`의 `PlayCard`·`EndTurn`·`Appease`로** 한다 (안에서 `Sync()`로 전투 종료를 반영, `Sync`는 private). 화면·봇은 `run.Combat`을 읽기만 한다 (런 없는 `CombatDebugView`만 엔진을 직접 부른다).
   기능별 partial 파일: `RunController.cs`(상태·생성·랜덤·저장·유물/엽전 도우미), `.Nodes`(막·지도·칸 들어가기·쉼터·상점·이벤트), `.Combat`(전투 시작·끝·입력·치트), `.Reward`(보상·보스 유물·덱 카드 고르기).
-- `CombatEngine` (Core): 덱 전투. `PlayCard`, `EndTurn`, `PayBlock`, `CanPlay`.
+- `CombatEngine` (Core): 덱 전투. `PlayCard`, `EndTurn`, `Appease`, `CanPlay`.
   기능별 partial 파일: `CombatEngine.cs`(상태·턴 흐름), `.PlayCard`(카드 사용 단계·내 피해), `.Enemy`(넋 행동·호소·공양), `.States`(공명·격앙·탈진·부적), `.Gimmicks`(쌓임·소환·단계 전환). 카드 처리 순서는 모든 카드가 같고 `PlayCard`에 단계로 적혀 있다.
-  넋 하나의 상태는 `EnemyUnit`(한·감정·격앙·탈진·기믹·예고), 엔진은 `Enemies` 목록(최대 `MaxEnemies` 3)과 `Target`(남은 넋 중 가장 왼쪽)을 갖는다. `PlayCard(손패, 넋)`·`PayBlock(넋)`은 대상을 비우면 `Target`. 넋은 왼쪽부터 행동하고 모두 떠나야(`Down`) 승리, 이벤트의 `EnemyIndex`가 어느 넋인지 알려 준다. 지도의 일반 전투 칸 일부가 넋 묶음(`MapNode.Group`)이 되고 이벤트 전투는 아직 하나만 나온다(치트 창 "넋 2명/3명과 싸우기"로도 시험), 넋의 상태는 `EnemyUnit`에서 읽는다. 봇(`AutoPlayer`)은 카드와 넋의 짝마다 점수를 매겨 고른다.
+  넋 하나의 상태는 `EnemyUnit`(한·감정·격앙·탈진·기믹·예고), 엔진은 `Enemies` 목록(최대 `MaxEnemies` 3)과 `Target`(남은 넋 중 가장 왼쪽)을 갖는다. `PlayCard(손패, 넋)`·`Appease(넋)`은 대상을 비우면 `Target`. 넋은 왼쪽부터 행동하고 모두 떠나야(`Down`) 승리, 이벤트의 `EnemyIndex`가 어느 넋인지 알려 준다. 지도의 일반 전투 칸 일부가 넋 묶음(`MapNode.Group`)이 되고 이벤트 전투는 아직 하나만 나온다(치트 창 "넋 2명/3명과 싸우기"로도 시험), 넋의 상태는 `EnemyUnit`에서 읽는다. 봇(`AutoPlayer`)은 카드와 넋의 짝마다 점수를 매겨 고른다.
   로그는 `OnLog`(글자), 일어난 일은 `OnEvent`(`CombatEvent`: 카드 냄·피해·막음·쓰러짐·대사…)로 순서대로 나온다.
   `RunController.OnCombatEvent`로 전달되고, 대사는 `RunController.OnSpeech`(`DialogueLine`: 화자·글)로 나온다. 데이터의 대사는 "화자: 대사"로 적는다.
   연출을 추가할 때는 상태 비교로 짐작하지 말고 이벤트를 늘린다.
@@ -107,11 +107,11 @@ DataSheets/     엑셀로 고치는 수치 시트 (cards / enemies / groups / re
 
 ## 게임 규칙 요약
 - 적 체력은 **한**, 플레이어 체력은 **정신력**, 에너지는 **신력**(턴당 3), 손패는 5장이다.
-- 감정 상성(그리움·두려움·원망): 맞으면 한 피해 x1.5, 틀리면 넋의 **격앙**이 오른다. 격앙이 `AgitationBurstAt`(3)에 닿으면 **폭주**: 다음 호소 피해 x`AgitationBurstMultiplier`(2), 호소 뒤(공양으로 막혀도) 격앙 0.
+- 감정 상성(그리움·두려움·원망): 맞으면 한 피해 x1.5, 틀리면 넋의 **격앙**이 오른다. 격앙이 `EnrageAt`(3)에 닿으면 **폭주**: 다음 호소 피해 x`EnrageMultiplier`(2), 호소 뒤(공양으로 막혀도) 격앙 0.
 - **약속** 카드는 빚을 남긴다. 빚 1당 **동티** +10이다.
 - **공명**: 감정이 맞으면 +1, 어긋나면 −`ResonanceMissLoss`(전투마다 0부터). 카드 효과 `공명당…`이 읽는다.
 - **전체** 카드(효과 `전체`): 한 피해를 남은 넋 모두에게 준다. 감정 판정과 나머지 효과는 고른 넋에게만.
-- **탈진**: 폭주한 호소를 방어로 다 막으면 넋이 `ExhaustTurns`턴 탈진한다 (행동 안 함, 받는 한 피해 x`ExhaustDamageMultiplier`).
+- **탈진**: 폭주한 호소를 방어로 다 막으면 넋이 `StaggerTurns`턴 탈진한다 (행동 안 함, 받는 한 피해 x`StaggerDamageMultiplier`).
 - **지속 부적**: 효과 `부적[…]`으로 놓는다. 최대 `TalismanMax`개(넘치면 가장 오래된 것이 사라짐). 턴마다 방어/한, 또는 호소 감소. 턴 수가 없으면 전투 내내.
 - 유물: 시작 보너스형(최대 정신력·첫 턴 방어/신력·엽전)과 전투 발동형(감정 맞춤 방어·격앙 막기·위기 피해·공양 할인·무거운 짐). 전투 발동형은 `CombatEngine.Relics`로 받아 발동 때 `RelicTriggered` 이벤트를 낸다. 새 효과는 `RelicEffectType` 끝에 추가하고 `DataSheets.cs`의 효과 이름 표도 늘린다.
 - **동티** 게이지는 런 단위다. 50 경고, 80 위험, 100에 도달하면 정신력 -10 후 50으로 돌아간다.

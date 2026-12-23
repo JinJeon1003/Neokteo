@@ -130,7 +130,7 @@ namespace Neokteo.Game.UI
                 case IntentType.Wail:
                 {
                     int dmg = wailDamage >= 0 ? wailDamage : intent.Value;
-                    string name = intent.BlockCost > 0 ? "강한 호소" : "호소";
+                    string name = intent.AppeaseCost > 0 ? "강한 호소" : "호소";
                     return enraged ? $"폭주 {name} {dmg}" : $"{name} {dmg}";
                 }
                 case IntentType.Cling: return $"매달림 (손패 -{intent.Value})";

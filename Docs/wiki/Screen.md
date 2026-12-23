@@ -44,7 +44,7 @@ sequenceDiagram
     L->>L: afterBuild 실행 (연출 재생)
 ```
 
-- **모든 입력은 [`Do(...)`](../../Test/Assets/Scripts/Game/UI/RunView/RunView.cs#L205)를 거쳐요.** 버튼에서 `run`을 바로 부르지 마세요. 저장·연출이 빠져요. 전투 입력은 `run.PlayCard`·`run.EndTurn`·`run.PayBlock`을 쓰고, 엔진(`run.Combat`)은 읽기만 해요.
+- **모든 입력은 [`Do(...)`](../../Test/Assets/Scripts/Game/UI/RunView/RunView.cs#L205)를 거쳐요.** 버튼에서 `run`을 바로 부르지 마세요. 저장·연출이 빠져요. 전투 입력은 `run.PlayCard`·`run.EndTurn`·`run.Appease`를 쓰고, 엔진(`run.Combat`)은 읽기만 해요.
 - [`Rebuild`](../../Test/Assets/Scripts/Game/UI/RunView/RunView.cs#L397)는 위 상태 줄·화면·오버레이를 지우고, `run.Phase`에 따라 `BuildMap`·`BuildCombat`·`BuildReward`… 중 하나를 불러요. 다시 그리기는 `LateUpdate`에서 한 프레임에 한 번만 해요.
 - 단계(`Phase`)가 바뀌면 `FadeInScreen`이 화면을 0.3초 동안 밝혀요. 그동안은 `screenGroup.blocksRaycasts`를 꺼서 호버·클릭을 받지 않아요 (전환 중 잘못 누르기 방지).
 - 화면 사이 상태(호버, 손패 위치 등)는 다시 그려도 이어지게 `RunView` 필드에 둬요 (`lastHand`, `showDeck`, `cheatOpen` 등).
@@ -71,7 +71,7 @@ sequenceDiagram
 
 ### 넋의 자리
 
-[`BuildEnemies`](../../Test/Assets/Scripts/Game/UI/RunView/CombatScreen.cs#L53), [`EnemySlotView`](../../Test/Assets/Scripts/Game/UI/Screens/EnemySlotView.cs#L10)
+[`BuildEnemies`](../../Test/Assets/Scripts/Game/UI/RunView/CombatScreen.cs#L53), [`EnemySlotView`](../../Test/Assets/Scripts/Game/UI/Screens/EnemySlotView.cs#L11)
 
 - 넋 하나의 표시(이름·모습·한 막대·격앙·예고·꼬리표·소환수)는 `EnemySlotView` 프리팹 하나예요. 넋 수만큼 세워요.
 - 하나면 `EnemySlot`, 둘·셋이면 좁은 `EnemySlotCompact`를 써요. `EnemySlotCompact`는 `EnemySlot`의 변형 프리팹이라, 원본에서 고친 것이 변형에서 따로 바꾸지 않은 값에는 함께 적용돼요.

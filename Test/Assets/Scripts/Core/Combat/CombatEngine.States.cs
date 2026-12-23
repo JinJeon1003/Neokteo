@@ -20,7 +20,7 @@ namespace Neokteo.Core
                         else if (e.Stat == EffectStat.Agitation && enemyAlive) ChangeAgitation(enemy, e.Amount);
                         break;
                     case CardEffectKind.ForceEnrage:
-                        if (enemyAlive && Rules.AgitationBurstAt > 0 && !enemy.Enraged) ChangeAgitation(enemy, Rules.AgitationBurstAt - enemy.Agitation);
+                        if (enemyAlive && Rules.EnrageAt > 0 && !enemy.Enraged) ChangeAgitation(enemy, Rules.EnrageAt - enemy.Agitation);
                         break;
                     case CardEffectKind.SetEmotion:
                         if (!enemyAlive || enemy.Emotion == e.Emotion) break;
@@ -28,8 +28,8 @@ namespace Neokteo.Core
                         Say(enemy, "넋의 마음을 돌렸다.");
                         OnEvent?.Invoke(new CombatEvent { Type = CombatEventType.EnemyEmotionShifted, Emotion = enemy.Emotion, EnemyIndex = enemy.Index });
                         break;
-                    case CardEffectKind.ExhaustEnemy:
-                        if (enemyAlive) Exhaust(enemy);
+                    case CardEffectKind.StaggerEnemy:
+                        if (enemyAlive) Stagger(enemy);
                         break;
                     case CardEffectKind.Talisman:
                         PlaceTalisman(card.Name, e);
@@ -40,6 +40,7 @@ namespace Neokteo.Core
 
         // ================================================================ 공명·격앙·폭주·탈진
 
+        /// <summary>공명을 바꾼다 (0 ~ ResonanceMax). 실제로 바뀌었을 때만 알린다.</summary>
         void ChangeResonance(int delta)
         {
             int before = Resonance;
@@ -57,7 +58,7 @@ namespace Neokteo.Core
             if (enemy.Agitation == before) return;
             Say(enemy, $"넋의 격앙 {(enemy.Agitation > before ? "+" : "")}{enemy.Agitation - before} ({enemy.Agitation})");
             Emit(CombatEventType.AgitationChanged, amount: enemy.Agitation - before, remaining: enemy.Agitation, enemy: enemy);
-            int at = Rules.AgitationBurstAt;
+            int at = Rules.EnrageAt;
             if (at > 0 && before < at && enemy.Agitation >= at)
             {
                 Say(enemy, "넋이 폭주한다! 다음 호소가 거세진다.");
@@ -74,16 +75,17 @@ namespace Neokteo.Core
         }
 
         /// <summary>넋을 탈진시킨다 (이미 탈진 중이면 남은 턴을 늘리지 않고 다시 채운다)</summary>
-        void Exhaust(EnemyUnit enemy)
+        void Stagger(EnemyUnit enemy)
         {
-            if (Rules.ExhaustTurns <= 0) return;
-            enemy.ExhaustedTurnsLeft = Math.Max(enemy.ExhaustedTurnsLeft, Rules.ExhaustTurns);
-            Say(enemy, $"넋이 탈진했다! ({enemy.ExhaustedTurnsLeft}턴 동안 행동하지 못하고, 한이 더 크게 풀린다)");
-            Emit(CombatEventType.EnemyExhausted, remaining: enemy.ExhaustedTurnsLeft, enemy: enemy);
+            if (Rules.StaggerTurns <= 0) return;
+            enemy.StaggeredTurnsLeft = Math.Max(enemy.StaggeredTurnsLeft, Rules.StaggerTurns);
+            Say(enemy, $"넋이 탈진했다! ({enemy.StaggeredTurnsLeft}턴 동안 행동하지 못하고, 한이 더 크게 풀린다)");
+            Emit(CombatEventType.EnemyStaggered, remaining: enemy.StaggeredTurnsLeft, enemy: enemy);
         }
 
         // ================================================================ 지속 부적
 
+        /// <summary>지속 부적을 놓는다. 자리(TalismanMax)가 차 있으면 가장 오래된 부적이 사라진다.</summary>
         void PlaceTalisman(string name, CardEffect e)
         {
             if (Rules.TalismanMax <= 0) return;
@@ -138,6 +140,7 @@ namespace Neokteo.Core
             }
         }
 
+        /// <summary>놓인 부적 중 이 종류의 양을 모두 더한다. 없으면 0.</summary>
         int TalismanSum(TalismanKind kind)
         {
             int sum = 0;

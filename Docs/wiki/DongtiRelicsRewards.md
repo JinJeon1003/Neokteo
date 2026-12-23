@@ -33,10 +33,10 @@ flowchart LR
 | `StartWard` / `StartPower` | 전투 첫 턴 방어 / 신력 | `StartCombat` → `CombatEngine.Begin` |
 | `DebtDongtiReduction` | 빚 1당 동티 −N | `StartCombat`의 빚 처리 |
 | `GoldPercent` | 전투 엽전 +N% | `AddGold` |
-| `MatchWard` | 감정을 맞출 때마다 방어 +N | [`JudgeEmotion`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L118) |
-| `MissGuard` | 전투마다 처음 N번 어긋나도 격앙 안 오름 | [`JudgeEmotion`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L118) |
-| `LowSanityDamage` | 위기(정신력 `LowSanityPercent`% 이하)일 때 카드 한 피해 +N | [`DealCardDamage`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L161) |
-| `OfferingDiscount` | 공양 비용 −N | `CombatEngine.CurrentBlockCost` |
+| `MatchWard` | 감정을 맞출 때마다 방어 +N | [`JudgeEmotion`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L123) |
+| `MissGuard` | 전투마다 처음 N번 어긋나도 격앙 안 오름 | [`JudgeEmotion`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L123) |
+| `LowSanityDamage` | 위기(정신력 `LowSanityPercent`% 이하)일 때 카드 한 피해 +N | [`DealCardDamage`](../../Test/Assets/Scripts/Core/Combat/CombatEngine.PlayCard.cs#L166) |
+| `AppeaseDiscount` | 공양 비용 −N | `CombatEngine.AppeaseCost` |
 | `TurnPowerBurden` | 턴마다 신력 +N, 대신 넋이 격앙으로 시작 | `PowerPerTurn`, `StartCombat` |
 
 - 같은 종류 유물은 `RelicSum`으로 더해져요.

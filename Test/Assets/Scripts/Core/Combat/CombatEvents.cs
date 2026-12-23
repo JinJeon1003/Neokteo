@@ -20,7 +20,7 @@ namespace Neokteo.Core
         DebtGained,         // Amount
         StacksChanged,      // Amount = 변화량(+/-), Remaining = 지금 쌓임
         EnemyTurn,          // 넋(과 소환수)의 차례가 시작된다
-        IntentBlocked,      // 공양으로 강한 호소를 막았다
+        IntentAppeased,      // 공양으로 강한 호소를 막았다
         PlayerHit,          // Amount = 방어 전 피해, Absorbed = 방어로 막은 양, Remaining / Max = 남은 정신력, Source
         EnemyClung,         // Amount = 다음 턴 줄어드는 손패
         EnemyEmotionShifted,// Emotion = 새 감정
@@ -32,7 +32,7 @@ namespace Neokteo.Core
         Speech,             // Line = 대사
         ResonanceChanged,   // Amount = 변화량(+/-), Remaining = 지금 공명
         AgitationChanged,   // 카드 효과로 격앙이 바뀌었다. Amount = 변화량, Remaining = 지금 격앙
-        EnemyExhausted,     // 넋이 탈진했다. Remaining = 남은 턴
+        EnemyStaggered,     // 넋이 탈진했다. Remaining = 남은 턴
         EnemyRecovered,     // 넋의 탈진이 풀렸다
         EnemyIdle,          // 탈진한 넋이 이번 차례에 아무것도 하지 않았다
         TalismanPlaced,     // Text = 부적 이름, Index = 자리, Remaining = 놓인 수
@@ -61,6 +61,7 @@ namespace Neokteo.Core
         public string Text;
         public DialogueLine Line;
 
+        /// <summary>디버그 표시용</summary>
         public override string ToString() { return $"{Type} {Amount}/{Absorbed} → {Remaining}"; }
     }
 
@@ -83,8 +84,10 @@ namespace Neokteo.Core
             return new DialogueLine { Speaker = null, Text = raw.Trim() };
         }
 
+        /// <summary>화자가 있는 대사인가 (없으면 서술)</summary>
         public bool HasSpeaker => !string.IsNullOrEmpty(Speaker);
 
+        /// <summary>데이터에 적는 "화자: 대사" 꼴로 되돌린다</summary>
         public override string ToString() { return HasSpeaker ? $"{Speaker}: {Text}" : Text; }
     }
 }

@@ -43,7 +43,7 @@ stateDiagram-v2
 | 단계 | 입력 메서드 |
 |---|---|
 | Map | `ChooseNode(index)` — index는 `Choices` 기준 |
-| Combat | `PlayCard(손패, 넋)`, `EndTurn()`, `PayBlock(넋)` — 엔진에 넘긴 뒤 안에서 `Sync()`까지 부른다 (엔진을 직접 부르지 않는다) |
+| Combat | `PlayCard(손패, 넋)`, `EndTurn()`, `Appease(넋)` — 엔진에 넘긴 뒤 안에서 `Sync()`까지 부른다 (엔진을 직접 부르지 않는다) |
 | Reward | `PickReward`, `SkipReward` |
 | RelicPick | `PickRelic`, `SkipRelic` |
 | Rest | `RestChoose(0 숨 돌리기 / 1 정화 / 2 단련)` |
@@ -84,7 +84,7 @@ sequenceDiagram
     R->>R: checkpoint.EnteredNode = i, rng = 칸별 랜덤
     R->>C: StartCombat → new CombatEngine, Begin()
     loop 내 턴
-        V->>R: PlayCard / EndTurn / PayBlock
+        V->>R: PlayCard / EndTurn / Appease
         R->>C: 같은 입력
         R->>R: Sync()
     end

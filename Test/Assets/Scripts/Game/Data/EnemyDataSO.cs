@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Neokteo.Core;
 
 namespace Neokteo.Game
@@ -17,7 +18,7 @@ namespace Neokteo.Game
             public bool hasNewEmotion;
             public Emotion newEmotion;
             [Tooltip("호소 전용: 0보다 크면 정신력을 이만큼 치르고 이 호소를 막을 수 있음 (공양)")]
-            public int blockCost;
+            [FormerlySerializedAs("blockCost")] public int appeaseCost;
         }
 
         [Serializable]
@@ -112,7 +113,7 @@ namespace Neokteo.Game
                     Type = p.type,
                     Value = p.value,
                     NewEmotion = p.hasNewEmotion ? (Emotion?)p.newEmotion : null,
-                    BlockCost = p.blockCost
+                    AppeaseCost = p.appeaseCost
                 }).ToArray(),
                 Stack = hasStack ? new StackTraitDef
                 {

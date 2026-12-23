@@ -16,13 +16,13 @@ namespace Neokteo.Game
             }
         }
 
-        public static string IntentText(IntentDef intent, int blockCost = -1)
+        public static string IntentText(IntentDef intent, int appeaseCost = -1)
         {
             switch (intent.Type)
             {
                 case IntentType.Wail:
-                    return intent.BlockCost > 0
-                        ? $"강한 호소 {intent.Value} (정신력 {(blockCost >= 0 ? blockCost : intent.BlockCost)}을 치르면 막을 수 있음)"
+                    return intent.AppeaseCost > 0
+                        ? $"강한 호소 {intent.Value} (정신력 {(appeaseCost >= 0 ? appeaseCost : intent.AppeaseCost)}을 치르면 막을 수 있음)"
                         : $"호소 (정신력 {intent.Value}+격앙 보정)";
                 case IntentType.Cling: return $"매달림 (다음 턴 손패 -{intent.Value})";
                 default:
@@ -54,7 +54,7 @@ namespace Neokteo.Game
             if (e.Down) return $"{e.Index + 1}. {e.Def.Name}  (떠났다)";
             string status = e.StatusText;
             return $"{e.Index + 1}. {e.Def.Name}  한 {e.Han}/{e.Def.MaxHan}  감정: {EmotionName(e.Emotion)}  격앙 {e.Agitation}  " +
-                   $"예고: {IntentText(e.CurrentIntent, engine.BlockCost(e))}" + (string.IsNullOrEmpty(status) ? "" : $"  |  {status}");
+                   $"예고: {IntentText(e.CurrentIntent, engine.AppeaseCost(e))}" + (string.IsNullOrEmpty(status) ? "" : $"  |  {status}");
         }
 
         /// <summary>칸에서 마주할 넋의 이름과 한 (여럿이면 한 줄에 하나씩)</summary>

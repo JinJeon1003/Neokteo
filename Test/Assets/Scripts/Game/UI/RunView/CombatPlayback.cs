@@ -301,16 +301,16 @@ namespace Neokteo.Game.UI
                         Float(enemyRt, e.Amount > 0 ? $"격앙 +{e.Amount}" : $"격앙 {e.Amount}", Pal.Agitation, 30);
                         break;
 
-                    case CombatEventType.EnemyExhausted:   // 넋이 지쳐 늘어진다
-                        Burst(enemyRt, Pal.Exhausted, turnAt + ImpactDelay + 0.5f);
+                    case CombatEventType.EnemyStaggered:   // 넋이 지쳐 늘어진다
+                        Burst(enemyRt, Pal.Staggered, turnAt + ImpactDelay + 0.5f);
                         StartCoroutine(Delayed(turnAt + ImpactDelay + 0.5f, () => { if (enemyFigure != null) enemyFigure.Play(FigurePose.Hit); }));
-                        StartCoroutine(Delayed(turnAt + ImpactDelay + 0.6f, () => Banner("넋이 탈진했다", Pal.Exhausted)));
+                        StartCoroutine(Delayed(turnAt + ImpactDelay + 0.6f, () => Banner("넋이 탈진했다", Pal.Staggered)));
                         Sfx(SfxId.MatchHit, turnAt + ImpactDelay + 0.5f);
                         end = Mathf.Max(end, turnAt + ImpactDelay + 0.8f);
                         break;
 
                     case CombatEventType.EnemyIdle:
-                        FloatLater(enemyRt, "탈진: 아무것도 하지 못한다", Pal.Exhausted, 26, 0.2f);
+                        FloatLater(enemyRt, "탈진: 아무것도 하지 못한다", Pal.Staggered, 26, 0.2f);
                         break;
 
                     case CombatEventType.EnemyRecovered:

@@ -831,7 +831,7 @@ MonoBehaviour:
   drawPile: {fileID: 6096131549391929267}
   discardPile: {fileID: 2096076825914176709}
   endTurn: {fileID: 1246362436734090706}
-  payBlock: {fileID: 2215385209485257517}
+  appease: {fileID: 2215385209485257517}
   hand: {fileID: 2892263940546761171}
 --- !u!1 &5134815741179565165
 GameObject:

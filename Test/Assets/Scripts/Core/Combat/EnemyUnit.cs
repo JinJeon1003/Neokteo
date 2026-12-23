@@ -22,7 +22,7 @@ namespace Neokteo.Core
         public int Ward { get; internal set; }
         public int Agitation { get; internal set; }
         /// <summary>탈진한 남은 턴 (0이면 아님). 탈진한 넋은 행동하지 않고 한 피해를 더 받는다.</summary>
-        public int ExhaustedTurnsLeft { get; internal set; }
+        public int StaggeredTurnsLeft { get; internal set; }
 
         // ---- 기믹 ----
         public int Stacks { get; internal set; }
@@ -31,9 +31,10 @@ namespace Neokteo.Core
         internal readonly List<int> minions = new List<int>();   // 소환수마다 남은 한
 
         internal int intentIndex;      // 패턴에서 지금 예고한 행동의 자리
-        internal bool intentBlocked;   // 공양으로 이번 호소를 막았다
+        internal bool intentAppeased;   // 공양으로 이번 호소를 막았다
         internal bool halfSaid;        // 절반 대사를 이미 했다
 
+        /// <summary>전투 시작 때 엔진이 만든다. 소환수 같은 기믹 상태는 CombatEngine.SetupTraits가 채운다.</summary>
         internal EnemyUnit(int index, EnemyDef def, RuleSet rules, int startAgitation)
         {
             Index = index;
@@ -45,7 +46,7 @@ namespace Neokteo.Core
         }
 
         /// <summary>격앙이 차서 폭주 중인가. 다음 호소에 배율이 붙고, 호소를 하면(공양으로 막혀도) 격앙이 0이 된다.</summary>
-        public bool Enraged => rules.AgitationBurstAt > 0 && Agitation >= rules.AgitationBurstAt;
+        public bool Enraged => rules.EnrageAt > 0 && Agitation >= rules.EnrageAt;
 
         /// <summary>이번 턴 끝에 할 행동 (플레이어에게 예고됨)</summary>
         public IntentDef CurrentIntent =>
@@ -74,7 +75,7 @@ namespace Neokteo.Core
                 if (minions.Count > 0 && Def.Summon != null)
                     parts.Add($"{Def.Summon.MinionName} {minions.Count}기 (한 {string.Join(",", minions)})");
                 if (ExposedTurnsLeft > 0) parts.Add($"약점 노출 {ExposedTurnsLeft}턴");
-                if (ExhaustedTurnsLeft > 0) parts.Add($"탈진 {ExhaustedTurnsLeft}턴");
+                if (StaggeredTurnsLeft > 0) parts.Add($"탈진 {StaggeredTurnsLeft}턴");
                 return string.Join("  |  ", parts);
             }
         }

@@ -19,15 +19,15 @@ MonoBehaviour:
     StartSanity: 30
     MatchMultiplier: 1.5
     AgitationAttackBonus: 2
-    AgitationBurstAt: 3
-    AgitationBurstMultiplier: 2
+    EnrageAt: 3
+    EnrageMultiplier: 2
     LowSanityPercent: 30
     BurdenStartAgitation: 1
     DongtiPerDebt: 10
     ResonanceMax: 10
     ResonanceMissLoss: 1
-    ExhaustTurns: 1
-    ExhaustDamageMultiplier: 2
+    StaggerTurns: 1
+    StaggerDamageMultiplier: 2
     TalismanMax: 3
     MapFloors: 8
     MapLanes: 7

@@ -77,10 +77,10 @@ namespace Neokteo.Core
         }
 
         /// <summary>넋의 예고된 호소를 공양으로 막는다 (비우면 Target). 막을 수 없으면 false.</summary>
-        public bool PayBlock(EnemyUnit enemy = null)
+        public bool Appease(EnemyUnit enemy = null)
         {
             if (Phase != RunPhase.Combat || Combat == null) return false;
-            bool paid = Combat.PayBlock(enemy);
+            bool paid = Combat.Appease(enemy);
             Sync();
             return paid;
         }

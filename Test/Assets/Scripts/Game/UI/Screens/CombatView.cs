@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Neokteo.Game.UI
@@ -31,7 +32,8 @@ namespace Neokteo.Game.UI
 
         [Header("신력·더미")]
         public Text power, drawPile, discardPile;
-        public UiButton endTurn, payBlock;
+        public UiButton endTurn;
+        [FormerlySerializedAs("payBlock")] public UiButton appease;
         public RectTransform hand;           // 손패가 놓일 칸 (배치는 HandView)
 
         /// <summary>넋이 count명일 때 index번째 넋이 설 자리</summary>

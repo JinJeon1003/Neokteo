@@ -136,8 +136,8 @@ namespace Neokteo.Game
                     GUI.enabled = true;
                 }
                 GUILayout.Label(DebugText.UnitLine(engine, e));
-                if (engine.CanBlock(e) && GUILayout.Button($"공양: 정신력 -{engine.BlockCost(e)}로 막기", GUILayout.Width(220)))
-                    pending = () => run.PayBlock(e);
+                if (engine.CanAppease(e) && GUILayout.Button($"공양: 정신력 -{engine.AppeaseCost(e)}로 막기", GUILayout.Width(220)))
+                    pending = () => run.Appease(e);
                 GUILayout.EndHorizontal();
             }
             GUILayout.Label($"전투 정신력 {engine.Sanity}/{engine.MaxSanity}  방어 {engine.Ward}  " +
