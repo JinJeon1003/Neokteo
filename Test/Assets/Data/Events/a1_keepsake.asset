@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796756029cd8f054a9f31689cf97a373, type: 3}
+  m_Name: a1_keepsake
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EventDataSO
+  id: a1_keepsake
+  title: "\uAE38 \uC704\uC758 \uC720\uD488"
+  description: "\uAE38\uAC00\uC5D0 \uB098\uADF8\uB124\uC758 \uC720\uD488\uC774 \uB193\uC5EC
+    \uC788\uB2E4. \uB0A1\uC740 \uBCF4\uD241\uC774\uAC00 \uC544\uC9C1 \uC628\uAE30\uB97C
+    \uD488\uC740 \uB4EF\uD558\uB2E4."
+  requireFlag: 
+  options:
+  - text: "\uC720\uD488\uC744 \uC90D\uB294\uB2E4 (\uC720\uBB3C, \uB3D9\uD2F0 +10)"
+    resultText: "\uBCF4\uD241\uC774\uB97C \uD488\uC5D0 \uB123\uC790 \uC5B4\uB514\uC120\uAC00
+      \uD55C\uC228\uC774 \uB4E4\uB838\uB2E4."
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 0
+    effects:
+    - type: 6
+      amount: 0
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 11400000, guid: f420aa213c4c3434b87c18896074b78a, type: 2}
+      flag: 
+    - type: 0
+      amount: 10
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: 
+    - type: 4
+      amount: 0
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: took_keepsake
+  - text: "\uADF8\uB0E5 \uC9C0\uB098\uAC04\uB2E4"
+    resultText: 
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 1
+    effects: []

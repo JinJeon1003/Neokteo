@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c995d7b038c5504181ccae997669099, type: 3}
+  m_Name: makgeolli
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.CardDataSO
+  id: makgeolli
+  displayName: "\uB9C9\uAC78\uB9AC \uD55C \uC0AC\uBC1C"
+  art: {fileID: 0}
+  type: 2
+  grade: 1
+  cost: 0
+  hanDamage: 0
+  hasEmotion: 0
+  matchEmotion: 0
+  ward: 0
+  gainPower: 2
+  draw: 0
+  debt: 0
+  sanityCost: 0
+  exhaust: 1
+  reduceStacks: 0
+  unplayable: 0
+  upgraded: {fileID: 11400000, guid: 4ecb6d320d0a1df4c8ceae2c7f9d04e1, type: 2}
+  abilities: "\uB098[\uC190\uD328\uAC10\uC18C1,1\uD134]"
+  family: 
+  description: 

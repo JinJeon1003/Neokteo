@@ -1,0 +1,10 @@
+<!--
+  IL2CPP 코드 스트리핑에서 지우지 말아야 할 타입.
+  RunView.EnsureEventSystem()이 새 Input System의 UI 입력 모듈을 이름(Type.GetType)으로 찾아 붙인다.
+  코드에서 직접 참조하지 않으므로 스트리핑이 지울 수 있어 여기서 보존한다.
+-->
+<linker>
+  <assembly fullname="Unity.InputSystem">
+    <type fullname="UnityEngine.InputSystem.UI.InputSystemUIInputModule" preserve="all" />
+  </assembly>
+</linker>

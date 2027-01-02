@@ -1,0 +1,12 @@
+효과음 출처 (파일 이름은 SfxId를 snake_case로: click, node_choose, han_hit …)
+메뉴 Neokteo → Create Sound Bank가 이 이름으로 SoundBank의 sfx○○ 칸에 연결한다.
+없는 이름은 임시 합성음(SynthSfx)을 쓴다: ward, enraged, relic, victory, defeat
+
+Kenney (CC0, 원본과 License.txt는 Assets/Audio/Kenney)
+click.ogg        interface-sounds/click_002.ogg
+node_choose.ogg  impact-sounds/impactWood_light_002.ogg
+card_play.ogg    rpg-audio/bookFlip2.ogg
+han_hit.ogg      impact-sounds/impactSoft_heavy_000.ogg
+match_hit.ogg    impact-sounds/impactBell_heavy_000.ogg
+player_hit.ogg   impact-sounds/impactPunch_heavy_000.ogg
+coin.ogg         rpg-audio/handleCoins.ogg

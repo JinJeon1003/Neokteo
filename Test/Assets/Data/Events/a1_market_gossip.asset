@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796756029cd8f054a9f31689cf97a373, type: 3}
+  m_Name: a1_market_gossip
+  m_EditorClassIdentifier: Neokteo.Game::Neokteo.Game.EventDataSO
+  id: a1_market_gossip
+  title: "\uC7A5\uD130 \uC218\uAD70\uAC70\uB9BC"
+  description: "\uC7A5\uD130 \uD55C\uAD6C\uC11D\uC5D0\uC11C \uC0AC\uB78C\uB4E4\uC774
+    \uBAA9\uC18C\uB9AC\uB97C \uB0AE\uCD94\uACE0 \uC218\uAD70\uB304\uB2E4."
+  requireFlag: 
+  options:
+  - text: "\uC18C\uBB38\uC744 \uB4E3\uB294\uB2E4 (\uB2E4\uC74C \uAE38 \uC724\uACFD)"
+    resultText: "\uC774 \uAE38 \uB05D\uC5D0 \uC624\uB798 \uAE30\uB2E4\uB9B0 \uC774\uAC00
+      \uC788\uB2E4\uB294 \uB9D0\uC774 \uADC0\uC5D0 \uB0A8\uB294\uB2E4."
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 0
+    effects:
+    - type: 12
+      amount: 0
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: 
+    - type: 4
+      amount: 0
+      chance: 0
+      onFail: 0
+      card: {fileID: 0}
+      relic: {fileID: 0}
+      flag: heard_rumor
+  - text: "\uBB34\uC2DC\uD558\uACE0 \uC9C0\uB098\uAC04\uB2E4"
+    resultText: 
+    requireFlag: 
+    hideIfFlag: 
+    goldCost: 0
+    safe: 1
+    effects: []
